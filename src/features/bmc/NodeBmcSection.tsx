@@ -1,6 +1,7 @@
 import { useId, useState, type FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { ObjectIcon } from "@/components/opensvc/ObjectIcon";
 import { DateTime } from "@/components/ui/DateTime";
 import { useHasPrivilege } from "@/lib/api/effective-privileges";
 import {
@@ -46,7 +47,10 @@ export function NodeBmcSection({ nodeId, editable }: { nodeId: string; editable:
 
   return (
     <section aria-label={t("bmc.node.title")} className="flex flex-col gap-2">
-      <h3 className="font-semibold">{t("bmc.node.title")}</h3>
+      <h3 className="flex items-center gap-2 font-semibold text-ink-muted">
+        <ObjectIcon kind="bmc" />
+        {t("bmc.node.title")}
+      </h3>
       {bmcs.isPending ? (
         <p className="text-ink-muted">{t("list.loading")}</p>
       ) : bmcs.isError ? (
