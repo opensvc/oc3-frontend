@@ -26,7 +26,16 @@ import {
   type BmcEndpoint,
   type BmcEndpointInput,
 } from "./bmc-api";
-import { BUTTON, BmcStateBadge, ErrorLine, Field, INPUT, PRIMARY } from "./BmcParts";
+import {
+  BUTTON,
+  BmcHealthBadge,
+  BmcHealthComponents,
+  BmcStateBadge,
+  ErrorLine,
+  Field,
+  INPUT,
+  PRIMARY,
+} from "./BmcParts";
 import { ChangesTable } from "./NodeBmcSection";
 
 /** What the panel shows: the form declaring a BMC, or a BMC, being edited or not. */
@@ -157,6 +166,7 @@ function EndpointDetail({
         <dt className="text-ink-muted">{t("bmc.fields.state")}</dt>
         <dd>
           <BmcStateBadge state={e.state} error={e.last_error} />
+          <BmcHealthBadge health={e.health} read={e.last_health} />
         </dd>
         {e.last_error !== "" && (
           <>
@@ -245,6 +255,11 @@ function EndpointDetail({
           {apply.isError && <ErrorLine message={apply.error.message} />}
         </section>
       )}
+
+      <section className="flex flex-col gap-2">
+        <h2 className="font-semibold">{t("bmc.healthTitle")}</h2>
+        <BmcHealthComponents health={detail.data.health} read={e.last_health} />
+      </section>
 
       <section className="flex flex-col gap-2">
         <h2 className="font-semibold">{t("bmc.inventory")}</h2>

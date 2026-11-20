@@ -6343,7 +6343,11 @@
       "serials": "Serials",
       "field": "Property",
       "current": "Current value",
-      "bmcValue": "BMC value"
+      "bmcValue": "BMC value",
+      "health": "Health",
+      "last_health": "Health read",
+      "kind": "Kind",
+      "component": "Component"
     },
     "state": {
       "new": "new",
@@ -6447,6 +6451,33 @@
     },
     "owned": {
       "hint": "Set by the BMC {{address}}, which would set it back at its next collect: a Manager can change its rule to fill or off to edit it here."
-    }
+    },
+    "health": {
+      "OK": "OK",
+      "Warning": "Warning",
+      "Critical": "Critical",
+      "unknown": "not read"
+    },
+    "kind": {
+      "system": "system",
+      "processor": "processor",
+      "memory": "memory",
+      "storage": "storage",
+      "storage_controller": "storage controller",
+      "drive": "drive",
+      "chassis": "chassis",
+      "power_supply": "power supply",
+      "fan": "fan",
+      "temperature": "temperature"
+    },
+    "healthTitle": "Health of the components",
+    "healthNotRead": "The health of the components is not read yet.",
+    "healthReadAt": "Worst health of the components, read {{date}}",
+    "healthAllOk_one": "The component is OK.",
+    "healthAllOk_other": "All {{count}} components are OK.",
+    "healthShowAll_one": "The component ({{count}})",
+    "healthShowAll_other": "All the components ({{count}})",
+    "onlyDegraded": "Degraded hardware only",
+    "noneDegraded": "No BMC tells of degraded hardware."
   }
 }

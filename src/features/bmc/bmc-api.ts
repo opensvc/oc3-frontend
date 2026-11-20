@@ -14,6 +14,10 @@ export type BmcEndpoint = components["schemas"]["BmcEndpoint"];
 export type BmcEndpointInput = components["schemas"]["BmcEndpointInput"];
 export type BmcEndpointDetail = components["schemas"]["BmcEndpointDetail"];
 export type BmcState = BmcEndpoint["state"];
+export type BmcHealth = components["schemas"]["BmcHealth"];
+export type BmcHealthComponent = components["schemas"]["BmcHealthComponent"];
+/** The worst health of the components of a BMC, "" until read. */
+export type BmcHealthValue = BmcEndpoint["health"];
 export type BmcRule = components["schemas"]["BmcRule"];
 export type BmcRuleName = components["schemas"]["BmcRuleName"];
 export type NodeFieldSource = components["schemas"]["NodeFieldSource"];
@@ -40,6 +44,25 @@ export const BMC_RULES: readonly BmcRuleName[] = ["owned", "fill", "off"];
  * collect. The classes are written out in full: Tailwind does not see names
  * built at runtime.
  */
+/** The colors of a health, the same as the states: an unknown one muted. */
+export function bmcHealthClass(health: string): string {
+  switch (health) {
+    case "OK":
+      return "bg-state-up-soft text-state-up";
+    case "Warning":
+      return "bg-state-warn-soft text-state-warn";
+    case "Critical":
+      return "bg-state-down-soft text-state-down";
+    default:
+      return "bg-surface-sunken text-ink-muted";
+  }
+}
+
+/** Whether a health tells of a problem. */
+export function bmcDegraded(health: string): boolean {
+  return health === "Warning" || health === "Critical";
+}
+
 export const BMC_STATE_CLASS: Record<BmcState, string> = {
   new: "bg-surface-sunken text-ink-muted",
   ok: "bg-state-up-soft text-state-up",

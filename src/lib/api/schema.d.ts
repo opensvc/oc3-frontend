@@ -10699,24 +10699,15 @@ export interface components {
       data: components["schemas"]["BmcCredential"][];
     };
     BmcEndpoint: {
-      address: string;
-      approved: boolean;
-      /** Format: date-time */
-      created: string;
-      created_by: string;
-      credential_id?: number | null;
-      credential_name: string;
       id: number;
-      insecure: boolean;
-      /** Format: date-time */
-      last_collect?: string | null;
-      last_error: string;
+      address: string;
       node_id: string;
       nodename: string;
+      credential_id?: number | null;
+      credential_name: string;
       poller_id?: number | null;
       poller_name: string;
-      /** Format: date-time */
-      refresh_requested?: string | null;
+      insecure: boolean;
       /** @enum {string} */
       state:
         | "new"
@@ -10727,16 +10718,52 @@ export interface components {
         | "error"
         | "unmatched"
         | "mismatch";
+      last_error: string;
+      /** Format: date-time */
+      last_collect?: string | null;
+      /** Format: date-time */
+      refresh_requested?: string | null;
+      approved: boolean;
+      /**
+       * @description The worst health of the components of the server, "" when not read.
+       * @enum {string}
+       */
+      health: "" | "OK" | "Warning" | "Critical";
+      /**
+       * Format: date-time
+       * @description The last read of the health of the components.
+       */
+      last_health?: string | null;
+      created_by: string;
+      /** Format: date-time */
+      created: string;
       /** Format: date-time */
       updated: string;
     };
     BmcEndpointDetail: {
-      /** @description The changes the last inventory makes to the node by the rules, now. */
-      changes: components["schemas"]["BmcChange"][];
-      /** Format: date-time */
-      collected?: string | null;
       endpoint: components["schemas"]["BmcEndpoint"];
       inventory?: components["schemas"]["BmcInventory"];
+      /** Format: date-time */
+      collected?: string | null;
+      /** @description The changes the last inventory makes to the node by the rules, now. */
+      changes: components["schemas"]["BmcChange"][];
+      health?: components["schemas"]["BmcHealth"];
+    };
+    BmcHealth: {
+      /** @description The worst health of the components, OK, Warning or Critical. */
+      rollup: string;
+      components: components["schemas"]["BmcHealthComponent"][];
+    };
+    BmcHealthComponent: {
+      /** @description system, processor, memory, storage, storage_controller, drive, chassis, power_supply, fan or temperature. */
+      kind: string;
+      name: string;
+      /** @description The Redfish resource of the component, its identity. */
+      path: string;
+      /** @description OK, Warning or Critical. */
+      health: string;
+      /** @description The Redfish state, Enabled for example. */
+      state: string;
     };
     BmcEndpointDetailList: {
       data: components["schemas"]["BmcEndpointDetail"][];
@@ -10808,26 +10835,34 @@ export interface components {
       enabled: boolean;
       /** @description The interval between two collects of a BMC, in seconds. */
       interval_s: number;
+      /** @description The interval between two reads of the health of the components of a BMC, in seconds (bmc.health_interval); 0 when disabled. */
+      health_interval_s: number;
       pollers: number;
     };
     BmcTask: {
-      address: string;
       endpoint_id: number;
+      address: string;
       insecure: boolean;
-      password: string;
       username: string;
+      password: string;
+      /** @description Read the inventory, due at the collect interval, or asked for. */
+      inventory: boolean;
+      /** @description Read the health of the components, due at the health interval. */
+      health: boolean;
     };
     BmcTaskList: {
       data: components["schemas"]["BmcTask"][];
       interval_s: number;
+      health_interval_s: number;
     };
     BmcTaskResult: {
+      inventory?: components["schemas"]["BmcInventory"];
+      health?: components["schemas"]["BmcHealth"];
       error?: {
         /** @description unreachable, auth_failed or error. */
         kind: string;
         message: string;
       };
-      inventory?: components["schemas"]["BmcInventory"];
     };
     ChartListResponse: {
       data:

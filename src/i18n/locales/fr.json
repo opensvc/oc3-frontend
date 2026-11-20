@@ -6343,7 +6343,11 @@
       "serials": "Numéros de série",
       "field": "Propriété",
       "current": "Valeur actuelle",
-      "bmcValue": "Valeur du BMC"
+      "bmcValue": "Valeur du BMC",
+      "health": "Santé",
+      "last_health": "Santé lue",
+      "kind": "Type",
+      "component": "Composant"
     },
     "state": {
       "new": "nouveau",
@@ -6447,6 +6451,33 @@
     },
     "owned": {
       "hint": "Fixé par le BMC {{address}}, qui le rétablirait à sa prochaine collecte : un Manager peut passer sa règle à « complète » ou « ignorée » pour le modifier ici."
-    }
+    },
+    "health": {
+      "OK": "OK",
+      "Warning": "Dégradé",
+      "Critical": "Critique",
+      "unknown": "non lue"
+    },
+    "kind": {
+      "system": "système",
+      "processor": "processeur",
+      "memory": "mémoire",
+      "storage": "stockage",
+      "storage_controller": "contrôleur de stockage",
+      "drive": "disque",
+      "chassis": "châssis",
+      "power_supply": "alimentation",
+      "fan": "ventilateur",
+      "temperature": "température"
+    },
+    "healthTitle": "Santé des composants",
+    "healthNotRead": "La santé des composants n'est pas encore lue.",
+    "healthReadAt": "Pire santé des composants, lue {{date}}",
+    "healthAllOk_one": "Le composant est OK.",
+    "healthAllOk_other": "Les {{count}} composants sont OK.",
+    "healthShowAll_one": "Le composant ({{count}})",
+    "healthShowAll_other": "Tous les composants ({{count}})",
+    "onlyDegraded": "Matériel dégradé seulement",
+    "noneDegraded": "Aucun BMC ne signale de matériel dégradé."
   }
 }

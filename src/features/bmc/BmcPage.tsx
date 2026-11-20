@@ -13,6 +13,7 @@ import { tabPanelProps, useTabsId } from "@/components/ui/tabs-ids";
 import { useHasPrivilege } from "@/lib/api/effective-privileges";
 import {
   BMC_KEY,
+  bmcDegraded,
   deleteEndpoint,
   eachOf,
   endpointInput,
@@ -28,7 +29,17 @@ import {
 } from "./bmc-api";
 import { CredentialsTab, PollersTab, RulesTab } from "./BmcAdminTabs";
 import { BmcEndpointPanel, type BmcPanelState } from "./BmcEndpointPanel";
-import { BUTTON, BmcStateBadge, ErrorLine, PRIMARY, SELECT, TABLE, TD, TH } from "./BmcParts";
+import {
+  BUTTON,
+  BmcHealthBadge,
+  BmcStateBadge,
+  ErrorLine,
+  PRIMARY,
+  SELECT,
+  TABLE,
+  TD,
+  TH,
+} from "./BmcParts";
 
 /**
  * The BMC of the servers (HPE iLO, Dell iDRAC…): the pollers read them by Redfish
@@ -143,7 +154,9 @@ function EndpointsTab({
     onSelect(String(id));
   }
 
-  const rows = endpoints.data ?? [];
+  const [onlyDegraded, setOnlyDegraded] = useState(false);
+  const all = endpoints.data ?? [];
+  const rows = onlyDegraded ? all.filter((e) => bmcDegraded(e.health)) : all;
   const tickedRows = rows.filter((e) => ticked.has(e.id));
   const allTicked = rows.length > 0 && tickedRows.length === rows.length;
 
@@ -162,6 +175,17 @@ function EndpointsTab({
             {t("bmc.declareTitle")}
           </button>
         )}
+        <label className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            checked={onlyDegraded}
+            onChange={() => {
+              setOnlyDegraded((v) => !v);
+            }}
+            className="accent-(--accent)"
+          />
+          {t("bmc.onlyDegraded")}
+        </label>
         <SelectionBar
           count={tickedRows.length}
           onClear={() => {
@@ -182,8 +206,10 @@ function EndpointsTab({
         <p className="text-ink-muted">{t("list.loading")}</p>
       ) : endpoints.isError ? (
         <ErrorLine message={endpoints.error.message} />
-      ) : rows.length === 0 ? (
+      ) : all.length === 0 ? (
         <p className="text-ink-muted">{t("bmc.empty")}</p>
+      ) : rows.length === 0 ? (
+        <p className="text-ink-muted">{t("bmc.noneDegraded")}</p>
       ) : (
         <div className={TABLE}>
           <table className="w-full border-collapse text-data">
@@ -201,13 +227,19 @@ function EndpointsTab({
                     className="accent-(--accent)"
                   />
                 </th>
-                {["address", "node", "state", "last_collect", "poller", "credentials"].map(
-                  (key) => (
-                    <th key={key} scope="col" className={TH}>
-                      {t(`bmc.fields.${key}`)}
-                    </th>
-                  ),
-                )}
+                {[
+                  "address",
+                  "node",
+                  "state",
+                  "health",
+                  "last_collect",
+                  "poller",
+                  "credentials",
+                ].map((key) => (
+                  <th key={key} scope="col" className={TH}>
+                    {t(`bmc.fields.${key}`)}
+                  </th>
+                ))}
                 <th scope="col" className={TH}>
                   <span className="sr-only">{t("bmc.fields.actions")}</span>
                 </th>
@@ -259,6 +291,9 @@ function EndpointsTab({
                   </td>
                   <td className={TD}>
                     <BmcStateBadge state={e.state} error={e.last_error} />
+                  </td>
+                  <td className={TD}>
+                    <BmcHealthBadge health={e.health} read={e.last_health} />
                   </td>
                   <td className={`${TD} whitespace-nowrap`}>
                     {e.last_collect === null || e.last_collect === undefined ? (

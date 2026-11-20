@@ -1,7 +1,15 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { DateTime } from "@/components/ui/DateTime";
 import { formatDateTime } from "@/lib/format";
-import { BMC_STATE_CLASS, type BmcState, type NodeFieldSource } from "./bmc-api";
+import {
+  BMC_STATE_CLASS,
+  bmcDegraded,
+  bmcHealthClass,
+  type BmcHealth,
+  type BmcState,
+  type NodeFieldSource,
+} from "./bmc-api";
 
 export const INPUT = "h-8 w-full rounded-(--radius-control) border border-line bg-surface px-2";
 export const SELECT = "h-7 rounded-(--radius-control) border border-line bg-surface px-2";
@@ -82,5 +90,106 @@ export function FieldSourceBadge({ source }: { source: NodeFieldSource }) {
     >
       {t(`bmc.source.${source.source}`)}
     </span>
+  );
+}
+
+/**
+ * The worst health of the components of a server, as its BMC tells it: OK,
+ * Warning, Critical, or not read yet. When it was read in the tooltip.
+ */
+export function BmcHealthBadge({ health, read }: { health: string; read?: string | null }) {
+  const { t } = useTranslation();
+  const known = health === "OK" || health === "Warning" || health === "Critical";
+  const title =
+    read === null || read === undefined
+      ? t("bmc.healthNotRead")
+      : t("bmc.healthReadAt", { date: formatDateTime(read) });
+  return (
+    <span
+      title={title}
+      className={`inline-block rounded-full px-2 whitespace-nowrap ${bmcHealthClass(health)}`}
+    >
+      {known ? t(`bmc.health.${health}`) : t("bmc.health.unknown")}
+    </span>
+  );
+}
+
+/**
+ * The health of the components of a server: the degraded ones in a table, the
+ * worst first as the API orders them, and all of them on demand.
+ */
+export function BmcHealthComponents({
+  health,
+  read,
+}: {
+  health: BmcHealth | undefined;
+  read?: string | null;
+}) {
+  const { t } = useTranslation();
+  if (health === undefined) return <p className="text-ink-muted">{t("bmc.healthNotRead")}</p>;
+  const degraded = health.components.filter((c) => bmcDegraded(c.health));
+  return (
+    <div className="flex flex-col gap-1.5">
+      {read !== null && read !== undefined && (
+        <p className="text-ink-muted">
+          {t("bmc.fields.last_health")} <DateTime value={read} />
+        </p>
+      )}
+      {degraded.length === 0 ? (
+        <p className="text-state-up">{t("bmc.healthAllOk", { count: health.components.length })}</p>
+      ) : (
+        <HealthTable components={degraded} />
+      )}
+      {health.components.length > degraded.length && (
+        <details>
+          <summary className="cursor-pointer text-ink-muted">
+            {t("bmc.healthShowAll", { count: health.components.length })}
+          </summary>
+          <div className="mt-1">
+            <HealthTable components={health.components} />
+          </div>
+        </details>
+      )}
+    </div>
+  );
+}
+
+function HealthTable({ components }: { components: BmcHealth["components"] }) {
+  const { t } = useTranslation();
+  return (
+    <table className="w-full border-collapse text-data">
+      <thead>
+        <tr className="border-b border-line text-left text-ink-muted">
+          <th scope="col" className="py-1 pr-2 font-medium">
+            {t("bmc.fields.health")}
+          </th>
+          <th scope="col" className="py-1 pr-2 font-medium">
+            {t("bmc.fields.kind")}
+          </th>
+          <th scope="col" className="py-1 font-medium">
+            {t("bmc.fields.component")}
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {components.map((c) => (
+          <tr key={c.path} className="border-b border-line/60 align-top last:border-b-0">
+            <td className="py-1 pr-2">
+              <span
+                className={`inline-block rounded-full px-2 whitespace-nowrap ${bmcHealthClass(c.health)}`}
+              >
+                {t(`bmc.health.${c.health}`, { defaultValue: c.health })}
+              </span>
+            </td>
+            <td className="py-1 pr-2 whitespace-nowrap">
+              {t(`bmc.kind.${c.kind}`, { defaultValue: c.kind })}
+            </td>
+            <th scope="row" className="py-1 text-left font-normal" title={c.path}>
+              {c.name}
+            </th>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }

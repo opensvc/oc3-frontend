@@ -17,7 +17,16 @@ import {
   useNodeBmc,
   type BmcEndpointDetail,
 } from "./bmc-api";
-import { BUTTON, BmcStateBadge, ErrorLine, INPUT, PRIMARY, SELECT } from "./BmcParts";
+import {
+  BUTTON,
+  BmcHealthBadge,
+  BmcHealthComponents,
+  BmcStateBadge,
+  ErrorLine,
+  INPUT,
+  PRIMARY,
+  SELECT,
+} from "./BmcParts";
 
 /**
  * The BMC of a node, under its hardware properties, when the BMC integration is
@@ -125,6 +134,9 @@ function NodeBmcEntry({
           {e.address}
         </a>
         <BmcStateBadge state={e.state} error={e.last_error} />
+        {(e.health !== "" || detail.health !== undefined) && (
+          <BmcHealthBadge health={e.health} read={e.last_health} />
+        )}
         {canChange && (
           <button
             type="button"
@@ -157,6 +169,9 @@ function NodeBmcEntry({
         )}
       </dl>
       {refresh.isError && <ErrorLine message={refresh.error.message} />}
+      {detail.health !== undefined && bmcHealthShown(detail) && (
+        <BmcHealthComponents health={detail.health} />
+      )}
       {e.state === "pending" && detail.changes.length > 0 && (
         <div className="flex flex-col gap-1">
           <p className="text-state-warn">{t("bmc.pendingIntro")}</p>
@@ -180,6 +195,14 @@ function NodeBmcEntry({
       )}
     </div>
   );
+}
+
+/**
+ * Whether the node shows the health of the components: always but for a BMC of
+ * another server, whose components are not the node's.
+ */
+function bmcHealthShown(detail: BmcEndpointDetail): boolean {
+  return detail.endpoint.state !== "mismatch" && detail.endpoint.state !== "unmatched";
 }
 
 /** The changes a BMC makes to its node: the property, its value now, the one of the BMC. */

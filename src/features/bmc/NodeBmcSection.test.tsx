@@ -22,6 +22,7 @@ const PENDING = {
     last_error: "",
     last_collect: "2026-11-19T10:00:00Z",
     approved: false,
+    health: "",
     created_by: "admin@example.com",
     created: "2026-11-19T09:00:00Z",
     updated: "2026-11-19T10:00:00Z",
@@ -105,6 +106,42 @@ describe("the BMC section of a node", () => {
     await waitFor(() => {
       expect(posted).toEqual([{ path: "/bmc/endpoints/3/apply", body: undefined }]);
     });
+  });
+
+  test("shows the degraded components first, all of them on demand", async () => {
+    const degraded = {
+      ...PENDING,
+      endpoint: {
+        ...PENDING.endpoint,
+        state: "ok",
+        health: "Critical",
+        last_health: "2026-11-20T14:00:00Z",
+      },
+      changes: [],
+      health: {
+        rollup: "Critical",
+        components: [
+          {
+            kind: "power_supply",
+            name: "PSU 1",
+            path: "/p#0",
+            health: "Critical",
+            state: "Enabled",
+          },
+          { kind: "fan", name: "Fan 1", path: "/t#0", health: "OK", state: "Enabled" },
+        ],
+      },
+    };
+    stubApi({ enabled: true, bmcs: [degraded], privileges: [] });
+    renderSection(false);
+    // in the degraded table, visible, and in the folded full list
+    const psu = await screen.findAllByText("PSU 1");
+    expect(psu).toHaveLength(2);
+    expect(psu[0]).toBeVisible();
+    expect(screen.getAllByText("power supply")[0]).toBeVisible();
+    // the OK fan is in the full list only, folded
+    expect(screen.getByText("All the components (2)")).toBeInTheDocument();
+    expect(screen.getByText("Fan 1")).not.toBeVisible();
   });
 
   test("offers no action to a user who may not change the node", async () => {
