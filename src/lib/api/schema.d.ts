@@ -1521,6 +1521,294 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/bmc/credentials": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * @description The credentials profiles of BMC, by name, without their password.
+     *     Manager. 404 when the BMC integration is disabled (bmc.enable).
+     */
+    get: operations["GetBmcCredentials"];
+    put?: never;
+    /**
+     * @description Create a credentials profile: its password is sealed with the safe master
+     *     key (safe.keys_file required). Manager. 404 when the BMC integration is disabled (bmc.enable).
+     */
+    post: operations["PostBmcCredentials"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/bmc/credentials/{credential_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** @description Change a credentials profile; the password absent is kept. Manager. 404 when the BMC integration is disabled (bmc.enable). */
+    post: operations["PostBmcCredential"];
+    /**
+     * @description Delete a credentials profile: its BMC are left without credentials.
+     *     Manager. 404 when the BMC integration is disabled (bmc.enable).
+     */
+    delete: operations["DeleteBmcCredential"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/bmc/endpoints": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * @description The BMC, by address, with their node, credentials profile, poller and the
+     *     state of their last collect: all for a Manager, those of the nodes the user
+     *     is responsible for otherwise. 404 when the BMC integration is disabled (bmc.enable).
+     */
+    get: operations["GetBmcEndpoints"];
+    put?: never;
+    /**
+     * @description Declare a BMC by its address. Manager, or NodeManager responsible for the
+     *     node given. Without node, the first collect finds it by serial or host name
+     *     (a Manager only). 404 when the BMC integration is disabled (bmc.enable).
+     */
+    post: operations["PostBmcEndpoints"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/bmc/endpoints/{endpoint_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * @description A BMC, with its last inventory and the changes it makes to its node by the
+     *     rules: pending until an operator applies the first ones. 404 when the BMC integration is disabled (bmc.enable).
+     */
+    get: operations["GetBmcEndpoint"];
+    put?: never;
+    /**
+     * @description Change a BMC. Manager, or NodeManager responsible for its node and for the
+     *     node given. A change of node waits for an approval again. 404 when the BMC integration is disabled (bmc.enable).
+     */
+    post: operations["PostBmcEndpoint"];
+    /**
+     * @description Delete a BMC and its inventory, the node properties left as they are.
+     *     Manager, or NodeManager responsible for its node. 404 when the BMC integration is disabled (bmc.enable).
+     */
+    delete: operations["DeleteBmcEndpoint"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/bmc/endpoints/{endpoint_id}/apply": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * @description Apply the changes the last inventory makes to the node, and the next ones
+     *     without approval. Manager, or NodeManager responsible for its node. 404 when the BMC integration is disabled (bmc.enable).
+     */
+    post: operations["PostBmcEndpointApply"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/bmc/endpoints/{endpoint_id}/refresh": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * @description Ask the poller of the BMC to read it at its next poll, within a minute.
+     *     Manager, or NodeManager responsible for its node. 404 when the BMC integration is disabled (bmc.enable).
+     */
+    post: operations["PostBmcEndpointRefresh"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/bmc/poller/heartbeat": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * @description A poller tells it runs, and gets its identity: the caller must be the user
+     *     of a poller. 404 when the BMC integration is disabled (bmc.enable).
+     */
+    post: operations["PostBmcPollerHeartbeat"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/bmc/poller/tasks": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * @description The BMC the poller of the caller has to read now (never read, read more
+     *     than the interval ago, refresh asked), with their credentials in clear.
+     *     404 when the BMC integration is disabled (bmc.enable).
+     */
+    get: operations["GetBmcPollerTasks"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/bmc/poller/tasks/{endpoint_id}/result": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * @description The outcome of the read of a BMC assigned to the poller of the caller: its
+     *     inventory, or why it failed. The collector finds the node, checks the
+     *     serial, and applies the changes of the rules once approved. 404 when the BMC integration is disabled (bmc.enable).
+     */
+    post: operations["PostBmcPollerTaskResult"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/bmc/pollers": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * @description The pollers, oc3-bmc instances, by name, with their last sign of life.
+     *     Manager. 404 when the BMC integration is disabled (bmc.enable).
+     */
+    get: operations["GetBmcPollers"];
+    put?: never;
+    /**
+     * @description Declare a poller: its name, its site, and the user it signs in as, one
+     *     poller per user. Manager. 404 when the BMC integration is disabled (bmc.enable).
+     */
+    post: operations["PostBmcPollers"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/bmc/pollers/{poller_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** @description Change a poller. Manager. 404 when the BMC integration is disabled (bmc.enable). */
+    post: operations["PostBmcPoller"];
+    /** @description Delete a poller: its BMC are left unassigned. Manager. 404 when the BMC integration is disabled (bmc.enable). */
+    delete: operations["DeleteBmcPoller"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/bmc/rules": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * @description The node properties a BMC may set, with their rule (owned: set when it
+     *     differs; fill: set when the node has none; off: never) and their default.
+     *     Any user. 404 when the BMC integration is disabled (bmc.enable).
+     */
+    get: operations["GetBmcRules"];
+    /**
+     * @description Set the rules of the properties: a property absent, or given its default
+     *     rule, has its default. Manager. 404 when the BMC integration is disabled (bmc.enable).
+     */
+    put: operations["PutBmcRules"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/bmc/status": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * @description Whether the BMC integration is enabled (bmc.enable), the interval of the
+     *     collects, and the count of the pollers. Any user.
+     */
+    get: operations["GetBmcStatus"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/charts": {
     parameters: {
       query?: never;
@@ -5529,6 +5817,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/nodes/{node_id}/bmc": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * @description The BMC of a node, with their last inventory and their changes. As the
+     *     node. 404 when the BMC integration is disabled (bmc.enable).
+     */
+    get: operations["GetNodeBmc"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/nodes/{node_id}/candidate_tags": {
     parameters: {
       query?: never;
@@ -5710,6 +6018,26 @@ export interface paths {
     };
     /** @description List disks of a specific node */
     get: operations["GetNodeDisks"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/nodes/{node_id}/field_sources": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * @description Who wrote last the properties of a node a BMC may set: agent, bmc (detail:
+     *     the address of the BMC) or user (detail: the user), and when. As the node.
+     */
+    get: operations["GetNodeFieldSources"];
     put?: never;
     post?: never;
     delete?: never;
@@ -10345,6 +10673,162 @@ export interface components {
     BatchResult: {
       data: components["schemas"]["BatchOutcome"][];
     };
+    BmcChange: {
+      field: string;
+      from: string;
+      to: string;
+    };
+    BmcCredential: {
+      /** Format: date-time */
+      created: string;
+      has_password: boolean;
+      id: number;
+      name: string;
+      /** Format: date-time */
+      updated: string;
+      updated_by: string;
+      username: string;
+    };
+    BmcCredentialInput: {
+      name: string;
+      /** @description Absent on a change, the password is kept. */
+      password?: string;
+      username: string;
+    };
+    BmcCredentialList: {
+      data: components["schemas"]["BmcCredential"][];
+    };
+    BmcEndpoint: {
+      address: string;
+      approved: boolean;
+      /** Format: date-time */
+      created: string;
+      created_by: string;
+      credential_id?: number | null;
+      credential_name: string;
+      id: number;
+      insecure: boolean;
+      /** Format: date-time */
+      last_collect?: string | null;
+      last_error: string;
+      node_id: string;
+      nodename: string;
+      poller_id?: number | null;
+      poller_name: string;
+      /** Format: date-time */
+      refresh_requested?: string | null;
+      /** @enum {string} */
+      state:
+        | "new"
+        | "ok"
+        | "pending"
+        | "unreachable"
+        | "auth_failed"
+        | "error"
+        | "unmatched"
+        | "mismatch";
+      /** Format: date-time */
+      updated: string;
+    };
+    BmcEndpointDetail: {
+      /** @description The changes the last inventory makes to the node by the rules, now. */
+      changes: components["schemas"]["BmcChange"][];
+      /** Format: date-time */
+      collected?: string | null;
+      endpoint: components["schemas"]["BmcEndpoint"];
+      inventory?: components["schemas"]["BmcInventory"];
+    };
+    BmcEndpointDetailList: {
+      data: components["schemas"]["BmcEndpointDetail"][];
+    };
+    BmcEndpointInput: {
+      /** @description Host name or address of the BMC, optionally with a scheme (https by default) and a port. */
+      address: string;
+      credential_id?: number | null;
+      /** @description Accept a certificate not signed by a known authority, as the self-signed ones of the BMC. Default true. */
+      insecure?: boolean;
+      node_id?: string;
+      poller_id?: number | null;
+    };
+    BmcEndpointList: {
+      data: components["schemas"]["BmcEndpoint"][];
+    };
+    BmcHeartbeat: {
+      version?: string;
+    };
+    BmcInventory: {
+      fields: {
+        [key: string]: string;
+      };
+      host_name: string;
+      serials: string[];
+    };
+    BmcPoller: {
+      /** Format: date-time */
+      created: string;
+      id: number;
+      /** Format: date-time */
+      last_seen?: string | null;
+      name: string;
+      site: string;
+      /** Format: date-time */
+      updated: string;
+      user_email: string;
+      user_id: number;
+      version: string;
+    };
+    BmcPollerInput: {
+      name: string;
+      site?: string;
+      user_id: number;
+    };
+    BmcPollerList: {
+      data: components["schemas"]["BmcPoller"][];
+    };
+    BmcRule: {
+      default: components["schemas"]["BmcRuleName"];
+      field: string;
+      rule: components["schemas"]["BmcRuleName"];
+    };
+    BmcRuleList: {
+      data: components["schemas"]["BmcRule"][];
+    };
+    /**
+     * @description owned: set when it differs; fill: set when the node has none; off: never.
+     * @enum {string}
+     */
+    BmcRuleName: "owned" | "fill" | "off";
+    BmcRulesInput: {
+      /** @description The rule of each property, owned, fill or off. */
+      rules: {
+        [key: string]: string;
+      };
+    };
+    BmcStatus: {
+      enabled: boolean;
+      /** @description The interval between two collects of a BMC, in seconds. */
+      interval_s: number;
+      pollers: number;
+    };
+    BmcTask: {
+      address: string;
+      endpoint_id: number;
+      insecure: boolean;
+      password: string;
+      username: string;
+    };
+    BmcTaskList: {
+      data: components["schemas"]["BmcTask"][];
+      interval_s: number;
+    };
+    BmcTaskResult: {
+      error?: {
+        /** @description unreachable, auth_failed or error. */
+        kind: string;
+        message: string;
+      };
+      inventory?: components["schemas"]["BmcInventory"];
+    };
     ChartListResponse: {
       data:
         | components["schemas"]["ChartRow"][]
@@ -14350,6 +14834,17 @@ export interface components {
       /** @description The lifetime of the token, 60 by default, 1440 at most. */
       ttl_minutes?: number;
     };
+    NodeFieldSource: {
+      detail: string;
+      field: string;
+      /** @enum {string} */
+      source: "agent" | "bmc" | "user";
+      /** Format: date-time */
+      updated: string;
+    };
+    NodeFieldSourceList: {
+      data: components["schemas"]["NodeFieldSource"][];
+    };
   };
   responses: {
     /** @description OK */
@@ -14475,6 +14970,12 @@ export interface components {
   parameters: {
     /** @description the name of the resource or of the skill */
     inPathAIName: string;
+    /** @description ID of the BMC credentials profile */
+    inPathBmcCredentialId: number;
+    /** @description ID of the BMC */
+    inPathBmcEndpointId: number;
+    /** @description ID of the BMC poller */
+    inPathBmcPollerId: number;
     /** @description The name of the moduleset or ruleset. */
     inPathComplianceAgentName: string;
     /** @description ID of the moduleset */
@@ -19027,6 +19528,555 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["Whoami"];
+        };
+      };
+      401: components["responses"]["401"];
+      500: components["responses"]["500"];
+    };
+  };
+  GetBmcCredentials: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BmcCredentialList"];
+        };
+      };
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  PostBmcCredentials: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BmcCredentialInput"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BmcCredential"];
+        };
+      };
+      400: components["responses"]["400"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      409: components["responses"]["409"];
+      500: components["responses"]["500"];
+    };
+  };
+  PostBmcCredential: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the BMC credentials profile */
+        credential_id: components["parameters"]["inPathBmcCredentialId"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BmcCredentialInput"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BmcCredential"];
+        };
+      };
+      400: components["responses"]["400"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      409: components["responses"]["409"];
+      500: components["responses"]["500"];
+    };
+  };
+  DeleteBmcCredential: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the BMC credentials profile */
+        credential_id: components["parameters"]["inPathBmcCredentialId"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: components["responses"]["204"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  GetBmcEndpoints: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BmcEndpointList"];
+        };
+      };
+      401: components["responses"]["401"];
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  PostBmcEndpoints: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BmcEndpointInput"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BmcEndpoint"];
+        };
+      };
+      400: components["responses"]["400"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      409: components["responses"]["409"];
+      500: components["responses"]["500"];
+    };
+  };
+  GetBmcEndpoint: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the BMC */
+        endpoint_id: components["parameters"]["inPathBmcEndpointId"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BmcEndpointDetail"];
+        };
+      };
+      401: components["responses"]["401"];
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  PostBmcEndpoint: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the BMC */
+        endpoint_id: components["parameters"]["inPathBmcEndpointId"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BmcEndpointInput"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BmcEndpoint"];
+        };
+      };
+      400: components["responses"]["400"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      409: components["responses"]["409"];
+      500: components["responses"]["500"];
+    };
+  };
+  DeleteBmcEndpoint: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the BMC */
+        endpoint_id: components["parameters"]["inPathBmcEndpointId"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: components["responses"]["204"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  PostBmcEndpointApply: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the BMC */
+        endpoint_id: components["parameters"]["inPathBmcEndpointId"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BmcEndpointDetail"];
+        };
+      };
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      409: components["responses"]["409"];
+      500: components["responses"]["500"];
+    };
+  };
+  PostBmcEndpointRefresh: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the BMC */
+        endpoint_id: components["parameters"]["inPathBmcEndpointId"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BmcEndpoint"];
+        };
+      };
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  PostBmcPollerHeartbeat: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BmcHeartbeat"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BmcPoller"];
+        };
+      };
+      400: components["responses"]["400"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  GetBmcPollerTasks: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BmcTaskList"];
+        };
+      };
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  PostBmcPollerTaskResult: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the BMC */
+        endpoint_id: components["parameters"]["inPathBmcEndpointId"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BmcTaskResult"];
+      };
+    };
+    responses: {
+      204: components["responses"]["204"];
+      400: components["responses"]["400"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  GetBmcPollers: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BmcPollerList"];
+        };
+      };
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  PostBmcPollers: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BmcPollerInput"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BmcPoller"];
+        };
+      };
+      400: components["responses"]["400"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      409: components["responses"]["409"];
+      500: components["responses"]["500"];
+    };
+  };
+  PostBmcPoller: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the BMC poller */
+        poller_id: components["parameters"]["inPathBmcPollerId"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BmcPollerInput"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BmcPoller"];
+        };
+      };
+      400: components["responses"]["400"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      409: components["responses"]["409"];
+      500: components["responses"]["500"];
+    };
+  };
+  DeleteBmcPoller: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the BMC poller */
+        poller_id: components["parameters"]["inPathBmcPollerId"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: components["responses"]["204"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  GetBmcRules: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BmcRuleList"];
+        };
+      };
+      401: components["responses"]["401"];
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  PutBmcRules: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BmcRulesInput"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BmcRuleList"];
+        };
+      };
+      400: components["responses"]["400"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  GetBmcStatus: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BmcStatus"];
         };
       };
       401: components["responses"]["401"];
@@ -31648,6 +32698,32 @@ export interface operations {
       500: components["responses"]["500"];
     };
   };
+  GetNodeBmc: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the node */
+        node_id: components["parameters"]["inPathNodeId"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BmcEndpointDetailList"];
+        };
+      };
+      401: components["responses"]["401"];
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
   GetNodeCandidateTags: {
     parameters: {
       query?: {
@@ -32261,6 +33337,32 @@ export interface operations {
           "application/json": components["schemas"]["DiskListResponse"];
         };
       };
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  GetNodeFieldSources: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the node */
+        node_id: components["parameters"]["inPathNodeId"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["NodeFieldSourceList"];
+        };
+      };
+      401: components["responses"]["401"];
       404: components["responses"]["404"];
       500: components["responses"]["500"];
     };

@@ -16,6 +16,7 @@ import { labelMatches, normalizeSearch } from "@/lib/label-search";
 import { hasPrivilege, useEffectivePrivileges } from "@/lib/api/effective-privileges";
 import { useHiddenMenuEntries } from "@/lib/api/hidden-menu-entries";
 import { useAssistantStatus } from "@/features/assistant/assistant-status";
+import { useBmcStatus } from "@/features/bmc/bmc-api";
 import { useScrollEdges } from "./scroll-edges";
 import {
   NAV_CATEGORIES,
@@ -131,12 +132,14 @@ export function Sidebar({ open }: { open: boolean }) {
   const matches = (key: string) => labelMatches(i18n, key, needle);
   const hidden = useHiddenMenuEntries();
   const assistant = useAssistantStatus();
+  const bmc = useBmcStatus();
   // Rights first, then the choice of the teams: an entry every organizational group
   // of the user hides is not shown. Not known yet, or not readable, nothing is
   // hidden: the menu does not wait for it. The entries of the assistant show only
   // once oc3 says one is configured.
   const allowed = (entry: NavEntry) =>
     (entry.assistant !== true || assistant.data?.enabled === true) &&
+    (entry.bmc !== true || bmc.data?.enabled === true) &&
     (entry.privileges === undefined ||
       privileges.isError ||
       (privileges.data !== undefined && hasPrivilege(privileges.data, entry.privileges))) &&

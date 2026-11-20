@@ -388,6 +388,18 @@ export function HoneycombPlusIcon(props: IconProps) {
   );
 }
 
+/**
+ * BMC: a rack unit and, under it, its management port, the controller one reaches
+ * apart from the system.
+ */
+export function BmcIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M3.5 4h17c.8 0 1.5.7 1.5 1.5v3c0 .8-.7 1.5-1.5 1.5h-17C2.7 10 2 9.3 2 8.5v-3C2 4.7 2.7 4 3.5 4Zm2 1.9a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2Zm3.2 0a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2ZM11 10h2v4h-2ZM8.5 14h7c.8 0 1.5.7 1.5 1.5v3c0 .8-.7 1.5-1.5 1.5h-7c-.8 0-1.5-.7-1.5-1.5v-3c0-.8.7-1.5 1.5-1.5Zm1.5 2.2v1.6h4v-1.6Z" />
+    </Svg>
+  );
+}
+
 /* --- Column families, taken from the classes of the historical collector. --- */
 
 /** Cluster (fa-circle-notch). */

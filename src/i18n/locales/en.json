@@ -55,6 +55,7 @@
     "statReports": "Reports",
     "clusters": "Clusters",
     "provisioning": "Provisioning",
+    "bmc": "BMC",
     "resources": "Resources",
     "serviceActions": "Actions",
     "filter": "Filter the menu",
@@ -6281,6 +6282,168 @@
       "monitor": "monitored",
       "standby": "standby",
       "encap": "encap"
+    }
+  },
+  "bmc": {
+    "title": "BMC",
+    "intro": "The management controllers of the servers (HPE iLO, Dell iDRAC…). The pollers read them by Redfish and the collector sets the hardware properties of their node from what they report, by the rules of each property. The first changes of a BMC wait for an operator to approve them; the next ones apply on their own.",
+    "disabled": "The BMC integration is off on this collector: set bmc.enable in its configuration to use it.",
+    "noPoller": "No poller declared yet: the BMC are not read until a poller is declared and assigned to them.",
+    "empty": "No BMC declared yet.",
+    "declareTitle": "Declare a BMC",
+    "detailTitle": "BMC",
+    "declareIntro": "The address of the management controller. Without a node, the first collect finds it by its serial or host name.",
+    "declare": "Declare",
+    "declaring": "Declaring…",
+    "save": "Save",
+    "saving": "Saving…",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleteQuestion": "Delete the BMC {{address}} and its inventory? The node properties stay as they are.",
+    "refresh": "Refresh",
+    "refreshAsked": "Refresh asked",
+    "apply": "Apply",
+    "applying": "Applying…",
+    "never": "never",
+    "noNode": "no node",
+    "noneChosen": "None",
+    "selectRow": "Select {{address}}",
+    "changes": "Changes to the node",
+    "changesIntro": "What the last inventory would change on the node, by the rules.",
+    "pendingIntro": "These changes wait for an approval. Applying them also approves the next ones from this BMC.",
+    "inventory": "Last inventory",
+    "noInventory": "Not read yet.",
+    "insecureYes": "Accepted",
+    "insecureNo": "Checked",
+    "insecureHint": "Accept a certificate not signed by a known authority, as the self-signed certificates of most BMC.",
+    "addressHint": "Host name or address, optionally with a scheme and a port; https by default.",
+    "addressPlaceholder": "ilo-node1.example.com",
+    "nodeHint": "Required: a node you are responsible for.",
+    "nodeHintManager": "Leave empty to let the first collect find the node by its serial or host name.",
+    "nodePlaceholder": "Type to search a node…",
+    "tabs": {
+      "endpoints": "BMC",
+      "pollers": "Pollers",
+      "credentials": "Credentials",
+      "rules": "Rules"
+    },
+    "fields": {
+      "address": "Address",
+      "node": "Node",
+      "state": "State",
+      "last_collect": "Last collect",
+      "poller": "Poller",
+      "credentials": "Credentials",
+      "actions": "Actions",
+      "last_error": "Last error",
+      "insecure": "Self-signed certificate",
+      "created": "Declared",
+      "collected": "Read",
+      "host_name": "Host name",
+      "serials": "Serials",
+      "field": "Property",
+      "current": "Current value",
+      "bmcValue": "BMC value"
+    },
+    "state": {
+      "new": "new",
+      "ok": "ok",
+      "pending": "pending",
+      "unreachable": "unreachable",
+      "auth_failed": "auth failed",
+      "error": "error",
+      "unmatched": "unmatched",
+      "mismatch": "mismatch"
+    },
+    "stateHint": {
+      "new": "Not read yet.",
+      "ok": "Read, its changes applied.",
+      "pending": "Changes wait for an approval.",
+      "unreachable": "The poller could not reach it.",
+      "auth_failed": "The BMC refused the credentials.",
+      "error": "The read failed.",
+      "unmatched": "No node found with its serial or host name.",
+      "mismatch": "Its serial differs from the one of its node."
+    },
+    "node": {
+      "title": "BMC",
+      "none": "No BMC known for this node.",
+      "associate": "Associate a BMC",
+      "openWeb": "Open the web interface of the BMC"
+    },
+    "bulk": {
+      "credentials": "Credentials profile…",
+      "noCredentials": "No credentials",
+      "poller": "Poller…",
+      "noPoller": "No poller",
+      "assign": "Assign",
+      "running": "Working…",
+      "done_one": "Done for the BMC.",
+      "done_other": "Done for the {{count}} BMC."
+    },
+    "pollers": {
+      "intro": "The oc3-bmc programs that read the BMC. Each signs in as its own collector user, which tells it apart: create a user per poller first.",
+      "new": "Declare a poller",
+      "empty": "No poller declared yet.",
+      "deleteQuestion": "Delete the poller {{name}}? Its BMC are left without poller.",
+      "userPlaceholder": "Type to search a user…",
+      "userHint": "The user the poller signs in as, one poller per user.",
+      "fields": {
+        "name": "Name",
+        "site": "Site",
+        "user": "User",
+        "version": "Version",
+        "last_seen": "Last seen"
+      }
+    },
+    "credentials": {
+      "intro": "The accounts the pollers sign in to the BMC with. The collector seals the passwords and never shows them again.",
+      "new": "New profile",
+      "empty": "No credentials profile yet.",
+      "deleteQuestion": "Delete the credentials profile {{name}}? Its BMC are left without credentials.",
+      "passwordSet": "set",
+      "passwordNone": "none",
+      "passwordKeep": "Leave empty to keep the current password.",
+      "fields": {
+        "name": "Name",
+        "username": "User name",
+        "password": "Password",
+        "updated": "Updated"
+      }
+    },
+    "rules": {
+      "intro": "What a BMC may do with each node property:",
+      "ruleOf": "Rule of {{field}}",
+      "fields": {
+        "field": "Property",
+        "rule": "Rule",
+        "default": "Default"
+      }
+    },
+    "rule": {
+      "owned": "owned",
+      "fill": "fill",
+      "off": "off"
+    },
+    "ruleHint": {
+      "owned": "the BMC is the source of the property: it sets it whenever its value differs, and the agent no longer writes it.",
+      "fill": "the BMC sets the property only when the node has no value, the agent or an operator remaining its source.",
+      "off": "the BMC never sets the property."
+    },
+    "source": {
+      "agent": "agent",
+      "bmc": "BMC",
+      "user": "user",
+      "hint": {
+        "agent": "Written by the agent, {{date}}",
+        "bmc": "Written by a BMC, {{date}}",
+        "user": "Written by a user, {{date}}"
+      },
+      "hintDetail": {
+        "agent": "Written by the agent ({{detail}}), {{date}}",
+        "bmc": "Written by the BMC {{detail}}, {{date}}",
+        "user": "Written by {{detail}}, {{date}}"
+      }
     }
   }
 }

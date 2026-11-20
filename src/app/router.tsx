@@ -37,6 +37,8 @@ import { OidcAuthorizePage } from "@/features/om3-grants/OidcAuthorizePage";
 import { FormConnectorsPage } from "@/features/form-connectors/FormConnectorsPage";
 import { AIResourcesPage, AISkillsPage } from "@/features/ai-content/AIContentPage";
 import { ProvisioningPage } from "@/features/provisioning/ProvisioningPage";
+import { BmcPage } from "@/features/bmc/BmcPage";
+import { parseBmcSearch } from "@/features/bmc/bmc-api";
 import { NotificationsPage } from "@/features/notifications/NotificationsPage";
 import { FieldConstraintsPage } from "@/features/field-constraints/FieldConstraintsPage";
 import { FiltersetsPage } from "@/features/filtersets/FiltersetsPage";
@@ -348,6 +350,15 @@ const provisioningRoute = createRoute({
   validateSearch: parseListSearch,
 });
 
+// The BMC of the servers, their pollers, credentials and rules: the page says so
+// when the collector does not enable the integration (bmc.enable).
+const bmcRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/bmc",
+  component: BmcPage,
+  validateSearch: parseBmcSearch,
+});
+
 // The channels and subscriptions of the alert notifications: AlertsManager, as the api.
 const notificationsRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -618,6 +629,7 @@ const routeTree = rootRoute.addChildren([
   aiResourcesRoute,
   aiSkillsRoute,
   provisioningRoute,
+  bmcRoute,
   notificationsRoute,
   fieldConstraintsRoute,
   filtersetsRoute,

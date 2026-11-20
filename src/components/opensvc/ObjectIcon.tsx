@@ -1,5 +1,6 @@
 import {
   BellIcon,
+  BmcIcon,
   ClockIcon,
   BookIcon,
   AlertTriangleIcon,
@@ -89,6 +90,7 @@ export type ObjectKind =
   | "sysreportAccess"
   | "schedulerTask"
   | "provisioning"
+  | "bmc"
   | "fieldConstraint"
   | "compAttachment"
   | "formConnector"
@@ -192,6 +194,9 @@ const KINDS: Record<ObjectKind, { Icon: typeof ServerIcon; className: string }> 
   schedulerTask: { Icon: ClockIcon, className: "text-icon-dashboard" },
   // The clusters to provision: the honeycomb with a plus, in the tint of the nodes.
   provisioning: { Icon: HoneycombPlusIcon, className: "text-icon-node" },
+  // The management controller of a server: a rack unit and its management port,
+  // in the tint of the nodes.
+  bmc: { Icon: BmcIcon, className: "text-icon-node" },
   // The values allowed for node attributes: the tint of the nodes they constrain.
   fieldConstraint: { Icon: ListChecksIcon, className: "text-icon-node" },
   // A link in the tint of compliance: modulesets and rulesets tied to their targets.

@@ -55,6 +55,7 @@
     "statReports": "Rapports",
     "clusters": "Clusters",
     "provisioning": "Provisioning",
+    "bmc": "BMC",
     "resources": "Ressources",
     "serviceActions": "Actions",
     "filter": "Filtrer le menu",
@@ -6281,6 +6282,168 @@
       "monitor": "surveillée",
       "standby": "standby",
       "encap": "encap"
+    }
+  },
+  "bmc": {
+    "title": "BMC",
+    "intro": "Les contrôleurs de gestion des serveurs (HPE iLO, Dell iDRAC…). Les pollers les interrogent en Redfish et le collecteur renseigne les propriétés matérielles de leur nœud d'après ce qu'ils remontent, selon la règle de chaque propriété. Les premiers changements d'un BMC attendent l'approbation d'un opérateur ; les suivants s'appliquent d'eux-mêmes.",
+    "disabled": "L'intégration BMC est désactivée sur ce collecteur : activez bmc.enable dans sa configuration pour l'utiliser.",
+    "noPoller": "Aucun poller déclaré : les BMC ne seront pas interrogés tant qu'aucun poller n'est déclaré et affecté.",
+    "empty": "Aucun BMC déclaré pour l'instant.",
+    "declareTitle": "Déclarer un BMC",
+    "detailTitle": "BMC",
+    "declareIntro": "L'adresse du contrôleur de gestion. Sans nœud, la première collecte le retrouve par son numéro de série ou son nom d'hôte.",
+    "declare": "Déclarer",
+    "declaring": "Déclaration…",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "deleteQuestion": "Supprimer le BMC {{address}} et son inventaire ? Les propriétés du nœud restent telles quelles.",
+    "refresh": "Rafraîchir",
+    "refreshAsked": "Rafraîchissement demandé",
+    "apply": "Appliquer",
+    "applying": "Application…",
+    "never": "jamais",
+    "noNode": "aucun nœud",
+    "noneChosen": "Aucun",
+    "selectRow": "Sélectionner {{address}}",
+    "changes": "Changements sur le nœud",
+    "changesIntro": "Ce que le dernier inventaire changerait sur le nœud, selon les règles.",
+    "pendingIntro": "Ces changements attendent une approbation. Les appliquer approuve aussi les suivants de ce BMC.",
+    "inventory": "Dernier inventaire",
+    "noInventory": "Pas encore interrogé.",
+    "insecureYes": "Accepté",
+    "insecureNo": "Vérifié",
+    "insecureHint": "Accepter un certificat non signé par une autorité connue, comme les certificats auto-signés de la plupart des BMC.",
+    "addressHint": "Nom d'hôte ou adresse, avec éventuellement un schéma et un port ; https par défaut.",
+    "addressPlaceholder": "ilo-node1.example.com",
+    "nodeHint": "Obligatoire : un nœud dont vous êtes responsable.",
+    "nodeHintManager": "Laissez vide pour que la première collecte trouve le nœud par son numéro de série ou son nom d'hôte.",
+    "nodePlaceholder": "Tapez pour chercher un nœud…",
+    "tabs": {
+      "endpoints": "BMC",
+      "pollers": "Pollers",
+      "credentials": "Identifiants",
+      "rules": "Règles"
+    },
+    "fields": {
+      "address": "Adresse",
+      "node": "Nœud",
+      "state": "État",
+      "last_collect": "Dernière collecte",
+      "poller": "Poller",
+      "credentials": "Identifiants",
+      "actions": "Actions",
+      "last_error": "Dernière erreur",
+      "insecure": "Certificat auto-signé",
+      "created": "Déclaré",
+      "collected": "Interrogé",
+      "host_name": "Nom d'hôte",
+      "serials": "Numéros de série",
+      "field": "Propriété",
+      "current": "Valeur actuelle",
+      "bmcValue": "Valeur du BMC"
+    },
+    "state": {
+      "new": "nouveau",
+      "ok": "ok",
+      "pending": "en attente",
+      "unreachable": "injoignable",
+      "auth_failed": "authentification refusée",
+      "error": "erreur",
+      "unmatched": "sans nœud",
+      "mismatch": "incohérent"
+    },
+    "stateHint": {
+      "new": "Pas encore interrogé.",
+      "ok": "Interrogé, ses changements appliqués.",
+      "pending": "Des changements attendent une approbation.",
+      "unreachable": "Le poller n'a pas pu le joindre.",
+      "auth_failed": "Le BMC a refusé les identifiants.",
+      "error": "L'interrogation a échoué.",
+      "unmatched": "Aucun nœud trouvé avec son numéro de série ou son nom d'hôte.",
+      "mismatch": "Son numéro de série diffère de celui de son nœud."
+    },
+    "node": {
+      "title": "BMC",
+      "none": "Aucun BMC connu pour ce nœud.",
+      "associate": "Associer un BMC",
+      "openWeb": "Ouvrir l'interface web du BMC"
+    },
+    "bulk": {
+      "credentials": "Profil d'identifiants…",
+      "noCredentials": "Sans identifiants",
+      "poller": "Poller…",
+      "noPoller": "Sans poller",
+      "assign": "Affecter",
+      "running": "En cours…",
+      "done_one": "Fait pour le BMC.",
+      "done_other": "Fait pour les {{count}} BMC."
+    },
+    "pollers": {
+      "intro": "Les programmes oc3-bmc qui interrogent les BMC. Chacun se connecte avec son propre utilisateur du collecteur, qui l'identifie : créez d'abord un utilisateur par poller.",
+      "new": "Déclarer un poller",
+      "empty": "Aucun poller déclaré pour l'instant.",
+      "deleteQuestion": "Supprimer le poller {{name}} ? Ses BMC se retrouvent sans poller.",
+      "userPlaceholder": "Tapez pour chercher un utilisateur…",
+      "userHint": "L'utilisateur avec lequel le poller se connecte, un poller par utilisateur.",
+      "fields": {
+        "name": "Nom",
+        "site": "Site",
+        "user": "Utilisateur",
+        "version": "Version",
+        "last_seen": "Vu pour la dernière fois"
+      }
+    },
+    "credentials": {
+      "intro": "Les comptes avec lesquels les pollers se connectent aux BMC. Le collecteur scelle les mots de passe et ne les montre plus jamais.",
+      "new": "Nouveau profil",
+      "empty": "Aucun profil d'identifiants pour l'instant.",
+      "deleteQuestion": "Supprimer le profil d'identifiants {{name}} ? Ses BMC se retrouvent sans identifiants.",
+      "passwordSet": "défini",
+      "passwordNone": "aucun",
+      "passwordKeep": "Laissez vide pour garder le mot de passe actuel.",
+      "fields": {
+        "name": "Nom",
+        "username": "Nom d'utilisateur",
+        "password": "Mot de passe",
+        "updated": "Modifié"
+      }
+    },
+    "rules": {
+      "intro": "Ce qu'un BMC peut faire de chaque propriété du nœud :",
+      "ruleOf": "Règle de {{field}}",
+      "fields": {
+        "field": "Propriété",
+        "rule": "Règle",
+        "default": "Par défaut"
+      }
+    },
+    "rule": {
+      "owned": "maître",
+      "fill": "complète",
+      "off": "ignorée"
+    },
+    "ruleHint": {
+      "owned": "le BMC fait foi pour la propriété : il la met à jour dès que sa valeur diffère, et l'agent ne l'écrit plus.",
+      "fill": "le BMC ne renseigne la propriété que si le nœud n'en a pas, l'agent ou un opérateur en restant la source.",
+      "off": "le BMC ne touche jamais à la propriété."
+    },
+    "source": {
+      "agent": "agent",
+      "bmc": "BMC",
+      "user": "utilisateur",
+      "hint": {
+        "agent": "Écrit par l'agent, {{date}}",
+        "bmc": "Écrit par un BMC, {{date}}",
+        "user": "Écrit par un utilisateur, {{date}}"
+      },
+      "hintDetail": {
+        "agent": "Écrit par l'agent ({{detail}}), {{date}}",
+        "bmc": "Écrit par le BMC {{detail}}, {{date}}",
+        "user": "Écrit par {{detail}}, {{date}}"
+      }
     }
   }
 }

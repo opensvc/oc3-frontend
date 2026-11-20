@@ -18,6 +18,7 @@ export type MenuId =
   | "view-nodes"
   | "view-clusters"
   | "adm-provisioning"
+  | "view-bmc"
   | "view-services"
   | "view-service-instances"
   | "view-resources"
@@ -75,6 +76,7 @@ export interface NavEntry {
     | "/nodes"
     | "/clusters"
     | "/provisioning"
+    | "/bmc"
     | "/hardware"
     | "/services"
     | "/instances"
@@ -150,6 +152,11 @@ export interface NavEntry {
    * configured (`/assistant/status`, enabled), whoever the user.
    */
   assistant?: true;
+  /**
+   * True for the entries of the BMC integration: shown only when the collector
+   * enables it (`/bmc/status`, enabled), whoever the user.
+   */
+  bmc?: true;
 }
 
 /**
@@ -202,6 +209,9 @@ export const NAV_CATEGORIES: NavCategory[] = [
         icon: "provisioning",
         privileges: ["NodeManager"],
       },
+      // The management controllers of the servers, when the collector enables
+      // them: every user reads those of their nodes.
+      { to: "/bmc", menuId: "view-bmc", labelKey: "nav.bmc", icon: "bmc", bmc: true },
       { to: "/services", menuId: "view-services", labelKey: "nav.services", icon: "service" },
       {
         to: "/instances",

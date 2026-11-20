@@ -138,6 +138,11 @@ interface DetailContentProps<T> {
    * of the state: shown even when the group has no attribute to show.
    */
   groupFooters?: Partial<Record<string, ReactNode>>;
+  /**
+   * A mark after the value of some attributes, by attribute name: who wrote it
+   * last, say. Shown with the value, not while editing it.
+   */
+  valueMarks?: Partial<Record<string, ReactNode>>;
 }
 
 /**
@@ -163,6 +168,7 @@ export function DetailContent<T>({
   groupTitles = true,
   labelWidth,
   groupFooters,
+  valueMarks,
 }: DetailContentProps<T>) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
@@ -456,6 +462,7 @@ export function DetailContent<T>({
                                   shown
                                 )}
                               </FlashValue>
+                              {shown !== undefined && shown !== "" && valueMarks?.[field.prop]}
                               {outside && (
                                 <span
                                   className="flex shrink-0 items-center gap-1 text-ink-muted"
