@@ -6444,6 +6444,9 @@
         "bmc": "Écrit par le BMC {{detail}}, {{date}}",
         "user": "Écrit par {{detail}}, {{date}}"
       }
+    },
+    "owned": {
+      "hint": "Fixé par le BMC {{address}}, qui le rétablirait à sa prochaine collecte : un Manager peut passer sa règle à « complète » ou « ignorée » pour le modifier ici."
     }
   }
 }

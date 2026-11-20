@@ -14844,6 +14844,18 @@ export interface components {
     };
     NodeFieldSourceList: {
       data: components["schemas"]["NodeFieldSource"][];
+      /** @description The properties a BMC of the node owns: their rule is owned and an
+       *     approved BMC reports them, so it sets them back at its next
+       *     collect. A user can not change them; a Manager can change their rule.
+       *      */
+      owned: components["schemas"]["NodeFieldOwner"][];
+    };
+    NodeFieldOwner: {
+      field: string;
+      /** @description the address of the BMC */
+      address: string;
+      /** @description the value the BMC reports */
+      value: string;
     };
   };
   responses: {

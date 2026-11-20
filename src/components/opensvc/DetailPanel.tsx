@@ -1,7 +1,13 @@
 import { useState, type KeyboardEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { SlideOver } from "@/components/ui/SlideOver";
-import { AlertTriangleIcon, CheckIcon, CloseIcon, PencilIcon } from "@/components/ui/icons";
+import {
+  AlertTriangleIcon,
+  CheckIcon,
+  CloseIcon,
+  LockIcon,
+  PencilIcon,
+} from "@/components/ui/icons";
 import { Switch } from "@/components/ui/Switch";
 import { Combobox } from "@/components/ui/Combobox";
 import type { ObjectKind } from "./ObjectIcon";
@@ -143,6 +149,12 @@ interface DetailContentProps<T> {
    * last, say. Shown with the value, not while editing it.
    */
   valueMarks?: Partial<Record<string, ReactNode>>;
+  /**
+   * Editable attributes not editable on this row, by attribute name: why, shown
+   * on a lock in place of the pencil. Another source owns them, say, which would
+   * set them back.
+   */
+  lockedFields?: Partial<Record<string, string>>;
 }
 
 /**
@@ -169,6 +181,7 @@ export function DetailContent<T>({
   labelWidth,
   groupFooters,
   valueMarks,
+  lockedFields,
 }: DetailContentProps<T>) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
@@ -177,6 +190,9 @@ export function DetailContent<T>({
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const canEdit = onSave !== undefined && row !== null && row !== undefined;
+  /** Whether the attribute is editable on this row: declared so, and not locked. */
+  const editableHere = (field: DetailField<T>) =>
+    field.editable === true && lockedFields?.[field.prop] === undefined;
 
   function startEditing(field: DetailField<T>) {
     if (row === null || row === undefined) return;
@@ -282,7 +298,7 @@ export function DetailContent<T>({
               .map((field) => ({ field, value: field.format(row, locale) }))
               .filter(
                 (entry) =>
-                  (canEdit && entry.field.editable === true) ||
+                  (canEdit && editableHere(entry.field)) ||
                   (entry.value !== undefined && entry.value !== ""),
               );
             const footer = groupFooters?.[group.key];
@@ -336,7 +352,7 @@ export function DetailContent<T>({
                     // An editable boolean keeps its switch even when empty: the absence
                     // of a value means "no", and the switch is what allows setting it.
                     const isBoolean =
-                      field.input === "boolean" && (state !== undefined || field.editable === true);
+                      field.input === "boolean" && (state !== undefined || editableHere(field));
                     const checked = state === true;
                     return (
                       <div key={field.prop} className="group contents">
@@ -347,7 +363,7 @@ export function DetailContent<T>({
                               checked={checked}
                               label={label}
                               stateLabel={checked ? t("detail.yes") : t("detail.no")}
-                              disabled={saving || !canEdit || field.editable !== true}
+                              disabled={saving || !canEdit || !editableHere(field)}
                               onChange={(next) => {
                                 void toggleBoolean(field, next);
                               }}
@@ -478,7 +494,19 @@ export function DetailContent<T>({
                                     : t("detail.outsidePattern")}
                                 </span>
                               )}
-                              {canEdit && field.editable === true && (
+                              {canEdit &&
+                                field.editable === true &&
+                                lockedFields?.[field.prop] !== undefined && (
+                                  <span
+                                    className="shrink-0 text-ink-muted"
+                                    title={lockedFields[field.prop]}
+                                    aria-label={lockedFields[field.prop]}
+                                    role="img"
+                                  >
+                                    <LockIcon className="h-3.5 w-3.5" />
+                                  </span>
+                                )}
+                              {canEdit && editableHere(field) && (
                                 // Invisible at rest but present and focusable: the
                                 // pencil stays reachable from the keyboard.
                                 <button

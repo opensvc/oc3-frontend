@@ -17,6 +17,7 @@ export type BmcState = BmcEndpoint["state"];
 export type BmcRule = components["schemas"]["BmcRule"];
 export type BmcRuleName = components["schemas"]["BmcRuleName"];
 export type NodeFieldSource = components["schemas"]["NodeFieldSource"];
+export type NodeFieldOwner = components["schemas"]["NodeFieldOwner"];
 
 /** Every state of a BMC, in the order a reader goes through them. */
 export const BMC_STATES: readonly BmcState[] = [
@@ -237,8 +238,9 @@ export function useNodeBmc(nodeId: string | undefined, enabled: boolean) {
 }
 
 /**
- * Who wrote last the properties of a node a BMC may set. Read whether the
- * integration is on or not: the agent and the users are sources too.
+ * Who wrote last the properties of a node a BMC may set, and those a BMC owns,
+ * which a user can not change. Read whether the integration is on or not: the
+ * agent and the users are sources too.
  */
 export function useNodeFieldSources(nodeId: string | undefined) {
   return useQuery({
@@ -250,7 +252,7 @@ export function useNodeFieldSources(nodeId: string | undefined) {
         params: { path: { node_id: nodeId ?? "" } },
       });
       if (error !== undefined) throw new Error(problemText(error));
-      return data.data;
+      return data;
     },
   });
 }

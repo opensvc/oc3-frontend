@@ -344,8 +344,9 @@ export function NodeDetailPanel({
     hasPrivilege(privileges.data, ["NodeManager"]);
   // The values a Manager configured for some attributes, offered when editing them.
   const constraints = useFieldConstraints("node");
-  // Who wrote last the properties a BMC may set, a mark after their value; and
-  // the BMC of the node under its hardware, when the collector enables them.
+  // Who wrote last the properties a BMC may set, a mark after their value, and
+  // those a BMC owns, locked; the BMC of the node under its hardware, when the
+  // collector enables them.
   const sources = useNodeFieldSources(nodeId);
   const bmcEnabled = useBmcEnabled();
 
@@ -387,9 +388,16 @@ export function NodeDetailPanel({
         options={{ teams: teams.data ?? [], apps: appCodes.data ?? [], actionTypes: ACTION_TYPES }}
         valueLists={valueLists(constraints.data?.data)}
         valueMarks={Object.fromEntries(
-          (sources.data ?? []).map((source) => [
+          (sources.data?.data ?? []).map((source) => [
             source.field,
             <FieldSourceBadge key={source.field} source={source} />,
+          ]),
+        )}
+        // The BMC sets them back at its next collect: not edited here.
+        lockedFields={Object.fromEntries(
+          (sources.data?.owned ?? []).map((owner) => [
+            owner.field,
+            t("bmc.owned.hint", { address: owner.address }),
           ]),
         )}
         groupFooters={
