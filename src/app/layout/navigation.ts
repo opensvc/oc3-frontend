@@ -209,9 +209,6 @@ export const NAV_CATEGORIES: NavCategory[] = [
         icon: "provisioning",
         privileges: ["NodeManager"],
       },
-      // The management controllers of the servers, when the collector enables
-      // them: every user reads those of their nodes.
-      { to: "/bmc", menuId: "view-bmc", labelKey: "nav.bmc", icon: "bmc", bmc: true },
       { to: "/services", menuId: "view-services", labelKey: "nav.services", icon: "service" },
       {
         to: "/instances",
@@ -389,6 +386,10 @@ export const NAV_CATEGORIES: NavCategory[] = [
     entries: [
       { to: "/apps", menuId: "view-app", labelKey: "nav.apps", icon: "app" },
       { to: "/tags", menuId: "adm-tags", labelKey: "nav.tags", icon: "tags" },
+      // The management controllers of the servers, which complete the
+      // inventory of the nodes, when the collector enables them: every user
+      // reads those of their nodes.
+      { to: "/bmc", menuId: "view-bmc", labelKey: "nav.bmc", icon: "bmc", bmc: true },
       {
         to: "/field-constraints",
         menuId: "adm-field-constraints",
