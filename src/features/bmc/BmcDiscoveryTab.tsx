@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { DateTime } from "@/components/ui/DateTime";
+import { useReportDirty } from "@/components/ui/use-report-dirty";
 import {
   BMC_KEY,
   createDiscovery,
@@ -14,7 +15,18 @@ import {
   useBmcPollers,
   type BmcDiscovery,
 } from "./bmc-api";
-import { BUTTON, ErrorLine, Field, INPUT, PRIMARY, SELECT, TABLE, TD, TH } from "./BmcParts";
+import {
+  BUTTON,
+  EditPanel,
+  ErrorLine,
+  Field,
+  INPUT,
+  PRIMARY,
+  SELECT,
+  TABLE,
+  TD,
+  TH,
+} from "./BmcParts";
 
 /** The row being edited: a new one, or an existing one by id. */
 type Editing = "new" | number | undefined;
@@ -52,14 +64,6 @@ export function DiscoveryTab() {
           {t("bmc.discovery.new")}
         </button>
       </div>
-      {editing === "new" && (
-        <DiscoveryForm
-          max={max}
-          onDone={() => {
-            setEditing(undefined);
-          }}
-        />
-      )}
       {remove.isError && <ErrorLine message={remove.error.message} />}
       {run.isError && <ErrorLine message={run.error.message} />}
       {discoveries.isPending ? (
@@ -87,106 +91,127 @@ export function DiscoveryTab() {
               </tr>
             </thead>
             <tbody>
-              {discoveries.data.data.map((d) =>
-                editing === d.id ? (
-                  <tr key={d.id} className="border-b border-line/60 last:border-b-0">
-                    <td colSpan={7} className={TD}>
-                      <DiscoveryForm
-                        discovery={d}
-                        max={max}
-                        onDone={() => {
-                          setEditing(undefined);
+              {discoveries.data.data.map((d) => (
+                <tr key={d.id} className="border-b border-line/60 align-top last:border-b-0">
+                  <th scope="row" className={`${TD} text-left font-normal break-all`}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditing(d.id);
+                      }}
+                      className="text-left font-mono text-accent hover:underline"
+                    >
+                      {d.addresses}
+                    </button>
+                    {(d.scheme !== "https" || d.port !== 443) && (
+                      <span className="block text-ink-muted">
+                        {d.scheme}:{d.port}
+                      </span>
+                    )}
+                  </th>
+                  <td className={TD}>
+                    {d.poller_name === "" ? (
+                      <span className="text-state-warn">{t("bmc.discovery.noPoller")}</span>
+                    ) : (
+                      d.poller_name
+                    )}
+                  </td>
+                  <td className={TD}>{d.credential_name === "" ? "—" : d.credential_name}</td>
+                  <td className={`${TD} whitespace-nowrap`}>{everyLabel(t, d.every_s)}</td>
+                  <td className={`${TD} whitespace-nowrap`}>
+                    {d.last_run === null || d.last_run === undefined ? (
+                      <span className="text-ink-muted">{t("bmc.never")}</span>
+                    ) : (
+                      <DateTime value={d.last_run} />
+                    )}
+                    {d.run_requested !== null && d.run_requested !== undefined && (
+                      <span className="block text-ink-muted">{t("bmc.discovery.runAsked")}</span>
+                    )}
+                  </td>
+                  <td className={TD}>
+                    {d.last_error !== "" ? (
+                      <span className="text-state-down">{d.last_error}</span>
+                    ) : d.last_run === null || d.last_run === undefined ? (
+                      "—"
+                    ) : (
+                      t("bmc.discovery.result", {
+                        probed: d.probed,
+                        found: d.found,
+                        declared: d.declared,
+                      })
+                    )}
+                  </td>
+                  <td className={`${TD} text-right whitespace-nowrap`}>
+                    <div className="flex justify-end gap-2">
+                      <button
+                        type="button"
+                        disabled={
+                          (run.isPending && run.variables === d.id) ||
+                          (d.run_requested !== null && d.run_requested !== undefined)
+                        }
+                        onClick={() => {
+                          run.mutate(d.id);
+                        }}
+                        className={BUTTON}
+                      >
+                        {t("bmc.discovery.run")}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditing(d.id);
+                        }}
+                        className={BUTTON}
+                      >
+                        {t("bmc.edit")}
+                      </button>
+                      <ConfirmButton
+                        inline
+                        label={t("bmc.delete")}
+                        question={t("bmc.discovery.deleteQuestion", { addresses: d.addresses })}
+                        confirmLabel={t("detail.deleteConfirm")}
+                        cancelLabel={t("detail.cancel")}
+                        pendingLabel={t("detail.deleting")}
+                        pending={remove.isPending && remove.variables === d.id}
+                        onConfirm={() => {
+                          remove.mutate(d.id);
                         }}
                       />
-                    </td>
-                  </tr>
-                ) : (
-                  <tr key={d.id} className="border-b border-line/60 align-top last:border-b-0">
-                    <th scope="row" className={`${TD} text-left font-mono font-normal break-all`}>
-                      {d.addresses}
-                      {(d.scheme !== "https" || d.port !== 443) && (
-                        <span className="block text-ink-muted">
-                          {d.scheme}:{d.port}
-                        </span>
-                      )}
-                    </th>
-                    <td className={TD}>
-                      {d.poller_name === "" ? (
-                        <span className="text-state-warn">{t("bmc.discovery.noPoller")}</span>
-                      ) : (
-                        d.poller_name
-                      )}
-                    </td>
-                    <td className={TD}>{d.credential_name === "" ? "—" : d.credential_name}</td>
-                    <td className={`${TD} whitespace-nowrap`}>{everyLabel(t, d.every_s)}</td>
-                    <td className={`${TD} whitespace-nowrap`}>
-                      {d.last_run === null || d.last_run === undefined ? (
-                        <span className="text-ink-muted">{t("bmc.never")}</span>
-                      ) : (
-                        <DateTime value={d.last_run} />
-                      )}
-                      {d.run_requested !== null && d.run_requested !== undefined && (
-                        <span className="block text-ink-muted">{t("bmc.discovery.runAsked")}</span>
-                      )}
-                    </td>
-                    <td className={TD}>
-                      {d.last_error !== "" ? (
-                        <span className="text-state-down">{d.last_error}</span>
-                      ) : d.last_run === null || d.last_run === undefined ? (
-                        "—"
-                      ) : (
-                        t("bmc.discovery.result", {
-                          probed: d.probed,
-                          found: d.found,
-                          declared: d.declared,
-                        })
-                      )}
-                    </td>
-                    <td className={`${TD} text-right whitespace-nowrap`}>
-                      <div className="flex justify-end gap-2">
-                        <button
-                          type="button"
-                          disabled={
-                            (run.isPending && run.variables === d.id) ||
-                            (d.run_requested !== null && d.run_requested !== undefined)
-                          }
-                          onClick={() => {
-                            run.mutate(d.id);
-                          }}
-                          className={BUTTON}
-                        >
-                          {t("bmc.discovery.run")}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setEditing(d.id);
-                          }}
-                          className={BUTTON}
-                        >
-                          {t("bmc.edit")}
-                        </button>
-                        <ConfirmButton
-                          inline
-                          label={t("bmc.delete")}
-                          question={t("bmc.discovery.deleteQuestion", { addresses: d.addresses })}
-                          confirmLabel={t("detail.deleteConfirm")}
-                          cancelLabel={t("detail.cancel")}
-                          pendingLabel={t("detail.deleting")}
-                          pending={remove.isPending && remove.variables === d.id}
-                          onConfirm={() => {
-                            remove.mutate(d.id);
-                          }}
-                        />
-                      </div>
-                    </td>
-                  </tr>
-                ),
-              )}
+                    </div>
+                  </td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
       )}
+      <EditPanel
+        title={
+          editing === undefined
+            ? undefined
+            : editing === "new"
+              ? t("bmc.discovery.new")
+              : t("bmc.discovery.editTitle", {
+                  name: discoveries.data?.data.find((d) => d.id === editing)?.addresses ?? "",
+                })
+        }
+        onClose={() => {
+          setEditing(undefined);
+        }}
+      >
+        {editing !== undefined && (
+          <DiscoveryForm
+            key={String(editing)}
+            discovery={
+              editing === "new" ? undefined : discoveries.data?.data.find((d) => d.id === editing)
+            }
+            max={max}
+            onDone={() => {
+              setEditing(undefined);
+            }}
+          />
+        )}
+      </EditPanel>
     </div>
   );
 }
@@ -222,6 +247,11 @@ function DiscoveryForm({
   const [credentialId, setCredentialId] = useState(discovery?.credential_id?.toString() ?? "");
   const [insecure, setInsecure] = useState(discovery?.insecure ?? true);
   const [every, setEvery] = useState(String(discovery?.every_s ?? 0));
+  useReportDirty(
+    addresses !== (discovery?.addresses ?? "") ||
+      pollerId !== (discovery?.poller_id?.toString() ?? "") ||
+      credentialId !== (discovery?.credential_id?.toString() ?? ""),
+  );
   const save = useMutation({
     mutationFn: () => {
       const body = {
@@ -247,10 +277,7 @@ function DiscoveryForm({
   }
 
   return (
-    <form
-      onSubmit={submit}
-      className="flex flex-col gap-3 rounded-(--radius-panel) border border-line bg-surface-raised p-3"
-    >
+    <form onSubmit={submit} className="flex flex-col gap-4">
       <Field
         id={`${id}-addresses`}
         label={t("bmc.discovery.fields.addresses")}
@@ -267,7 +294,7 @@ function DiscoveryForm({
           className={`${INPUT} font-mono`}
         />
       </Field>
-      <div className="grid gap-3 sm:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2">
         <Field id={`${id}-scheme`} label={t("bmc.discovery.fields.scheme")}>
           <select
             id={`${id}-scheme`}

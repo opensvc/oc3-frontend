@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Combobox } from "@/components/ui/Combobox";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { DateTime } from "@/components/ui/DateTime";
+import { useReportDirty } from "@/components/ui/use-report-dirty";
 import {
   BMC_KEY,
   BMC_RULES,
@@ -22,7 +23,18 @@ import {
   type BmcPoller,
   type BmcRuleName,
 } from "./bmc-api";
-import { BUTTON, ErrorLine, Field, INPUT, PRIMARY, SELECT, TABLE, TD, TH } from "./BmcParts";
+import {
+  BUTTON,
+  EditPanel,
+  ErrorLine,
+  Field,
+  INPUT,
+  PRIMARY,
+  SELECT,
+  TABLE,
+  TD,
+  TH,
+} from "./BmcParts";
 
 /** The row being edited: a new one, or an existing one by id. */
 type Editing = "new" | number | undefined;
@@ -55,13 +67,6 @@ export function PollersTab() {
           {t("bmc.pollers.new")}
         </button>
       </div>
-      {editing === "new" && (
-        <PollerForm
-          onDone={() => {
-            setEditing(undefined);
-          }}
-        />
-      )}
       {remove.isError && <ErrorLine message={remove.error.message} />}
       {pollers.isPending ? (
         <p className="text-ink-muted">{t("list.loading")}</p>
@@ -86,65 +91,86 @@ export function PollersTab() {
               </tr>
             </thead>
             <tbody>
-              {pollers.data.map((p) =>
-                editing === p.id ? (
-                  <tr key={p.id} className="border-b border-line/60 last:border-b-0">
-                    <td colSpan={6} className={TD}>
-                      <PollerForm
-                        poller={p}
-                        onDone={() => {
-                          setEditing(undefined);
+              {pollers.data.map((p) => (
+                <tr key={p.id} className="border-b border-line/60 align-top last:border-b-0">
+                  <th scope="row" className={`${TD} text-left font-normal`}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditing(p.id);
+                      }}
+                      className="font-mono font-medium text-accent hover:underline"
+                    >
+                      {p.name}
+                    </button>
+                  </th>
+                  <td className={TD}>{p.site === "" ? "—" : p.site}</td>
+                  <td className={TD}>{p.user_email}</td>
+                  <td className={`${TD} font-mono`}>{p.version === "" ? "—" : p.version}</td>
+                  <td className={`${TD} whitespace-nowrap`}>
+                    {p.last_seen === null || p.last_seen === undefined ? (
+                      <span className="text-ink-muted">{t("bmc.never")}</span>
+                    ) : (
+                      <DateTime value={p.last_seen} />
+                    )}
+                  </td>
+                  <td className={`${TD} text-right whitespace-nowrap`}>
+                    <div className="flex justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditing(p.id);
+                        }}
+                        className={BUTTON}
+                      >
+                        {t("bmc.edit")}
+                      </button>
+                      <ConfirmButton
+                        inline
+                        label={t("bmc.delete")}
+                        question={t("bmc.pollers.deleteQuestion", { name: p.name })}
+                        confirmLabel={t("detail.deleteConfirm")}
+                        cancelLabel={t("detail.cancel")}
+                        pendingLabel={t("detail.deleting")}
+                        pending={remove.isPending && remove.variables === p.id}
+                        onConfirm={() => {
+                          remove.mutate(p.id);
                         }}
                       />
-                    </td>
-                  </tr>
-                ) : (
-                  <tr key={p.id} className="border-b border-line/60 align-top last:border-b-0">
-                    <th scope="row" className={`${TD} text-left font-mono font-medium`}>
-                      {p.name}
-                    </th>
-                    <td className={TD}>{p.site === "" ? "—" : p.site}</td>
-                    <td className={TD}>{p.user_email}</td>
-                    <td className={`${TD} font-mono`}>{p.version === "" ? "—" : p.version}</td>
-                    <td className={`${TD} whitespace-nowrap`}>
-                      {p.last_seen === null || p.last_seen === undefined ? (
-                        <span className="text-ink-muted">{t("bmc.never")}</span>
-                      ) : (
-                        <DateTime value={p.last_seen} />
-                      )}
-                    </td>
-                    <td className={`${TD} text-right whitespace-nowrap`}>
-                      <div className="flex justify-end gap-2">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setEditing(p.id);
-                          }}
-                          className={BUTTON}
-                        >
-                          {t("bmc.edit")}
-                        </button>
-                        <ConfirmButton
-                          inline
-                          label={t("bmc.delete")}
-                          question={t("bmc.pollers.deleteQuestion", { name: p.name })}
-                          confirmLabel={t("detail.deleteConfirm")}
-                          cancelLabel={t("detail.cancel")}
-                          pendingLabel={t("detail.deleting")}
-                          pending={remove.isPending && remove.variables === p.id}
-                          onConfirm={() => {
-                            remove.mutate(p.id);
-                          }}
-                        />
-                      </div>
-                    </td>
-                  </tr>
-                ),
-              )}
+                    </div>
+                  </td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
       )}
+      <EditPanel
+        title={
+          editing === undefined
+            ? undefined
+            : editing === "new"
+              ? t("bmc.pollers.new")
+              : t("bmc.pollers.editTitle", {
+                  name: (pollers.data ?? []).find((p) => p.id === editing)?.name ?? "",
+                })
+        }
+        onClose={() => {
+          setEditing(undefined);
+        }}
+      >
+        {editing !== undefined && (
+          <PollerForm
+            key={String(editing)}
+            poller={
+              editing === "new" ? undefined : (pollers.data ?? []).find((p) => p.id === editing)
+            }
+            onDone={() => {
+              setEditing(undefined);
+            }}
+          />
+        )}
+      </EditPanel>
     </div>
   );
 }
@@ -157,6 +183,11 @@ function PollerForm({ poller, onDone }: { poller?: BmcPoller; onDone: () => void
   const [name, setName] = useState(poller?.name ?? "");
   const [site, setSite] = useState(poller?.site ?? "");
   const [userId, setUserId] = useState(poller === undefined ? "" : String(poller.user_id));
+  useReportDirty(
+    name !== (poller?.name ?? "") ||
+      site !== (poller?.site ?? "") ||
+      userId !== (poller === undefined ? "" : String(poller.user_id)),
+  );
   const save = useMutation({
     mutationFn: () =>
       savePoller(poller?.id, { name: name.trim(), site: site.trim(), user_id: Number(userId) }),
@@ -172,11 +203,8 @@ function PollerForm({ poller, onDone }: { poller?: BmcPoller; onDone: () => void
   }
 
   return (
-    <form
-      onSubmit={submit}
-      className="flex flex-col gap-3 rounded-(--radius-panel) border border-line bg-surface-raised p-3"
-    >
-      <div className="grid gap-3 sm:grid-cols-3">
+    <form onSubmit={submit} className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3">
         <Field id={`${id}-name`} label={t("bmc.pollers.fields.name")}>
           <input
             id={`${id}-name`}
@@ -262,13 +290,6 @@ export function CredentialsTab() {
           {t("bmc.credentials.new")}
         </button>
       </div>
-      {editing === "new" && (
-        <CredentialForm
-          onDone={() => {
-            setEditing(undefined);
-          }}
-        />
-      )}
       {remove.isError && <ErrorLine message={remove.error.message} />}
       {credentials.isPending ? (
         <p className="text-ink-muted">{t("list.loading")}</p>
@@ -293,69 +314,90 @@ export function CredentialsTab() {
               </tr>
             </thead>
             <tbody>
-              {credentials.data.map((c) =>
-                editing === c.id ? (
-                  <tr key={c.id} className="border-b border-line/60 last:border-b-0">
-                    <td colSpan={5} className={TD}>
-                      <CredentialForm
-                        credential={c}
-                        onDone={() => {
-                          setEditing(undefined);
+              {credentials.data.map((c) => (
+                <tr key={c.id} className="border-b border-line/60 align-top last:border-b-0">
+                  <th scope="row" className={`${TD} text-left font-normal`}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditing(c.id);
+                      }}
+                      className="font-mono font-medium text-accent hover:underline"
+                    >
+                      {c.name}
+                    </button>
+                  </th>
+                  <td className={`${TD} font-mono`}>{c.username}</td>
+                  <td className={TD}>
+                    {c.has_password ? (
+                      t("bmc.credentials.passwordSet")
+                    ) : (
+                      <span className="text-state-warn">{t("bmc.credentials.passwordNone")}</span>
+                    )}
+                  </td>
+                  <td className={`${TD} whitespace-nowrap`}>
+                    <DateTime value={c.updated} />
+                    {c.updated_by !== "" && (
+                      <span className="block text-ink-muted">{c.updated_by}</span>
+                    )}
+                  </td>
+                  <td className={`${TD} text-right whitespace-nowrap`}>
+                    <div className="flex justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditing(c.id);
+                        }}
+                        className={BUTTON}
+                      >
+                        {t("bmc.edit")}
+                      </button>
+                      <ConfirmButton
+                        inline
+                        label={t("bmc.delete")}
+                        question={t("bmc.credentials.deleteQuestion", { name: c.name })}
+                        confirmLabel={t("detail.deleteConfirm")}
+                        cancelLabel={t("detail.cancel")}
+                        pendingLabel={t("detail.deleting")}
+                        pending={remove.isPending && remove.variables === c.id}
+                        onConfirm={() => {
+                          remove.mutate(c.id);
                         }}
                       />
-                    </td>
-                  </tr>
-                ) : (
-                  <tr key={c.id} className="border-b border-line/60 align-top last:border-b-0">
-                    <th scope="row" className={`${TD} text-left font-mono font-medium`}>
-                      {c.name}
-                    </th>
-                    <td className={`${TD} font-mono`}>{c.username}</td>
-                    <td className={TD}>
-                      {c.has_password ? (
-                        t("bmc.credentials.passwordSet")
-                      ) : (
-                        <span className="text-state-warn">{t("bmc.credentials.passwordNone")}</span>
-                      )}
-                    </td>
-                    <td className={`${TD} whitespace-nowrap`}>
-                      <DateTime value={c.updated} />
-                      {c.updated_by !== "" && (
-                        <span className="block text-ink-muted">{c.updated_by}</span>
-                      )}
-                    </td>
-                    <td className={`${TD} text-right whitespace-nowrap`}>
-                      <div className="flex justify-end gap-2">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setEditing(c.id);
-                          }}
-                          className={BUTTON}
-                        >
-                          {t("bmc.edit")}
-                        </button>
-                        <ConfirmButton
-                          inline
-                          label={t("bmc.delete")}
-                          question={t("bmc.credentials.deleteQuestion", { name: c.name })}
-                          confirmLabel={t("detail.deleteConfirm")}
-                          cancelLabel={t("detail.cancel")}
-                          pendingLabel={t("detail.deleting")}
-                          pending={remove.isPending && remove.variables === c.id}
-                          onConfirm={() => {
-                            remove.mutate(c.id);
-                          }}
-                        />
-                      </div>
-                    </td>
-                  </tr>
-                ),
-              )}
+                    </div>
+                  </td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
       )}
+      <EditPanel
+        title={
+          editing === undefined
+            ? undefined
+            : editing === "new"
+              ? t("bmc.credentials.new")
+              : t("bmc.credentials.editTitle", {
+                  name: (credentials.data ?? []).find((c) => c.id === editing)?.name ?? "",
+                })
+        }
+        onClose={() => {
+          setEditing(undefined);
+        }}
+      >
+        {editing !== undefined && (
+          <CredentialForm
+            key={String(editing)}
+            credential={
+              editing === "new" ? undefined : (credentials.data ?? []).find((c) => c.id === editing)
+            }
+            onDone={() => {
+              setEditing(undefined);
+            }}
+          />
+        )}
+      </EditPanel>
     </div>
   );
 }
@@ -373,6 +415,11 @@ function CredentialForm({
   const [name, setName] = useState(credential?.name ?? "");
   const [username, setUsername] = useState(credential?.username ?? "");
   const [password, setPassword] = useState("");
+  useReportDirty(
+    name !== (credential?.name ?? "") ||
+      username !== (credential?.username ?? "") ||
+      password !== "",
+  );
   const save = useMutation({
     mutationFn: () =>
       saveCredential(credential?.id, {
@@ -394,12 +441,8 @@ function CredentialForm({
   }
 
   return (
-    <form
-      onSubmit={submit}
-      autoComplete="off"
-      className="flex flex-col gap-3 rounded-(--radius-panel) border border-line bg-surface-raised p-3"
-    >
-      <div className="grid gap-3 sm:grid-cols-3">
+    <form onSubmit={submit} autoComplete="off" className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3">
         <Field id={`${id}-name`} label={t("bmc.credentials.fields.name")}>
           <input
             id={`${id}-name`}

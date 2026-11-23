@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { DateTime } from "@/components/ui/DateTime";
+import { SlideOver } from "@/components/ui/SlideOver";
+import { ObjectIcon } from "@/components/opensvc/ObjectIcon";
 import { formatDateTime } from "@/lib/format";
 import {
   BMC_STATE_CLASS,
@@ -191,5 +193,35 @@ function HealthTable({ components }: { components: BmcHealth["components"] }) {
         ))}
       </tbody>
     </table>
+  );
+}
+
+/**
+ * The panel creating or changing a record of the BMC administration (a
+ * discovery, a poller, a credentials profile): open while `title` is set. A
+ * click beside it closes it, unless its form holds an entry not saved yet
+ * (useReportDirty).
+ */
+export function EditPanel({
+  title,
+  onClose,
+  children,
+}: {
+  title: string | undefined;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  const { t } = useTranslation();
+  return (
+    <SlideOver
+      open={title !== undefined}
+      title={title ?? ""}
+      leading={<ObjectIcon kind="bmc" className="h-5 w-5" />}
+      onClose={onClose}
+      closeLabel={t("detail.close")}
+      resizeLabel={t("detail.resize")}
+    >
+      {children}
+    </SlideOver>
   );
 }

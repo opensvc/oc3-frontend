@@ -6404,7 +6404,8 @@
         "user": "User",
         "version": "Version",
         "last_seen": "Last seen"
-      }
+      },
+      "editTitle": "Poller {{name}}"
     },
     "credentials": {
       "intro": "The accounts the pollers sign in to the BMC with. The collector seals the passwords and never shows them again.",
@@ -6419,7 +6420,8 @@
         "username": "User name",
         "password": "Password",
         "updated": "Updated"
-      }
+      },
+      "editTitle": "Credentials {{name}}"
     },
     "rules": {
       "intro": "What a BMC may do with each node property:",
@@ -6542,7 +6544,8 @@
         "result": "Result",
         "scheme": "Scheme",
         "port": "Port"
-      }
+      },
+      "editTitle": "Discovery of {{name}}"
     },
     "createNode": {
       "title": "Create its node",

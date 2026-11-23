@@ -6404,7 +6404,8 @@
         "user": "Utilisateur",
         "version": "Version",
         "last_seen": "Vu pour la dernière fois"
-      }
+      },
+      "editTitle": "Poller {{name}}"
     },
     "credentials": {
       "intro": "Les comptes avec lesquels les pollers se connectent aux BMC. Le collecteur scelle les mots de passe et ne les montre plus jamais.",
@@ -6419,7 +6420,8 @@
         "username": "Nom d'utilisateur",
         "password": "Mot de passe",
         "updated": "Modifié"
-      }
+      },
+      "editTitle": "Identifiants {{name}}"
     },
     "rules": {
       "intro": "Ce qu'un BMC peut faire de chaque propriété du nœud :",
@@ -6542,7 +6544,8 @@
         "result": "Résultat",
         "scheme": "Schéma",
         "port": "Port"
-      }
+      },
+      "editTitle": "Découverte de {{name}}"
     },
     "createNode": {
       "title": "Créer son nœud",
