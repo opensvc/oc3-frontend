@@ -108,7 +108,7 @@ function CreateForms({ onSaved }: { onSaved: (saved: BmcEndpoint) => void }) {
             onClick={() => {
               setSeveral(value);
             }}
-            className={`${BUTTON} ${several === value ? "border-accent bg-accent-soft" : ""}`}
+            className={several === value ? PRIMARY : BUTTON}
           >
             {value ? t("bmc.declareSeveral") : t("bmc.declareOne")}
           </button>
