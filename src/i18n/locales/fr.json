@@ -6385,11 +6385,12 @@
       "running": "En cours…",
       "done_one": "Fait pour le BMC.",
       "done_other": "Fait pour les {{count}} BMC.",
-      "apply_one": "Appliquer les changements de {{count}} BMC en attente",
-      "apply_other": "Appliquer les changements de {{count}} BMC en attente",
       "delete": "Supprimer",
       "deleteQuestion_one": "Supprimer le BMC sélectionné, son inventaire et sa santé ?",
-      "deleteQuestion_other": "Supprimer les {{count}} BMC sélectionnés, leurs inventaires et leur santé ?"
+      "deleteQuestion_other": "Supprimer les {{count}} BMC sélectionnés, leurs inventaires et leur santé ?",
+      "applyPending": "Appliquer les changements en attente",
+      "selected_one": "{{count}} sélectionné :",
+      "selected_other": "{{count}} sélectionnés :"
     },
     "pollers": {
       "intro": "Les programmes oc3-bmc qui interrogent les BMC. Chacun se connecte avec son propre utilisateur du collecteur, qui l'identifie : créez d'abord un utilisateur par poller.",
@@ -6485,8 +6486,6 @@
     "healthAllOk_other": "Les {{count}} composants sont OK.",
     "healthShowAll_one": "Le composant ({{count}})",
     "healthShowAll_other": "Tous les composants ({{count}})",
-    "onlyDegraded": "Matériel dégradé seulement",
-    "noneDegraded": "Aucun BMC ne signale de matériel dégradé.",
     "declareOne": "Un BMC",
     "declareSeveral": "Plusieurs",
     "several": {
@@ -6513,7 +6512,6 @@
       "model": "Modèle",
       "choose": "Choisir"
     },
-    "withoutNode": "Sans nœud seulement",
     "unattached_one": "{{count}} BMC n'a pas de nœud : aucun nœud ne porte son numéro de série, ou plusieurs.",
     "unattached_other": "{{count}} BMC n'ont pas de nœud : aucun nœud ne porte leur numéro de série, ou plusieurs.",
     "unattachedShow": "Les afficher",
@@ -6555,6 +6553,25 @@
       "app": "App",
       "create": "Créer"
     },
-    "noneFiltered": "Aucun BMC ne correspond aux filtres."
+    "list": {
+      "address": "Adresse",
+      "nodename": "Nœud",
+      "app": "App",
+      "state": "État",
+      "health": "Santé",
+      "last_collect": "Dernière collecte",
+      "last_health": "Santé lue",
+      "poller_name": "Poller",
+      "credential_name": "Identifiants",
+      "insecure": "Certificat auto-signé",
+      "approved": "Approuvé",
+      "last_error": "Dernière erreur",
+      "refresh_requested": "Rafraîchissement demandé",
+      "created_by": "Déclaré par",
+      "created": "Déclaré",
+      "updated": "Modifié",
+      "id": "Id",
+      "node_id": "Id du nœud"
+    }
   }
 }

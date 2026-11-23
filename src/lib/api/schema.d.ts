@@ -10842,6 +10842,38 @@ export interface components {
       /** Format: date-time */
       updated: string;
     };
+    BmcEndpointListResponse: {
+      data:
+        | components["schemas"]["BmcEndpointRow"][]
+        | {
+            [key: string]: {
+              [key: string]: number;
+            };
+          };
+      meta?: components["schemas"]["ListMeta"];
+    };
+    BmcEndpointRow: {
+      id?: number;
+      address?: string;
+      node_id?: string;
+      nodename?: string;
+      app?: string;
+      credential_id?: number | null;
+      credential_name?: string;
+      poller_id?: number | null;
+      poller_name?: string;
+      insecure?: boolean;
+      state?: string;
+      last_error?: string;
+      last_collect?: string | null;
+      refresh_requested?: string | null;
+      approved?: boolean;
+      health?: string;
+      last_health?: string | null;
+      created_by?: string;
+      created?: string;
+      updated?: string;
+    };
     BmcEndpointDetail: {
       endpoint: components["schemas"]["BmcEndpoint"];
       inventory?: components["schemas"]["BmcInventory"];
@@ -10896,9 +10928,6 @@ export interface components {
       insecure?: boolean;
       node_id?: string;
       poller_id?: number | null;
-    };
-    BmcEndpointList: {
-      data: components["schemas"]["BmcEndpoint"][];
     };
     BmcHeartbeat: {
       version?: string;
@@ -20068,7 +20097,59 @@ export interface operations {
   };
   GetBmcEndpoints: {
     parameters: {
-      query?: never;
+      query?: {
+        /** @description A list of properties to include in each data dictionnary. */
+        props?: components["parameters"]["inQueryProps"];
+        /** @description The maximum number of entries to return. 0 means no limit. */
+        limit?: components["parameters"]["inQueryLimit"];
+        /** @description Skip the first entries of the data cursor. */
+        offset?: components["parameters"]["inQueryOffset"];
+        /**
+         * @description Include metadata in the response. Enabled by default. Use false or 0 to omit
+         *     the meta field. The metadata of a list carries its total number of rows
+         *     without pagination (total), as well as the rows returned (count), the offset
+         *     and the limit.
+         */
+        meta?: components["parameters"]["inQueryMeta"];
+        /**
+         * @description With "1" or "true", the response counts the distinct values of each
+         *     selected property instead of listing the rows: `data` maps each property
+         *     to an object of value → number of rows ("empty" for a null or blank
+         *     value), over the whole selection (access control, filters and session
+         *     filterset applied, `offset` ignored). `limit`, when given, caps the
+         *     number of values returned per property, the most frequent first; without
+         *     it every value is returned. `meta.total` is the number of rows,
+         *     `meta.distinct` the number of distinct values of each property, and
+         *     `meta.other` the number of rows whose value was left out by the limit.
+         *     A count taking longer than 5 seconds is refused with a 400, asking to
+         *     narrow the selection.
+         */
+        stats?: components["parameters"]["inQueryStats"];
+        /** @description Comma-separated list of properties to sort by. Prefix a property with - for descending order (e.g. orderby=nodename,-app). */
+        orderby?: components["parameters"]["inQueryOrderby"];
+        /** @description Comma-separated list of properties to group the result by (e.g. groupby=app,svcname). */
+        groupby?: components["parameters"]["inQueryGroupby"];
+        /**
+         * @description Column filter, repeatable; several filters combine with AND. Each value is
+         *     `prop:expr`, `prop` being a property of the list (joined ones included, as
+         *     for orderby) and `expr` one of:
+         *       - text: case-insensitive match anywhere in the value;
+         *       - `~regex`: regular expression (RE2 syntax), case-insensitive;
+         *       - `in:a,b,c`: one of the listed values;
+         *       - `eq:v`, `ne:v`: equal, not equal;
+         *       - `gt:v`, `gte:v`, `lt:v`, `lte:v`: comparisons, for numbers and dates;
+         *         a date may be relative to now, `-` then a duration in weeks, days,
+         *         hours, minutes and seconds: `lt:-15m` keeps the dates older than 15
+         *         minutes, `gte:-1d12h` those of the last day and a half;
+         *       - `empty`: no value;
+         *       - `!expr`: the inverse of any of the above, that is the rows `expr` leaves
+         *         out, those without a value included: `!dev`, `!~^dev`, `!in:a,b`,
+         *         `!empty` (any value).
+         *     An unknown property, a property without a column, or an invalid regular
+         *     expression is answered with 400.
+         */
+        filter?: components["parameters"]["inQueryFilter"];
+      };
       header?: never;
       path?: never;
       cookie?: never;
@@ -20081,7 +20162,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["BmcEndpointList"];
+          "application/json": components["schemas"]["BmcEndpointListResponse"];
         };
       };
       401: components["responses"]["401"];

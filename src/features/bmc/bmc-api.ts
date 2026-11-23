@@ -3,7 +3,10 @@ import { useTranslation } from "react-i18next";
 import type { components } from "@/lib/api/schema";
 import { api } from "@/lib/api/client";
 import { problemText } from "@/lib/api/problem";
-import { parseListSearch, type ListSearch } from "@/lib/list-search";
+import { parseListSearch, type ListSearch, type ResolvedListSearch } from "@/lib/list-search";
+import { toPage, type ListPage } from "@/lib/api/page";
+import { filterQuery, type ColumnFilters } from "@/lib/column-filters";
+import { STATS_LIMIT, toValueStats, type ValueStats } from "@/lib/api/value-stats";
 
 export type BmcStatus = components["schemas"]["BmcStatus"];
 export type BmcPoller = components["schemas"]["BmcPoller"];
@@ -180,17 +183,77 @@ export function useBmcEnabled(): boolean {
   return useBmcStatus().data?.enabled === true;
 }
 
-export function useBmcEndpoints(enabled = true) {
-  return useQuery({
-    queryKey: ["bmc", "endpoints"],
-    enabled,
-    meta: { liveTables: ["bmc_endpoints", "node_bmc"] },
-    queryFn: async () => {
-      const { data, error } = await api.GET("/bmc/endpoints");
-      if (error !== undefined) throw new Error(problemText(error));
-      return data.data;
+export type BmcEndpointRow = components["schemas"]["BmcEndpointRow"];
+
+/** The props of the BMC list, in the order of the columns on offer. */
+export const BMC_ENDPOINT_PROPS = [
+  "address",
+  "nodename",
+  "app",
+  "state",
+  "health",
+  "last_collect",
+  "last_health",
+  "poller_name",
+  "credential_name",
+  "insecure",
+  "approved",
+  "last_error",
+  "refresh_requested",
+  "created_by",
+  "created",
+  "updated",
+  "id",
+  "node_id",
+] as const satisfies readonly (keyof BmcEndpointRow)[];
+
+/** One page of the BMC list, with the sort, the filters and the columns of search. */
+export async function fetchBmcEndpoints(
+  search: ResolvedListSearch,
+  props: string,
+): Promise<ListPage<BmcEndpointRow>> {
+  // One row more than the page: the list does not return the total of a selection.
+  const { data, error } = await api.GET("/bmc/endpoints", {
+    params: {
+      query: {
+        props,
+        orderby: search.sort.join(","),
+        offset: search.offset,
+        limit: search.limit + 1,
+        filter: filterQuery(search.filters),
+      },
     },
   });
+  if (error !== undefined) throw new Error(problemText(error));
+  const rows: BmcEndpointRow[] = Array.isArray(data.data) ? data.data : [];
+  return toPage(rows, data.meta, search.limit);
+}
+
+/** The distribution of the values of a column over the selection. */
+export async function bmcEndpointStats(prop: string, filters: ColumnFilters): Promise<ValueStats> {
+  const query = { props: prop, stats: "1", limit: STATS_LIMIT, filter: filterQuery(filters) };
+  const response = await api.GET("/bmc/endpoints", { params: { query } });
+  if (response.error !== undefined) throw new Error(problemText(response.error));
+  return toValueStats(response.data.data, response.data.meta, prop);
+}
+
+/** The ids of every BMC of the selection, filters applied, all pages. */
+export async function bmcEndpointIds(filters: ColumnFilters): Promise<string[]> {
+  const { data, error } = await api.GET("/bmc/endpoints", {
+    params: { query: { props: "id", limit: 0, filter: filterQuery(filters) } },
+  });
+  if (error !== undefined) throw new Error(problemText(error));
+  const rows: BmcEndpointRow[] = Array.isArray(data.data) ? data.data : [];
+  return rows.flatMap((row) => (row.id === undefined ? [] : [String(row.id)]));
+}
+
+/** A BMC, for an action on it: its settings as the panel shows them. */
+export async function fetchEndpoint(id: number): Promise<BmcEndpoint> {
+  const { data, error } = await api.GET("/bmc/endpoints/{endpoint_id}", {
+    params: { path: { endpoint_id: id } },
+  });
+  if (error !== undefined) throw new Error(problemText(error));
+  return data.endpoint;
 }
 
 /** A BMC with its last inventory and the changes it makes to its node. */

@@ -51,14 +51,14 @@ export type BmcPanelState =
  */
 export function BmcEndpointPanel({
   state,
-  endpoint,
+  address,
   onClose,
   onEdit,
   onSelect,
 }: {
   state: BmcPanelState;
-  /** The BMC as the list shows it, for the title while its detail loads. */
-  endpoint: BmcEndpoint | undefined;
+  /** The address of the BMC as the list shows it, the title while its detail loads. */
+  address: string | undefined;
   onClose: () => void;
   onEdit: (editing: boolean) => void;
   onSelect: (id: number) => void;
@@ -67,11 +67,7 @@ export function BmcEndpointPanel({
   return (
     <SlideOver
       open={state !== undefined}
-      title={
-        state?.mode === "detail"
-          ? (endpoint?.address ?? t("bmc.detailTitle"))
-          : t("bmc.declareTitle")
-      }
+      title={state?.mode === "detail" ? (address ?? t("bmc.detailTitle")) : t("bmc.declareTitle")}
       leading={<ObjectIcon kind="bmc" className="h-5 w-5" />}
       onClose={onClose}
       closeLabel={t("detail.close")}

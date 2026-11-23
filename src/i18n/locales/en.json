@@ -6385,11 +6385,12 @@
       "running": "Working…",
       "done_one": "Done for the BMC.",
       "done_other": "Done for the {{count}} BMC.",
-      "apply_one": "Apply the changes of {{count}} pending BMC",
-      "apply_other": "Apply the changes of {{count}} pending BMC",
       "delete": "Delete",
       "deleteQuestion_one": "Delete the {{count}} BMC selected, its inventory and its health?",
-      "deleteQuestion_other": "Delete the {{count}} BMC selected, their inventories and their health?"
+      "deleteQuestion_other": "Delete the {{count}} BMC selected, their inventories and their health?",
+      "applyPending": "Apply the pending changes",
+      "selected_one": "{{count}} selected:",
+      "selected_other": "{{count}} selected:"
     },
     "pollers": {
       "intro": "The oc3-bmc programs that read the BMC. Each signs in as its own collector user, which tells it apart: create a user per poller first.",
@@ -6485,8 +6486,6 @@
     "healthAllOk_other": "All {{count}} components are OK.",
     "healthShowAll_one": "The component ({{count}})",
     "healthShowAll_other": "All the components ({{count}})",
-    "onlyDegraded": "Degraded hardware only",
-    "noneDegraded": "No BMC tells of degraded hardware.",
     "declareOne": "One BMC",
     "declareSeveral": "Several",
     "several": {
@@ -6513,7 +6512,6 @@
       "model": "Model",
       "choose": "Choose"
     },
-    "withoutNode": "Without node only",
     "unattached_one": "{{count}} BMC is of no node: no node bears its serial, or several do.",
     "unattached_other": "{{count}} BMC are of no node: no node bears their serial, or several do.",
     "unattachedShow": "Show them",
@@ -6555,6 +6553,25 @@
       "app": "App",
       "create": "Create"
     },
-    "noneFiltered": "No BMC matches the filters."
+    "list": {
+      "address": "Address",
+      "nodename": "Node",
+      "app": "App",
+      "state": "State",
+      "health": "Health",
+      "last_collect": "Last collect",
+      "last_health": "Health read",
+      "poller_name": "Poller",
+      "credential_name": "Credentials",
+      "insecure": "Self-signed certificate",
+      "approved": "Approved",
+      "last_error": "Last error",
+      "refresh_requested": "Refresh asked",
+      "created_by": "Declared by",
+      "created": "Declared",
+      "updated": "Updated",
+      "id": "Id",
+      "node_id": "Node id"
+    }
   }
 }
