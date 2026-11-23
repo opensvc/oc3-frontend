@@ -3791,7 +3791,8 @@
       "delete": "Supprimer la règle",
       "deleteQuestion": "Supprimer la règle de droits om3 de {{team}} ? Ses membres perdent ces droits au prochain renouvellement de leur jeton.",
       "deleteConfirm": "Supprimer",
-      "deleting": "Suppression…"
+      "deleting": "Suppression…",
+      "edit": "Modifier"
     }
   },
   "sysreportAccess": {

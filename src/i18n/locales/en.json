@@ -3791,7 +3791,8 @@
       "delete": "Delete the rule",
       "deleteQuestion": "Delete the om3 grant rule of {{team}}? Its members lose these grants at their next token renewal.",
       "deleteConfirm": "Delete",
-      "deleting": "Deleting…"
+      "deleting": "Deleting…",
+      "edit": "Edit"
     }
   },
   "sysreportAccess": {
