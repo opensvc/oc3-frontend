@@ -244,7 +244,9 @@ function EndpointsTab({
       ) : all.length === 0 ? (
         <p className="text-ink-muted">{t("bmc.empty")}</p>
       ) : rows.length === 0 ? (
-        <p className="text-ink-muted">{t("bmc.noneDegraded")}</p>
+        <p className="text-ink-muted">
+          {onlyDegraded && !withoutNode ? t("bmc.noneDegraded") : t("bmc.noneFiltered")}
+        </p>
       ) : (
         <div className={TABLE}>
           <table className="w-full border-collapse text-data">

@@ -6551,6 +6551,7 @@
       "nodename": "Nom",
       "app": "App",
       "create": "Créer"
-    }
+    },
+    "noneFiltered": "Aucun BMC ne correspond aux filtres."
   }
 }
