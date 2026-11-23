@@ -510,3 +510,13 @@ export function parseDeclareLines(text: string): DeclareLine[] {
     });
   });
 }
+
+/**
+ * The panel open: creating a record, or a record by id, shown or being edited.
+ */
+export type Open = "new" | { id: number; editing: boolean } | undefined;
+
+/** The id of the record of a panel open on one, else undefined. */
+export function openId(open: Open): number | undefined {
+  return open === undefined || open === "new" ? undefined : open.id;
+}

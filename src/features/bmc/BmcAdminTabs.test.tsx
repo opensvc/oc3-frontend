@@ -41,20 +41,21 @@ describe("the credentials profiles", () => {
     vi.unstubAllGlobals();
   });
 
-  test("are edited in a panel, not in the table", async () => {
+  test("open in a panel from their row, edited and deleted there", async () => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
       <QueryClientProvider client={queryClient}>
         <CredentialsTab />
       </QueryClientProvider>,
     );
-    await screen.findByText("readonly");
-    // no form until edited
-    expect(screen.queryByLabelText("User name")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    const cell = await screen.findByText("readonly");
+    // the table holds no action
+    expect(within(screen.getByRole("table")).queryAllByRole("button")).toHaveLength(0);
+    fireEvent.click(cell);
     const panel = await screen.findByRole("dialog", { name: "Credentials ilo-prod" });
-    // the table keeps its row as it was
-    expect(screen.getByRole("table")).toHaveTextContent("ilo-prod");
+    expect(within(panel).getByRole("button", { name: "Delete" })).toBeInTheDocument();
+    expect(within(panel).queryByLabelText("User name")).toBeNull();
+    fireEvent.click(within(panel).getByRole("button", { name: "Edit" }));
     const user = within(panel).getByLabelText("User name");
     expect(user).toHaveValue("readonly");
     fireEvent.change(user, { target: { value: "monitor" } });
@@ -64,9 +65,10 @@ describe("the credentials profiles", () => {
         { path: "/bmc/credentials/4", body: { name: "ilo-prod", username: "monitor" } },
       ]);
     });
-    // the panel closes: its form goes
+    // saved, the panel shows the profile again
     await waitFor(() => {
-      expect(screen.queryByLabelText("User name")).toBeNull();
+      expect(within(panel).queryByLabelText("User name")).toBeNull();
     });
+    expect(within(panel).getByRole("button", { name: "Edit" })).toBeInTheDocument();
   });
 });

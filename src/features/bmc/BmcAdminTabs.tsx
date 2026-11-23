@@ -2,7 +2,6 @@ import { useId, useState, type FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Combobox } from "@/components/ui/Combobox";
-import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { DateTime } from "@/components/ui/DateTime";
 import { useReportDirty } from "@/components/ui/use-report-dirty";
 import {
@@ -22,6 +21,8 @@ import {
   type BmcCredential,
   type BmcPoller,
   type BmcRuleName,
+  openId,
+  type Open,
 } from "./bmc-api";
 import {
   BUTTON,
@@ -29,15 +30,15 @@ import {
   ErrorLine,
   Field,
   INPUT,
+  OpenRow,
   PRIMARY,
+  Prop,
+  RecordActions,
   SELECT,
   TABLE,
   TD,
   TH,
 } from "./BmcParts";
-
-/** The row being edited: a new one, or an existing one by id. */
-type Editing = "new" | number | undefined;
 
 /**
  * The pollers: oc3-bmc instances, each signing in as its own collector user, so
@@ -45,13 +46,12 @@ type Editing = "new" | number | undefined;
  */
 export function PollersTab() {
   const { t } = useTranslation();
-  const queryClient = useQueryClient();
   const pollers = useBmcPollers(true);
-  const [editing, setEditing] = useState<Editing>();
-  const remove = useMutation({
-    mutationFn: deletePoller,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: BMC_KEY }),
-  });
+  const [open, setOpen] = useState<Open>();
+  const current = (pollers.data ?? []).find((p) => p.id === openId(open));
+  const close = () => {
+    setOpen(undefined);
+  };
 
   return (
     <div className="flex flex-col gap-3">
@@ -60,14 +60,13 @@ export function PollersTab() {
         <button
           type="button"
           onClick={() => {
-            setEditing("new");
+            setOpen("new");
           }}
           className={`${PRIMARY} ml-auto shrink-0`}
         >
           {t("bmc.pollers.new")}
         </button>
       </div>
-      {remove.isError && <ErrorLine message={remove.error.message} />}
       {pollers.isPending ? (
         <p className="text-ink-muted">{t("list.loading")}</p>
       ) : pollers.isError ? (
@@ -85,24 +84,19 @@ export function PollersTab() {
                     {t(`bmc.pollers.fields.${key}`)}
                   </th>
                 ))}
-                <th scope="col" className={TH}>
-                  <span className="sr-only">{t("bmc.fields.actions")}</span>
-                </th>
               </tr>
             </thead>
             <tbody>
               {pollers.data.map((p) => (
-                <tr key={p.id} className="border-b border-line/60 align-top last:border-b-0">
-                  <th scope="row" className={`${TD} text-left font-normal`}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEditing(p.id);
-                      }}
-                      className="font-mono font-medium text-accent hover:underline"
-                    >
-                      {p.name}
-                    </button>
+                <OpenRow
+                  key={p.id}
+                  selected={p.id === openId(open)}
+                  onOpen={() => {
+                    setOpen({ id: p.id, editing: false });
+                  }}
+                >
+                  <th scope="row" className={`${TD} text-left font-mono font-medium`}>
+                    {p.name}
                   </th>
                   <td className={TD}>{p.site === "" ? "—" : p.site}</td>
                   <td className={TD}>{p.user_email}</td>
@@ -114,32 +108,7 @@ export function PollersTab() {
                       <DateTime value={p.last_seen} />
                     )}
                   </td>
-                  <td className={`${TD} text-right whitespace-nowrap`}>
-                    <div className="flex justify-end gap-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEditing(p.id);
-                        }}
-                        className={BUTTON}
-                      >
-                        {t("bmc.edit")}
-                      </button>
-                      <ConfirmButton
-                        inline
-                        label={t("bmc.delete")}
-                        question={t("bmc.pollers.deleteQuestion", { name: p.name })}
-                        confirmLabel={t("detail.deleteConfirm")}
-                        cancelLabel={t("detail.cancel")}
-                        pendingLabel={t("detail.deleting")}
-                        pending={remove.isPending && remove.variables === p.id}
-                        onConfirm={() => {
-                          remove.mutate(p.id);
-                        }}
-                      />
-                    </div>
-                  </td>
-                </tr>
+                </OpenRow>
               ))}
             </tbody>
           </table>
@@ -147,35 +116,106 @@ export function PollersTab() {
       )}
       <EditPanel
         title={
-          editing === undefined
+          open === undefined
             ? undefined
-            : editing === "new"
+            : open === "new"
               ? t("bmc.pollers.new")
-              : t("bmc.pollers.editTitle", {
-                  name: (pollers.data ?? []).find((p) => p.id === editing)?.name ?? "",
-                })
+              : t("bmc.pollers.editTitle", { name: current?.name ?? "" })
         }
-        onClose={() => {
-          setEditing(undefined);
-        }}
+        onClose={close}
       >
-        {editing !== undefined && (
-          <PollerForm
-            key={String(editing)}
-            poller={
-              editing === "new" ? undefined : (pollers.data ?? []).find((p) => p.id === editing)
-            }
-            onDone={() => {
-              setEditing(undefined);
-            }}
-          />
-        )}
+        {open === "new" ? (
+          <PollerForm onDone={close} onCancel={close} />
+        ) : open !== undefined && current !== undefined ? (
+          open.editing ? (
+            <PollerForm
+              key={current.id}
+              poller={current}
+              onDone={() => {
+                setOpen({ id: current.id, editing: false });
+              }}
+              onCancel={() => {
+                setOpen({ id: current.id, editing: false });
+              }}
+            />
+          ) : (
+            <PollerView
+              poller={current}
+              onEdit={() => {
+                setOpen({ id: current.id, editing: true });
+              }}
+              onDeleted={close}
+            />
+          )
+        ) : null}
       </EditPanel>
     </div>
   );
 }
 
-function PollerForm({ poller, onDone }: { poller?: BmcPoller; onDone: () => void }) {
+/** A poller in its panel: its properties, and its change and deletion. */
+function PollerView({
+  poller: p,
+  onEdit,
+  onDeleted,
+}: {
+  poller: BmcPoller;
+  onEdit: () => void;
+  onDeleted: () => void;
+}) {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const remove = useMutation({
+    mutationFn: () => deletePoller(p.id),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: BMC_KEY });
+      onDeleted();
+    },
+  });
+  return (
+    <div className="flex flex-col gap-5">
+      <dl className="grid grid-cols-[10rem_1fr] gap-x-3 gap-y-1">
+        <Prop label={t("bmc.pollers.fields.name")}>
+          <span className="font-mono">{p.name}</span>
+        </Prop>
+        <Prop label={t("bmc.pollers.fields.site")}>{p.site === "" ? "—" : p.site}</Prop>
+        <Prop label={t("bmc.pollers.fields.user")}>{p.user_email}</Prop>
+        <Prop label={t("bmc.pollers.fields.version")}>
+          <span className="font-mono">{p.version === "" ? "—" : p.version}</span>
+        </Prop>
+        <Prop label={t("bmc.pollers.fields.last_seen")}>
+          {p.last_seen === null || p.last_seen === undefined ? (
+            <span className="text-ink-muted">{t("bmc.never")}</span>
+          ) : (
+            <DateTime value={p.last_seen} />
+          )}
+        </Prop>
+        <Prop label={t("bmc.fields.created")}>
+          <DateTime value={p.created} />
+        </Prop>
+      </dl>
+      <RecordActions
+        onEdit={onEdit}
+        deleteQuestion={t("bmc.pollers.deleteQuestion", { name: p.name })}
+        deleting={remove.isPending}
+        onDelete={() => {
+          remove.mutate();
+        }}
+        error={remove.isError ? remove.error.message : undefined}
+      />
+    </div>
+  );
+}
+
+function PollerForm({
+  poller,
+  onDone,
+  onCancel,
+}: {
+  poller?: BmcPoller;
+  onDone: () => void;
+  onCancel: () => void;
+}) {
   const { t } = useTranslation();
   const id = useId();
   const queryClient = useQueryClient();
@@ -253,7 +293,7 @@ function PollerForm({ poller, onDone }: { poller?: BmcPoller; onDone: () => void
         >
           {save.isPending ? t("bmc.saving") : t("bmc.save")}
         </button>
-        <button type="button" onClick={onDone} className={BUTTON}>
+        <button type="button" onClick={onCancel} className={BUTTON}>
           {t("detail.cancel")}
         </button>
       </div>
@@ -268,13 +308,12 @@ function PollerForm({ poller, onDone }: { poller?: BmcPoller; onDone: () => void
  */
 export function CredentialsTab() {
   const { t } = useTranslation();
-  const queryClient = useQueryClient();
   const credentials = useBmcCredentials(true);
-  const [editing, setEditing] = useState<Editing>();
-  const remove = useMutation({
-    mutationFn: deleteCredential,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: BMC_KEY }),
-  });
+  const [open, setOpen] = useState<Open>();
+  const current = (credentials.data ?? []).find((c) => c.id === openId(open));
+  const close = () => {
+    setOpen(undefined);
+  };
 
   return (
     <div className="flex flex-col gap-3">
@@ -283,14 +322,13 @@ export function CredentialsTab() {
         <button
           type="button"
           onClick={() => {
-            setEditing("new");
+            setOpen("new");
           }}
           className={`${PRIMARY} ml-auto shrink-0`}
         >
           {t("bmc.credentials.new")}
         </button>
       </div>
-      {remove.isError && <ErrorLine message={remove.error.message} />}
       {credentials.isPending ? (
         <p className="text-ink-muted">{t("list.loading")}</p>
       ) : credentials.isError ? (
@@ -308,65 +346,31 @@ export function CredentialsTab() {
                     {t(`bmc.credentials.fields.${key}`)}
                   </th>
                 ))}
-                <th scope="col" className={TH}>
-                  <span className="sr-only">{t("bmc.fields.actions")}</span>
-                </th>
               </tr>
             </thead>
             <tbody>
               {credentials.data.map((c) => (
-                <tr key={c.id} className="border-b border-line/60 align-top last:border-b-0">
-                  <th scope="row" className={`${TD} text-left font-normal`}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEditing(c.id);
-                      }}
-                      className="font-mono font-medium text-accent hover:underline"
-                    >
-                      {c.name}
-                    </button>
+                <OpenRow
+                  key={c.id}
+                  selected={c.id === openId(open)}
+                  onOpen={() => {
+                    setOpen({ id: c.id, editing: false });
+                  }}
+                >
+                  <th scope="row" className={`${TD} text-left font-mono font-medium`}>
+                    {c.name}
                   </th>
                   <td className={`${TD} font-mono`}>{c.username}</td>
                   <td className={TD}>
-                    {c.has_password ? (
-                      t("bmc.credentials.passwordSet")
-                    ) : (
-                      <span className="text-state-warn">{t("bmc.credentials.passwordNone")}</span>
-                    )}
+                    <PasswordState set={c.has_password} />
                   </td>
                   <td className={`${TD} whitespace-nowrap`}>
                     <DateTime value={c.updated} />
                     {c.updated_by !== "" && (
-                      <span className="block text-ink-muted">{c.updated_by}</span>
+                      <span className="text-ink-muted"> · {c.updated_by}</span>
                     )}
                   </td>
-                  <td className={`${TD} text-right whitespace-nowrap`}>
-                    <div className="flex justify-end gap-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEditing(c.id);
-                        }}
-                        className={BUTTON}
-                      >
-                        {t("bmc.edit")}
-                      </button>
-                      <ConfirmButton
-                        inline
-                        label={t("bmc.delete")}
-                        question={t("bmc.credentials.deleteQuestion", { name: c.name })}
-                        confirmLabel={t("detail.deleteConfirm")}
-                        cancelLabel={t("detail.cancel")}
-                        pendingLabel={t("detail.deleting")}
-                        pending={remove.isPending && remove.variables === c.id}
-                        onConfirm={() => {
-                          remove.mutate(c.id);
-                        }}
-                      />
-                    </div>
-                  </td>
-                </tr>
+                </OpenRow>
               ))}
             </tbody>
           </table>
@@ -374,30 +378,97 @@ export function CredentialsTab() {
       )}
       <EditPanel
         title={
-          editing === undefined
+          open === undefined
             ? undefined
-            : editing === "new"
+            : open === "new"
               ? t("bmc.credentials.new")
-              : t("bmc.credentials.editTitle", {
-                  name: (credentials.data ?? []).find((c) => c.id === editing)?.name ?? "",
-                })
+              : t("bmc.credentials.editTitle", { name: current?.name ?? "" })
         }
-        onClose={() => {
-          setEditing(undefined);
-        }}
+        onClose={close}
       >
-        {editing !== undefined && (
-          <CredentialForm
-            key={String(editing)}
-            credential={
-              editing === "new" ? undefined : (credentials.data ?? []).find((c) => c.id === editing)
-            }
-            onDone={() => {
-              setEditing(undefined);
-            }}
-          />
-        )}
+        {open === "new" ? (
+          <CredentialForm onDone={close} onCancel={close} />
+        ) : open !== undefined && current !== undefined ? (
+          open.editing ? (
+            <CredentialForm
+              key={current.id}
+              credential={current}
+              onDone={() => {
+                setOpen({ id: current.id, editing: false });
+              }}
+              onCancel={() => {
+                setOpen({ id: current.id, editing: false });
+              }}
+            />
+          ) : (
+            <CredentialView
+              credential={current}
+              onEdit={() => {
+                setOpen({ id: current.id, editing: true });
+              }}
+              onDeleted={close}
+            />
+          )
+        ) : null}
       </EditPanel>
+    </div>
+  );
+}
+
+function PasswordState({ set }: { set: boolean }) {
+  const { t } = useTranslation();
+  return set ? (
+    <>{t("bmc.credentials.passwordSet")}</>
+  ) : (
+    <span className="text-state-warn">{t("bmc.credentials.passwordNone")}</span>
+  );
+}
+
+/** A credentials profile in its panel: its properties, its change and deletion. */
+function CredentialView({
+  credential: c,
+  onEdit,
+  onDeleted,
+}: {
+  credential: BmcCredential;
+  onEdit: () => void;
+  onDeleted: () => void;
+}) {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const remove = useMutation({
+    mutationFn: () => deleteCredential(c.id),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: BMC_KEY });
+      onDeleted();
+    },
+  });
+  return (
+    <div className="flex flex-col gap-5">
+      <dl className="grid grid-cols-[10rem_1fr] gap-x-3 gap-y-1">
+        <Prop label={t("bmc.credentials.fields.name")}>
+          <span className="font-mono">{c.name}</span>
+        </Prop>
+        <Prop label={t("bmc.credentials.fields.username")}>
+          <span className="font-mono">{c.username}</span>
+        </Prop>
+        <Prop label={t("bmc.credentials.fields.password")}>
+          <PasswordState set={c.has_password} />
+        </Prop>
+        <Prop label={t("bmc.credentials.fields.updated")}>
+          <DateTime value={c.updated} />
+          {c.updated_by !== "" && <span className="text-ink-muted"> · {c.updated_by}</span>}
+        </Prop>
+      </dl>
+      <RecordActions
+        onEdit={onEdit}
+        deleteQuestion={t("bmc.credentials.deleteQuestion", { name: c.name })}
+        deleting={remove.isPending}
+        onDelete={() => {
+          remove.mutate();
+        }}
+        error={remove.isError ? remove.error.message : undefined}
+      />
     </div>
   );
 }
@@ -405,9 +476,11 @@ export function CredentialsTab() {
 function CredentialForm({
   credential,
   onDone,
+  onCancel,
 }: {
   credential?: BmcCredential;
   onDone: () => void;
+  onCancel: () => void;
 }) {
   const { t } = useTranslation();
   const id = useId();
@@ -494,7 +567,7 @@ function CredentialForm({
         >
           {save.isPending ? t("bmc.saving") : t("bmc.save")}
         </button>
-        <button type="button" onClick={onDone} className={BUTTON}>
+        <button type="button" onClick={onCancel} className={BUTTON}>
           {t("detail.cancel")}
         </button>
       </div>

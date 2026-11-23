@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { DateTime } from "@/components/ui/DateTime";
 import { SlideOver } from "@/components/ui/SlideOver";
 import { ObjectIcon } from "@/components/opensvc/ObjectIcon";
@@ -21,8 +22,8 @@ export const PRIMARY =
   "inline-flex h-7 items-center gap-1.5 rounded-(--radius-control) bg-accent px-3 font-medium text-accent-ink disabled:opacity-60";
 export const TABLE =
   "overflow-x-auto rounded-(--radius-panel) border border-line bg-surface-raised";
-export const TH = "px-3 py-1.5 font-medium whitespace-nowrap";
-export const TD = "px-3 py-1.5";
+export const TH = "px-2 py-1.5 font-medium whitespace-nowrap";
+export const TD = "px-2 py-1.5";
 
 /**
  * The state of the last collect of a BMC, its error in the tooltip: the reason
@@ -223,5 +224,101 @@ export function EditPanel({
     >
       {children}
     </SlideOver>
+  );
+}
+
+/**
+ * A row of a BMC table, as those of the other lists: a click, or Enter or
+ * Space when focused, opens its panel; a link, a button or a field in a cell
+ * keeps its own action. The row open is marked.
+ */
+export function OpenRow({
+  selected,
+  onOpen,
+  children,
+}: {
+  selected: boolean;
+  onOpen: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <tr
+      tabIndex={0}
+      aria-haspopup="dialog"
+      aria-current={selected ? "true" : undefined}
+      onClick={(event) => {
+        if (
+          event.target instanceof Element &&
+          event.target.closest("a, button, input, select, label") !== null
+        )
+          return;
+        onOpen();
+      }}
+      onKeyDown={(event) => {
+        if (event.target !== event.currentTarget) return;
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        onOpen();
+      }}
+      className={`h-(--row-height) cursor-pointer border-b border-line align-top last:border-b-0 hover:bg-surface-sunken focus-visible:bg-surface-sunken focus-visible:outline-none ${
+        selected ? "bg-accent-soft" : ""
+      }`}
+    >
+      {children}
+    </tr>
+  );
+}
+
+/** A property of a record in its panel: its label, its value. */
+export function Prop({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <>
+      <dt className="text-ink-muted">{label}</dt>
+      <dd className="min-w-0 break-words">{children}</dd>
+    </>
+  );
+}
+
+/**
+ * The actions of a record in its panel: its change, and its deletion,
+ * confirmed, at the foot.
+ */
+export function RecordActions({
+  onEdit,
+  deleteQuestion,
+  deleting,
+  onDelete,
+  error,
+  children,
+}: {
+  onEdit: () => void;
+  deleteQuestion: string;
+  deleting: boolean;
+  onDelete: () => void;
+  error?: string;
+  children?: ReactNode;
+}) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <div className="flex flex-wrap gap-2">
+        {children}
+        <button type="button" onClick={onEdit} className={BUTTON}>
+          {t("bmc.edit")}
+        </button>
+      </div>
+      {error !== undefined && <ErrorLine message={error} />}
+      <div className="border-t border-line pt-3">
+        <ConfirmButton
+          label={t("bmc.delete")}
+          question={deleteQuestion}
+          confirmLabel={t("detail.deleteConfirm")}
+          cancelLabel={t("detail.cancel")}
+          pendingLabel={t("detail.deleting")}
+          pending={deleting}
+          onConfirm={onDelete}
+        />
+      </div>
+    </>
   );
 }

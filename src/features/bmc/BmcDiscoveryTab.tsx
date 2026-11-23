@@ -1,7 +1,6 @@
 import { useId, useState, type FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { DateTime } from "@/components/ui/DateTime";
 import { useReportDirty } from "@/components/ui/use-report-dirty";
 import {
@@ -14,6 +13,8 @@ import {
   useBmcDiscoveries,
   useBmcPollers,
   type BmcDiscovery,
+  openId,
+  type Open,
 } from "./bmc-api";
 import {
   BUTTON,
@@ -21,15 +22,15 @@ import {
   ErrorLine,
   Field,
   INPUT,
+  OpenRow,
   PRIMARY,
+  Prop,
+  RecordActions,
   SELECT,
   TABLE,
   TD,
   TH,
 } from "./BmcParts";
-
-/** The row being edited: a new one, or an existing one by id. */
-type Editing = "new" | number | undefined;
 
 /** The recurrences offered, in seconds: on request only, daily, weekly. */
 const EVERY = [0, 86400, 604800] as const;
@@ -42,13 +43,13 @@ const EVERY = [0, 86400, 604800] as const;
  */
 export function DiscoveryTab() {
   const { t } = useTranslation();
-  const queryClient = useQueryClient();
   const discoveries = useBmcDiscoveries(true);
-  const [editing, setEditing] = useState<Editing>();
-  const invalidate = () => queryClient.invalidateQueries({ queryKey: BMC_KEY });
-  const remove = useMutation({ mutationFn: deleteDiscovery, onSuccess: invalidate });
-  const run = useMutation({ mutationFn: runDiscovery, onSuccess: invalidate });
+  const [open, setOpen] = useState<Open>();
   const max = discoveries.data?.max_addresses ?? 1024;
+  const current = discoveries.data?.data.find((d) => d.id === openId(open));
+  const close = () => {
+    setOpen(undefined);
+  };
 
   return (
     <div className="flex flex-col gap-3">
@@ -57,15 +58,13 @@ export function DiscoveryTab() {
         <button
           type="button"
           onClick={() => {
-            setEditing("new");
+            setOpen("new");
           }}
           className={`${PRIMARY} ml-auto shrink-0`}
         >
           {t("bmc.discovery.new")}
         </button>
       </div>
-      {remove.isError && <ErrorLine message={remove.error.message} />}
-      {run.isError && <ErrorLine message={run.error.message} />}
       {discoveries.isPending ? (
         <p className="text-ink-muted">{t("list.loading")}</p>
       ) : discoveries.isError ? (
@@ -85,26 +84,21 @@ export function DiscoveryTab() {
                     </th>
                   ),
                 )}
-                <th scope="col" className={TH}>
-                  <span className="sr-only">{t("bmc.fields.actions")}</span>
-                </th>
               </tr>
             </thead>
             <tbody>
               {discoveries.data.data.map((d) => (
-                <tr key={d.id} className="border-b border-line/60 align-top last:border-b-0">
-                  <th scope="row" className={`${TD} text-left font-normal break-all`}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEditing(d.id);
-                      }}
-                      className="text-left font-mono text-accent hover:underline"
-                    >
-                      {d.addresses}
-                    </button>
+                <OpenRow
+                  key={d.id}
+                  selected={d.id === openId(open)}
+                  onOpen={() => {
+                    setOpen({ id: d.id, editing: false });
+                  }}
+                >
+                  <th scope="row" className={`${TD} text-left font-mono font-medium break-all`}>
+                    {d.addresses}
                     {(d.scheme !== "https" || d.port !== 443) && (
-                      <span className="block text-ink-muted">
+                      <span className="block font-normal text-ink-muted">
                         {d.scheme}:{d.port}
                       </span>
                     )}
@@ -119,67 +113,12 @@ export function DiscoveryTab() {
                   <td className={TD}>{d.credential_name === "" ? "—" : d.credential_name}</td>
                   <td className={`${TD} whitespace-nowrap`}>{everyLabel(t, d.every_s)}</td>
                   <td className={`${TD} whitespace-nowrap`}>
-                    {d.last_run === null || d.last_run === undefined ? (
-                      <span className="text-ink-muted">{t("bmc.never")}</span>
-                    ) : (
-                      <DateTime value={d.last_run} />
-                    )}
-                    {d.run_requested !== null && d.run_requested !== undefined && (
-                      <span className="block text-ink-muted">{t("bmc.discovery.runAsked")}</span>
-                    )}
+                    <LastRun discovery={d} />
                   </td>
                   <td className={TD}>
-                    {d.last_error !== "" ? (
-                      <span className="text-state-down">{d.last_error}</span>
-                    ) : d.last_run === null || d.last_run === undefined ? (
-                      "—"
-                    ) : (
-                      t("bmc.discovery.result", {
-                        probed: d.probed,
-                        found: d.found,
-                        declared: d.declared,
-                      })
-                    )}
+                    <RunResult discovery={d} />
                   </td>
-                  <td className={`${TD} text-right whitespace-nowrap`}>
-                    <div className="flex justify-end gap-2">
-                      <button
-                        type="button"
-                        disabled={
-                          (run.isPending && run.variables === d.id) ||
-                          (d.run_requested !== null && d.run_requested !== undefined)
-                        }
-                        onClick={() => {
-                          run.mutate(d.id);
-                        }}
-                        className={BUTTON}
-                      >
-                        {t("bmc.discovery.run")}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEditing(d.id);
-                        }}
-                        className={BUTTON}
-                      >
-                        {t("bmc.edit")}
-                      </button>
-                      <ConfirmButton
-                        inline
-                        label={t("bmc.delete")}
-                        question={t("bmc.discovery.deleteQuestion", { addresses: d.addresses })}
-                        confirmLabel={t("detail.deleteConfirm")}
-                        cancelLabel={t("detail.cancel")}
-                        pendingLabel={t("detail.deleting")}
-                        pending={remove.isPending && remove.variables === d.id}
-                        onConfirm={() => {
-                          remove.mutate(d.id);
-                        }}
-                      />
-                    </div>
-                  </td>
-                </tr>
+                </OpenRow>
               ))}
             </tbody>
           </table>
@@ -187,31 +126,147 @@ export function DiscoveryTab() {
       )}
       <EditPanel
         title={
-          editing === undefined
+          open === undefined
             ? undefined
-            : editing === "new"
+            : open === "new"
               ? t("bmc.discovery.new")
-              : t("bmc.discovery.editTitle", {
-                  name: discoveries.data?.data.find((d) => d.id === editing)?.addresses ?? "",
-                })
+              : t("bmc.discovery.editTitle", { name: current?.addresses ?? "" })
         }
-        onClose={() => {
-          setEditing(undefined);
-        }}
+        onClose={close}
       >
-        {editing !== undefined && (
-          <DiscoveryForm
-            key={String(editing)}
-            discovery={
-              editing === "new" ? undefined : discoveries.data?.data.find((d) => d.id === editing)
-            }
-            max={max}
-            onDone={() => {
-              setEditing(undefined);
-            }}
-          />
-        )}
+        {open === "new" ? (
+          <DiscoveryForm max={max} onDone={close} onCancel={close} />
+        ) : open !== undefined && current !== undefined ? (
+          open.editing ? (
+            <DiscoveryForm
+              key={current.id}
+              discovery={current}
+              max={max}
+              onDone={() => {
+                setOpen({ id: current.id, editing: false });
+              }}
+              onCancel={() => {
+                setOpen({ id: current.id, editing: false });
+              }}
+            />
+          ) : (
+            <DiscoveryView
+              discovery={current}
+              onEdit={() => {
+                setOpen({ id: current.id, editing: true });
+              }}
+              onDeleted={close}
+            />
+          )
+        ) : null}
       </EditPanel>
+    </div>
+  );
+}
+
+function LastRun({ discovery: d }: { discovery: BmcDiscovery }) {
+  const { t } = useTranslation();
+  return (
+    <>
+      {d.last_run === null || d.last_run === undefined ? (
+        <span className="text-ink-muted">{t("bmc.never")}</span>
+      ) : (
+        <DateTime value={d.last_run} />
+      )}
+      {d.run_requested !== null && d.run_requested !== undefined && (
+        <span className="block text-ink-muted">{t("bmc.discovery.runAsked")}</span>
+      )}
+    </>
+  );
+}
+
+function RunResult({ discovery: d }: { discovery: BmcDiscovery }) {
+  const { t } = useTranslation();
+  if (d.last_error !== "") return <span className="text-state-down">{d.last_error}</span>;
+  if (d.last_run === null || d.last_run === undefined) return <>—</>;
+  return (
+    <>{t("bmc.discovery.result", { probed: d.probed, found: d.found, declared: d.declared })}</>
+  );
+}
+
+/** A discovery in its panel: its settings, its last run, run now, change, delete. */
+function DiscoveryView({
+  discovery: d,
+  onEdit,
+  onDeleted,
+}: {
+  discovery: BmcDiscovery;
+  onEdit: () => void;
+  onDeleted: () => void;
+}) {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const invalidate = () => queryClient.invalidateQueries({ queryKey: BMC_KEY });
+  const run = useMutation({ mutationFn: () => runDiscovery(d.id), onSuccess: invalidate });
+  const remove = useMutation({
+    mutationFn: () => deleteDiscovery(d.id),
+    onSuccess: async () => {
+      await invalidate();
+      onDeleted();
+    },
+  });
+  const runAsked = d.run_requested !== null && d.run_requested !== undefined;
+  return (
+    <div className="flex flex-col gap-5">
+      <dl className="grid grid-cols-[10rem_1fr] gap-x-3 gap-y-1">
+        <Prop label={t("bmc.discovery.fields.addresses")}>
+          <span className="font-mono">{d.addresses}</span>
+        </Prop>
+        <Prop label={t("bmc.discovery.fields.scheme")}>
+          <span className="font-mono">
+            {d.scheme}:{d.port}
+          </span>
+        </Prop>
+        <Prop label={t("bmc.discovery.fields.poller")}>
+          {d.poller_name === "" ? (
+            <span className="text-state-warn">{t("bmc.discovery.noPoller")}</span>
+          ) : (
+            d.poller_name
+          )}
+        </Prop>
+        <Prop label={t("bmc.discovery.fields.credentials")}>
+          {d.credential_name === "" ? "—" : d.credential_name}
+        </Prop>
+        <Prop label={t("bmc.fields.insecure")}>
+          {d.insecure ? t("bmc.insecureYes") : t("bmc.insecureNo")}
+        </Prop>
+        <Prop label={t("bmc.discovery.fields.every")}>{everyLabel(t, d.every_s)}</Prop>
+        <Prop label={t("bmc.discovery.fields.last_run")}>
+          <LastRun discovery={d} />
+        </Prop>
+        <Prop label={t("bmc.discovery.fields.result")}>
+          <RunResult discovery={d} />
+        </Prop>
+        <Prop label={t("bmc.fields.created")}>
+          <DateTime value={d.created} />
+          {d.created_by !== "" && <span className="text-ink-muted"> · {d.created_by}</span>}
+        </Prop>
+      </dl>
+      <RecordActions
+        onEdit={onEdit}
+        deleteQuestion={t("bmc.discovery.deleteQuestion", { addresses: d.addresses })}
+        deleting={remove.isPending}
+        onDelete={() => {
+          remove.mutate();
+        }}
+        error={remove.isError ? remove.error.message : run.isError ? run.error.message : undefined}
+      >
+        <button
+          type="button"
+          disabled={run.isPending || runAsked}
+          onClick={() => {
+            run.mutate();
+          }}
+          className={BUTTON}
+        >
+          {runAsked ? t("bmc.discovery.runAsked") : t("bmc.discovery.run")}
+        </button>
+      </RecordActions>
     </div>
   );
 }
@@ -230,10 +285,12 @@ function DiscoveryForm({
   discovery,
   max,
   onDone,
+  onCancel,
 }: {
   discovery?: BmcDiscovery;
   max: number;
   onDone: () => void;
+  onCancel: () => void;
 }) {
   const { t } = useTranslation();
   const id = useId();
@@ -404,7 +461,7 @@ function DiscoveryForm({
               ? t("bmc.saving")
               : t("bmc.save")}
         </button>
-        <button type="button" onClick={onDone} className={BUTTON}>
+        <button type="button" onClick={onCancel} className={BUTTON}>
           {t("detail.cancel")}
         </button>
       </div>
