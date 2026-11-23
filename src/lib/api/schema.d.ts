@@ -1566,28 +1566,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/bmc/nodes": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * @description The nodes the caller may declare a BMC for, by name: all for a Manager,
-     *     those of the apps the groups of a NodeManager are responsible for. 403
-     *     without the NodeManager privilege, 404 when the BMC integration is
-     *     disabled (bmc.enable).
-     */
-    get: operations["GetBmcNodes"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   "/bmc/endpoints": {
     parameters: {
       query?: never;
@@ -10739,6 +10717,7 @@ export interface components {
         | "auth_failed"
         | "error"
         | "unmatched"
+        | "ambiguous"
         | "mismatch";
       last_error: string;
       /** Format: date-time */
@@ -10770,14 +10749,20 @@ export interface components {
       /** @description The changes the last inventory makes to the node by the rules, now. */
       changes: components["schemas"]["BmcChange"][];
       health?: components["schemas"]["BmcHealth"];
+      /**
+       * @description For a BMC of no node (unmatched, ambiguous) or of another server
+       *     (mismatch), the nodes bearing a serial it reports, among those the
+       *     caller sees: the BMC is matched to the node chosen by POST
+       *     /bmc/endpoints/{endpoint_id} with its node_id.
+       */
+      candidates?: components["schemas"]["BmcCandidate"][];
     };
-    BmcNode: {
+    BmcCandidate: {
       node_id: string;
       nodename: string;
       app: string;
-    };
-    BmcNodeList: {
-      data: components["schemas"]["BmcNode"][];
+      serial: string;
+      model: string;
     };
     BmcHealth: {
       /** @description The worst health of the components, OK, Warning or Critical. */
@@ -19713,30 +19698,6 @@ export interface operations {
     requestBody?: never;
     responses: {
       204: components["responses"]["204"];
-      401: components["responses"]["401"];
-      403: components["responses"]["403"];
-      404: components["responses"]["404"];
-      500: components["responses"]["500"];
-    };
-  };
-  GetBmcNodes: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["BmcNodeList"];
-        };
-      };
       401: components["responses"]["401"];
       403: components["responses"]["403"];
       404: components["responses"]["404"];

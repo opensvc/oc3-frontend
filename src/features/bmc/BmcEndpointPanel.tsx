@@ -3,7 +3,6 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { CrossLink } from "@/components/opensvc/CrossLink";
 import { ObjectIcon } from "@/components/opensvc/ObjectIcon";
-import { Combobox } from "@/components/ui/Combobox";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { DateTime } from "@/components/ui/DateTime";
 import { SlideOver } from "@/components/ui/SlideOver";
@@ -24,7 +23,6 @@ import {
   useBmcEndpoint,
   useBmcPollers,
   useFieldLabel,
-  useNodeOptions,
   type BmcEndpoint,
   type BmcEndpointInput,
 } from "./bmc-api";
@@ -120,9 +118,9 @@ function CreateForms({ onSaved }: { onSaved: (saved: BmcEndpoint) => void }) {
 }
 
 /**
- * Declaring several BMC at once from a list, the credentials, the poller and
- * the certificate setting the same for all. The names of the nodes are
- * checked first; a NodeManager names the node of each BMC, as the API wants.
+ * Declaring several BMC at once from a list of addresses, the credentials, the
+ * poller and the certificate setting the same for all: their nodes are found
+ * by their serials at their first collect.
  */
 function SeveralForm() {
   const { t } = useTranslation();
@@ -131,27 +129,18 @@ function SeveralForm() {
   const manager = useHasPrivilege(["Manager"]);
   const credentials = useBmcCredentials(manager);
   const pollers = useBmcPollers(manager);
-  const nodes = useNodeOptions(true);
   const [text, setText] = useState("");
   const [credentialId, setCredentialId] = useState("");
   const [pollerId, setPollerId] = useState("");
   const [insecure, setInsecure] = useState(true);
   useReportDirty(text.trim() !== "");
   const lines = parseDeclareLines(text);
-  const byName = new Map((nodes.data ?? []).map((n) => [n.label.toLowerCase(), n.value]));
-  const problems = lines.flatMap((l) => {
-    if (l.nodename !== "" && !byName.has(l.nodename.toLowerCase()))
-      return [t("bmc.several.unknownNode", { line: l.line, name: l.nodename })];
-    if (l.nodename === "" && !manager) return [t("bmc.several.nodeRequired", { line: l.line })];
-    return [];
-  });
   const declare = useMutation({
     mutationFn: async () => ({
       total: lines.length,
       failures: await eachOf(lines, (l) =>
         createEndpoint({
           address: l.address,
-          node_id: l.nodename === "" ? undefined : byName.get(l.nodename.toLowerCase()),
           insecure,
           ...(manager
             ? {
@@ -164,14 +153,8 @@ function SeveralForm() {
     }),
     onSuccess: async ({ failures }) => {
       await queryClient.invalidateQueries({ queryKey: BMC_KEY });
-      // keep the lines that failed, to correct them
-      const failed = new Set(failures.map((f) => f.item.line));
-      setText(
-        text
-          .split("\n")
-          .filter((_, i) => failed.has(i + 1))
-          .join("\n"),
-      );
+      // keep the addresses that failed, to correct them
+      setText(failures.map((f) => f.item.address).join("\n"));
     },
   });
 
@@ -195,14 +178,6 @@ function SeveralForm() {
           className="w-full rounded-(--radius-control) border border-line bg-surface p-2 font-mono"
         />
       </Field>
-      {nodes.isError && <ErrorLine message={nodes.error.message} />}
-      {problems.length > 0 && (
-        <div role="alert" className="text-state-down">
-          {problems.map((p) => (
-            <p key={p}>■ {p}</p>
-          ))}
-        </div>
-      )}
       {manager && (
         <div className="flex flex-wrap gap-3">
           <label className="flex items-center gap-2">
@@ -261,7 +236,7 @@ function SeveralForm() {
             {t("bmc.several.done", { count: declare.data.total - declare.data.failures.length })}
           </p>
           {declare.data.failures.map((f) => (
-            <p key={f.item.line} className="text-state-down">
+            <p key={f.item.address} className="text-state-down">
               ■ {f.item.address}: {f.message}
             </p>
           ))}
@@ -271,9 +246,7 @@ function SeveralForm() {
       <div>
         <button
           type="submit"
-          disabled={
-            declare.isPending || lines.length === 0 || problems.length > 0 || nodes.isPending
-          }
+          disabled={declare.isPending || lines.length === 0}
           className={PRIMARY}
         >
           {declare.isPending
@@ -322,6 +295,16 @@ function EndpointDetail({
       await invalidate();
       onDeleted();
     },
+  });
+  // The node of the BMC chosen among the candidates, or none to match it again
+  // by its serial, then read at once.
+  const setNode = useMutation({
+    mutationFn: async (nodeId: string) => {
+      if (!detail.isSuccess) return;
+      await updateEndpoint(id, endpointInput(detail.data.endpoint, { node_id: nodeId }));
+      await refreshEndpoint(id);
+    },
+    onSuccess: invalidate,
   });
 
   if (detail.isPending) return <p className="text-ink-muted">{t("list.loading")}</p>;
@@ -422,6 +405,19 @@ function EndpointDetail({
           >
             {t("bmc.edit")}
           </button>
+          {e.node_id !== "" && (
+            <button
+              type="button"
+              disabled={setNode.isPending}
+              title={t("bmc.rematchHint")}
+              onClick={() => {
+                setNode.mutate("");
+              }}
+              className={BUTTON}
+            >
+              {t("bmc.rematch")}
+            </button>
+          )}
         </div>
       )}
       {refresh.isError && <ErrorLine message={refresh.error.message} />}
@@ -448,6 +444,69 @@ function EndpointDetail({
             </div>
           )}
           {apply.isError && <ErrorLine message={apply.error.message} />}
+        </section>
+      )}
+
+      {detail.data.candidates !== undefined && (
+        <section className="flex flex-col gap-2">
+          <h2 className="font-semibold">{t("bmc.candidates.title")}</h2>
+          <p className="text-ink-muted">
+            {e.state === "mismatch"
+              ? t("bmc.candidates.introMismatch")
+              : e.state === "ambiguous"
+                ? t("bmc.candidates.introAmbiguous")
+                : t("bmc.candidates.intro")}
+          </p>
+          {detail.data.candidates.length === 0 ? (
+            <p className="text-ink-muted">{t("bmc.candidates.none")}</p>
+          ) : (
+            <table className="w-full border-collapse text-data">
+              <thead>
+                <tr className="border-b border-line text-left text-ink-muted">
+                  {["node", "app", "serial", "model"].map((key) => (
+                    <th key={key} scope="col" className="py-1 pr-2 font-medium">
+                      {t(`bmc.candidates.${key}`)}
+                    </th>
+                  ))}
+                  <th scope="col" className="py-1">
+                    <span className="sr-only">{t("bmc.fields.actions")}</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {detail.data.candidates.map((n) => (
+                  <tr key={n.node_id} className="border-b border-line/60 last:border-b-0">
+                    <th scope="row" className="py-1 pr-2 text-left font-normal">
+                      <CrossLink kind="node" id={n.node_id}>
+                        {n.nodename === "" ? n.node_id : n.nodename}
+                      </CrossLink>
+                      <span className="block font-mono text-[0.7rem] text-ink-muted">
+                        {n.node_id}
+                      </span>
+                    </th>
+                    <td className="py-1 pr-2">{n.app}</td>
+                    <td className="py-1 pr-2 font-mono">{n.serial}</td>
+                    <td className="py-1 pr-2">{n.model}</td>
+                    <td className="py-1 text-right">
+                      {canChange && (
+                        <button
+                          type="button"
+                          disabled={setNode.isPending}
+                          onClick={() => {
+                            setNode.mutate(n.node_id);
+                          }}
+                          className={BUTTON}
+                        >
+                          {t("bmc.candidates.choose")}
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+          {setNode.isError && <ErrorLine message={setNode.error.message} />}
         </section>
       )}
 
@@ -535,10 +594,8 @@ function EndpointForm({
   const manager = useHasPrivilege(["Manager"]);
   const credentials = useBmcCredentials(manager);
   const pollers = useBmcPollers(manager);
-  const nodes = useNodeOptions(true);
   const initial = {
     address: endpoint?.address ?? "",
-    nodeId: endpoint?.node_id ?? "",
     credentialId: endpoint?.credential_id?.toString() ?? "",
     pollerId: endpoint?.poller_id?.toString() ?? "",
     insecure: endpoint?.insecure ?? true,
@@ -550,7 +607,6 @@ function EndpointForm({
     mutationFn: () => {
       const change: BmcEndpointInput = {
         address: draft.address.trim(),
-        node_id: draft.nodeId === "" ? undefined : draft.nodeId,
         insecure: draft.insecure,
         ...(manager
           ? {
@@ -592,28 +648,6 @@ function EndpointForm({
           }}
           className={`${INPUT} font-mono`}
         />
-      </Field>
-      <Field
-        id={`${id}-node`}
-        label={t("bmc.fields.node")}
-        hint={manager ? t("bmc.nodeHintManager") : t("bmc.nodeHint")}
-      >
-        {nodes.isError ? (
-          <ErrorLine message={nodes.error.message} />
-        ) : (
-          <Combobox
-            id={`${id}-node`}
-            options={nodes.data ?? []}
-            value={draft.nodeId}
-            onChange={(value) => {
-              set({ nodeId: value });
-            }}
-            label={t("bmc.fields.node")}
-            placeholder={t("bmc.nodePlaceholder")}
-            emptyText={t("actionsMenu.choiceNone")}
-            inputClassName="h-8"
-          />
-        )}
       </Field>
       {manager && (
         <>

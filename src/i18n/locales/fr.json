@@ -6293,7 +6293,7 @@
     "empty": "Aucun BMC déclaré pour l'instant.",
     "declareTitle": "Déclarer un BMC",
     "detailTitle": "BMC",
-    "declareIntro": "L'adresse du contrôleur de gestion. Sans nœud, la première collecte le retrouve par son numéro de série ou son nom d'hôte.",
+    "declareIntro": "L'adresse du contrôleur de gestion. Sa première collecte trouve son nœud, le seul nœud portant son numéro de série.",
     "declare": "Déclarer",
     "declaring": "Déclaration…",
     "save": "Enregistrer",
@@ -6319,9 +6319,6 @@
     "insecureHint": "Accepter un certificat non signé par une autorité connue, comme les certificats auto-signés de la plupart des BMC.",
     "addressHint": "Nom d'hôte ou adresse, avec éventuellement un schéma et un port ; https par défaut.",
     "addressPlaceholder": "ilo-node1.example.com",
-    "nodeHint": "Obligatoire : un nœud dont vous êtes responsable.",
-    "nodeHintManager": "Laissez vide pour que la première collecte trouve le nœud par son numéro de série ou son nom d'hôte.",
-    "nodePlaceholder": "Tapez pour chercher un nœud…",
     "tabs": {
       "endpoints": "BMC",
       "pollers": "Pollers",
@@ -6358,7 +6355,8 @@
       "auth_failed": "authentification refusée",
       "error": "erreur",
       "unmatched": "sans nœud",
-      "mismatch": "incohérent"
+      "mismatch": "incohérent",
+      "ambiguous": "ambigu"
     },
     "stateHint": {
       "new": "Pas encore interrogé.",
@@ -6367,8 +6365,9 @@
       "unreachable": "Le poller n'a pas pu le joindre.",
       "auth_failed": "Le BMC a refusé les identifiants.",
       "error": "L'interrogation a échoué.",
-      "unmatched": "Aucun nœud trouvé avec son numéro de série ou son nom d'hôte.",
-      "mismatch": "Son numéro de série diffère de celui de son nœud."
+      "unmatched": "Aucun nœud ne porte encore son numéro de série : il est rattaché à une prochaine collecte, une fois que l'agent du serveur l'a remonté.",
+      "mismatch": "Son numéro de série diffère de celui de son nœud.",
+      "ambiguous": "Plusieurs nœuds portent son numéro de série : choisir son nœud parmi les candidats."
     },
     "node": {
       "title": "BMC",
@@ -6488,16 +6487,28 @@
     "declareOne": "Un BMC",
     "declareSeveral": "Plusieurs",
     "several": {
-      "intro": "Un BMC par ligne : son adresse, puis le nom de son nœud, séparés par des espaces, une virgule ou un point-virgule. Les identifiants, le poller et le réglage du certificat ci-dessous s'appliquent à tous.",
+      "intro": "Les adresses des BMC, une ou plusieurs par ligne, séparées par des espaces, des virgules ou des points-virgules. Leurs nœuds sont trouvés par leur numéro de série à leur première collecte. Les identifiants, le poller et le réglage du certificat ci-dessous s'appliquent à tous.",
       "list": "BMC",
-      "hint": "Les lignes vides et celles commençant par # sont ignorées. Sans nœud, la première collecte le trouve par numéro de série ou nom d'hôte (Manager seulement).",
-      "placeholder": "ilo-pa1-db01.mgmt.example.com pa1-db01\n10.10.0.21, ly2-kafka01",
-      "unknownNode": "ligne {{line}} : aucun nœud {{name}}",
-      "nodeRequired": "ligne {{line}} : indiquer le nœud du BMC",
+      "hint": "Les lignes vides et celles commençant par # sont ignorées, une adresse répétée est déclarée une fois.",
+      "placeholder": "ilo-pa1-db01.mgmt.example.com\n10.10.0.21, 10.10.0.22",
       "declare_one": "Déclarer {{count}} BMC",
       "declare_other": "Déclarer {{count}} BMC",
       "done_one": "{{count}} BMC déclaré",
       "done_other": "{{count}} BMC déclarés"
+    },
+    "rematch": "Rattacher à nouveau",
+    "rematchHint": "Détacher le BMC de son nœud, et le retrouver par son numéro de série à une collecte immédiate.",
+    "candidates": {
+      "title": "Nœuds candidats",
+      "intro": "Les nœuds portant un numéro de série du BMC. Son nœud est choisi par son identifiant : les noms de nœuds ne sont pas uniques.",
+      "introAmbiguous": "Plusieurs nœuds portent un numéro de série du BMC : choisir son nœud, par son identifiant, les noms de nœuds n'étant pas uniques.",
+      "introMismatch": "Le BMC remonte un numéro de série que son nœud ne porte pas : les nœuds qui le portent.",
+      "none": "Aucun nœud que vous voyez ne porte un numéro de série du BMC.",
+      "node": "Nœud",
+      "app": "App",
+      "serial": "Numéro de série",
+      "model": "Modèle",
+      "choose": "Choisir"
     }
   }
 }

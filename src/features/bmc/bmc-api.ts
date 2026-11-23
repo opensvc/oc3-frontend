@@ -16,6 +16,7 @@ export type BmcEndpointDetail = components["schemas"]["BmcEndpointDetail"];
 export type BmcState = BmcEndpoint["state"];
 export type BmcHealth = components["schemas"]["BmcHealth"];
 export type BmcHealthComponent = components["schemas"]["BmcHealthComponent"];
+export type BmcCandidate = components["schemas"]["BmcCandidate"];
 /** The worst health of the components of a BMC, "" until read. */
 export type BmcHealthValue = BmcEndpoint["health"];
 export type BmcRule = components["schemas"]["BmcRule"];
@@ -68,6 +69,7 @@ export const BMC_STATE_CLASS: Record<BmcState, string> = {
   ok: "bg-state-up-soft text-state-up",
   pending: "bg-state-warn-soft text-state-warn",
   unmatched: "bg-state-warn-soft text-state-warn",
+  ambiguous: "bg-state-warn-soft text-state-warn",
   mismatch: "bg-state-warn-soft text-state-warn",
   unreachable: "bg-state-down-soft text-state-down",
   auth_failed: "bg-state-down-soft text-state-down",
@@ -280,24 +282,6 @@ export function useNodeFieldSources(nodeId: string | undefined) {
   });
 }
 
-/**
- * The nodes a BMC may be declared for, by name: all for a Manager, those of
- * the apps of a NodeManager, as the API checks it on the declaration.
- */
-export function useNodeOptions(enabled: boolean) {
-  return useQuery({
-    queryKey: ["nodes", "bmc-options"],
-    enabled,
-    staleTime: 60_000,
-    meta: { liveTables: ["nodes", "apps_responsibles"] },
-    queryFn: async () => {
-      const { data, error } = await api.GET("/bmc/nodes");
-      if (error !== undefined) throw new Error(problemText(error));
-      return data.data.map((n) => ({ value: n.node_id, label: n.nodename }));
-    },
-  });
-}
-
 /** The users, by email, for the user a poller signs in as. */
 export function useUserOptions(enabled: boolean) {
   return useQuery({
@@ -430,23 +414,27 @@ export function parseBmcSearch(raw: Record<string, unknown>): ListSearch & {
   return { ...parseListSearch(raw), section: BMC_SECTIONS.find((s) => s === raw.section) };
 }
 
-/** A line of the list of BMC to declare: its address, the name of its node. */
+/** An address of the list of BMC to declare, and its line. */
 export interface DeclareLine {
   line: number;
   address: string;
-  nodename: string;
 }
 
 /**
- * The BMC of a list, a line each: the address, then the name of its node,
- * separated by spaces, a comma or a semicolon; the empty lines and those
- * starting with # are skipped.
+ * The addresses of a list of BMC to declare: one or more a line, separated by
+ * spaces, commas or semicolons; the empty lines and those starting with #
+ * are skipped, and an address listed twice is declared once.
  */
 export function parseDeclareLines(text: string): DeclareLine[] {
+  const seen = new Set<string>();
   return text.split("\n").flatMap((raw, i) => {
     const line = raw.trim();
     if (line === "" || line.startsWith("#")) return [];
-    const [address = "", nodename = ""] = line.split(/[\s,;]+/);
-    return [{ line: i + 1, address, nodename }];
+    return line.split(/[\s,;]+/).flatMap((address) => {
+      const key = address.toLowerCase();
+      if (address === "" || seen.has(key)) return [];
+      seen.add(key);
+      return [{ line: i + 1, address }];
+    });
   });
 }

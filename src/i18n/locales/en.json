@@ -6293,7 +6293,7 @@
     "empty": "No BMC declared yet.",
     "declareTitle": "Declare a BMC",
     "detailTitle": "BMC",
-    "declareIntro": "The address of the management controller. Without a node, the first collect finds it by its serial or host name.",
+    "declareIntro": "The address of the management controller. Its first collect finds its node, the one node bearing its serial.",
     "declare": "Declare",
     "declaring": "Declaring…",
     "save": "Save",
@@ -6319,9 +6319,6 @@
     "insecureHint": "Accept a certificate not signed by a known authority, as the self-signed certificates of most BMC.",
     "addressHint": "Host name or address, optionally with a scheme and a port; https by default.",
     "addressPlaceholder": "ilo-node1.example.com",
-    "nodeHint": "Required: a node you are responsible for.",
-    "nodeHintManager": "Leave empty to let the first collect find the node by its serial or host name.",
-    "nodePlaceholder": "Type to search a node…",
     "tabs": {
       "endpoints": "BMC",
       "pollers": "Pollers",
@@ -6358,7 +6355,8 @@
       "auth_failed": "auth failed",
       "error": "error",
       "unmatched": "unmatched",
-      "mismatch": "mismatch"
+      "mismatch": "mismatch",
+      "ambiguous": "ambiguous"
     },
     "stateHint": {
       "new": "Not read yet.",
@@ -6367,8 +6365,9 @@
       "unreachable": "The poller could not reach it.",
       "auth_failed": "The BMC refused the credentials.",
       "error": "The read failed.",
-      "unmatched": "No node found with its serial or host name.",
-      "mismatch": "Its serial differs from the one of its node."
+      "unmatched": "No node bears its serial yet: it is matched at a next collect, once the agent of the server reported it.",
+      "mismatch": "Its serial differs from the one of its node.",
+      "ambiguous": "Several nodes bear its serial: choose its node among the candidates."
     },
     "node": {
       "title": "BMC",
@@ -6488,16 +6487,28 @@
     "declareOne": "One BMC",
     "declareSeveral": "Several",
     "several": {
-      "intro": "One BMC a line: its address, then the name of its node, separated by spaces, a comma or a semicolon. The credentials, the poller and the certificate setting below apply to all.",
+      "intro": "The addresses of the BMC, one or more a line, separated by spaces, commas or semicolons. Their nodes are found by their serials at their first collect. The credentials, the poller and the certificate setting below apply to all.",
       "list": "BMC",
-      "hint": "Empty lines and lines starting with # are skipped. Without node, the first collect finds it by serial or host name (Manager only).",
-      "placeholder": "ilo-pa1-db01.mgmt.example.com pa1-db01\n10.10.0.21, ly2-kafka01",
-      "unknownNode": "line {{line}}: no node {{name}}",
-      "nodeRequired": "line {{line}}: name the node of the BMC",
+      "hint": "Empty lines and lines starting with # are skipped, an address listed twice is declared once.",
+      "placeholder": "ilo-pa1-db01.mgmt.example.com\n10.10.0.21, 10.10.0.22",
       "declare_one": "Declare {{count}} BMC",
       "declare_other": "Declare {{count}} BMC",
       "done_one": "{{count}} BMC declared",
       "done_other": "{{count}} BMC declared"
+    },
+    "rematch": "Match again",
+    "rematchHint": "Detach the BMC from its node, and find it again by its serial at an immediate collect.",
+    "candidates": {
+      "title": "Candidate nodes",
+      "intro": "The nodes bearing a serial of the BMC. Its node is chosen by its id: the names of nodes are not unique.",
+      "introAmbiguous": "Several nodes bear a serial of the BMC: choose its node, by its id, the names of nodes not being unique.",
+      "introMismatch": "The BMC reports a serial its node does not bear: the nodes bearing it.",
+      "none": "No node you see bears a serial of the BMC.",
+      "node": "Node",
+      "app": "App",
+      "serial": "Serial",
+      "model": "Model",
+      "choose": "Choose"
     }
   }
 }
