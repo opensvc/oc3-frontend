@@ -617,9 +617,8 @@ function EndpointDetail({
         <BmcHealthComponents health={detail.data.health} read={e.last_health} />
       </section>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="font-semibold">{t("bmc.events.title")}</h2>
-        <BmcRecentEvents prop="endpoint_id" id={String(e.id)} />
+      <section>
+        <BmcRecentEvents prop="endpoint_id" id={String(e.id)} section />
       </section>
 
       <section className="flex flex-col gap-2">

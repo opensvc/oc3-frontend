@@ -21,6 +21,7 @@ import {
   bmcEventStats,
   bmcHealthClass,
   fetchBmcEvents,
+  useBmcEvent,
   useRecentBmcEvents,
   type BmcEventRow,
 } from "./bmc-api";
@@ -190,8 +191,7 @@ export function EventsTab() {
     });
   }
 
-  const selected =
-    search.sel === undefined ? undefined : data?.rows.find((row) => String(row.id) === search.sel);
+  const selected = useBmcEvent(search.sel);
 
   return (
     <div className="flex flex-col gap-3">
@@ -214,7 +214,9 @@ export function EventsTab() {
         filterable
       />
       <EventPanel
-        event={selected}
+        open={search.sel !== undefined}
+        event={selected.data ?? undefined}
+        error={selected.isError ? selected.error.message : undefined}
         onClose={() => {
           update({ sel: undefined });
         }}
@@ -224,17 +226,28 @@ export function EventsTab() {
 }
 
 /** An entry of a log of events, all it tells, its BMC and its node. */
-function EventPanel({ event, onClose }: { event: BmcEventRow | undefined; onClose: () => void }) {
+function EventPanel({
+  open,
+  event,
+  error,
+  onClose,
+}: {
+  open: boolean;
+  event: BmcEventRow | undefined;
+  error: string | undefined;
+  onClose: () => void;
+}) {
   const { t } = useTranslation();
   return (
     <SlideOver
-      open={event !== undefined}
-      title={t("bmc.events.title")}
+      open={open}
+      title={t("bmc.events.one")}
       leading={<ObjectIcon kind="bmc" className="h-5 w-5" />}
       onClose={onClose}
       closeLabel={t("detail.close")}
       resizeLabel={t("detail.resize")}
     >
+      {error !== undefined && <ErrorLine message={error} />}
       {event !== undefined && (
         <dl className="grid grid-cols-[10rem_1fr] gap-x-3 gap-y-1">
           <Prop label={t("bmc.events.fields.created")}>
@@ -284,13 +297,26 @@ function EventPanel({ event, onClose }: { event: BmcEventRow | undefined; onClos
  * The newest entries of the logs of events of a node or of a BMC, and a link
  * to all of them in the list of the events.
  */
-export function BmcRecentEvents({ prop, id }: { prop: "node_id" | "endpoint_id"; id: string }) {
+export function BmcRecentEvents({
+  prop,
+  id,
+  section = false,
+}: {
+  prop: "node_id" | "endpoint_id";
+  id: string;
+  /** A section of a panel, its title as those of the other sections. */
+  section?: boolean;
+}) {
   const { t } = useTranslation();
   const events = useRecentBmcEvents(prop, id);
   return (
     <div className="flex flex-col gap-1">
       <div className="flex flex-wrap items-center gap-3">
-        <h4 className="font-medium">{t("bmc.events.recent")}</h4>
+        {section ? (
+          <h2 className="font-semibold">{t("bmc.events.recent")}</h2>
+        ) : (
+          <h4 className="font-medium">{t("bmc.events.recent")}</h4>
+        )}
         <Link
           to="/bmc"
           search={{ section: "events", [filterKey(prop)]: `eq:${id}` }}

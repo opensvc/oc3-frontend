@@ -6611,7 +6611,8 @@
         "id": "Id",
         "node_id": "Node id",
         "endpoint_id": "BMC id"
-      }
+      },
+      "one": "Event"
     }
   }
 }

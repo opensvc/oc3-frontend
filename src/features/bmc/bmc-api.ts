@@ -303,6 +303,24 @@ export function useRecentBmcEvents(prop: "node_id" | "endpoint_id", id: string, 
   });
 }
 
+/** An entry of a log of events, all its properties, for its panel. */
+export function useBmcEvent(id: string | undefined) {
+  return useQuery({
+    queryKey: ["bmc", "events", "one", id],
+    enabled: id !== undefined,
+    queryFn: async () => {
+      const { data, error } = await api.GET("/bmc/events", {
+        params: {
+          query: { props: BMC_EVENT_PROPS.join(","), limit: 1, filter: [`id:eq:${id ?? ""}`] },
+        },
+      });
+      if (error !== undefined) throw new Error(problemText(error));
+      const rows: BmcEventRow[] = Array.isArray(data.data) ? data.data : [];
+      return rows.at(0) ?? null;
+    },
+  });
+}
+
 /** The entries of the logs of events a node or a BMC shows, the newest. */
 export const RECENT_EVENTS = 10;
 

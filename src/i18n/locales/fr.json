@@ -6611,7 +6611,8 @@
         "id": "Id",
         "node_id": "Id du nœud",
         "endpoint_id": "Id de la BMC"
-      }
+      },
+      "one": "Événement"
     }
   }
 }
