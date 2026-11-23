@@ -303,6 +303,40 @@ export function useRecentBmcEvents(prop: "node_id" | "endpoint_id", id: string, 
   });
 }
 
+/** The entries of the logs of events of a node the node panel shows, the newest. */
+export const NODE_BMC_EVENTS_LIMIT = 100;
+
+/**
+ * The latest entries of the logs of events of the BMC of a node, the newest
+ * first, and how many there are in all.
+ */
+export function useNodeBmcEvents(nodeId: string | undefined, enabled: boolean) {
+  return useQuery({
+    queryKey: ["bmc", "events", "node", nodeId],
+    enabled: enabled && nodeId !== undefined,
+    meta: { liveTables: ["bmc_events"] },
+    queryFn: async ({ signal }) => {
+      const { data, error } = await api.GET("/bmc/events", {
+        signal,
+        params: {
+          query: {
+            props:
+              "id,created,severity,address,endpoint_id,log,entry_id,sensor,message_id,message,repaired",
+            orderby: "-created,-id",
+            // One more than shown: whether older entries remain.
+            limit: NODE_BMC_EVENTS_LIMIT + 1,
+            meta: "1",
+            filter: [`node_id:eq:${nodeId ?? ""}`],
+          },
+        },
+      });
+      if (error !== undefined) throw new Error(problemText(error));
+      const rows: BmcEventRow[] = Array.isArray(data.data) ? data.data : [];
+      return toPage(rows, data.meta, NODE_BMC_EVENTS_LIMIT);
+    },
+  });
+}
+
 /** An entry of a log of events, all its properties, for its panel. */
 export function useBmcEvent(id: string | undefined) {
   return useQuery({

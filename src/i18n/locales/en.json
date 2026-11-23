@@ -264,8 +264,10 @@
         "checks": "Values against their thresholds",
         "compliance": "Modules checked and fixed",
         "logs": "Collector log of the node",
-        "topology": "Its services, their nodes, and where they are"
-      }
+        "topology": "Its services, their nodes, and where they are",
+        "bmc": "Events logged by the BMC of the node (IML, SEL)"
+      },
+      "bmc": "BMC"
     },
     "actions": {
       "open": "Actions",
@@ -6612,7 +6614,15 @@
         "node_id": "Node id",
         "endpoint_id": "BMC id"
       },
-      "one": "Event"
+      "one": "Event",
+      "search": "Search an event",
+      "count_one": "{{count}} event",
+      "count_other": "{{count}} events",
+      "matching_one": "{{count}} of {{total}} event",
+      "matching_other": "{{count}} of {{total}} events",
+      "nodeEmpty": "No event read from the BMC of this node.",
+      "noMatch": "No event matches the search.",
+      "latest": "The latest {{count}} of {{total}} events."
     }
   }
 }

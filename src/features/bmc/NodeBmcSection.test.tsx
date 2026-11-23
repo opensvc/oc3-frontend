@@ -196,21 +196,4 @@ describe("the BMC section of a node", () => {
       ]);
     });
   });
-
-  test("lists the latest events of the node, and links all of them", async () => {
-    stubApi({ enabled: true, bmcs: [PENDING], privileges: ["NodeManager"] });
-    renderSection(true);
-    expect(
-      await screen.findByText("The power input for power supply 2 is lost."),
-    ).toBeInTheDocument();
-    expect(screen.getByText("Critical")).toBeInTheDocument();
-    const all = screen.getByRole("link", { name: "All the events" });
-    expect(all.getAttribute("href")).toContain("section=events");
-    expect(decodeURIComponent(all.getAttribute("href") ?? "")).toContain("f.node_id=eq:a1b2");
-    const query = vi
-      .mocked(fetch)
-      .mock.calls.map(([input]) => (input instanceof Request ? input.url : String(input)))
-      .find((url) => url.includes("/bmc/events"));
-    expect(decodeURIComponent(query ?? "")).toContain("filter=node_id:eq:a1b2");
-  });
 });

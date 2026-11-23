@@ -264,8 +264,10 @@
         "checks": "Valeurs face à leurs seuils",
         "compliance": "Modules vérifiés et corrigés",
         "logs": "Journal du collector pour le nœud",
-        "topology": "Ses services, leurs nœuds, et où ils se trouvent"
-      }
+        "topology": "Ses services, leurs nœuds, et où ils se trouvent",
+        "bmc": "Événements journalisés par la BMC du nœud (IML, SEL)"
+      },
+      "bmc": "BMC"
     },
     "actions": {
       "open": "Actions",
@@ -6612,7 +6614,15 @@
         "node_id": "Id du nœud",
         "endpoint_id": "Id de la BMC"
       },
-      "one": "Événement"
+      "one": "Événement",
+      "search": "Chercher un événement",
+      "count_one": "{{count}} événement",
+      "count_other": "{{count}} événements",
+      "matching_one": "{{count}} sur {{total}} événement",
+      "matching_other": "{{count}} sur {{total}} événements",
+      "nodeEmpty": "Aucun événement lu de la BMC de ce nœud.",
+      "noMatch": "Aucun événement ne correspond à la recherche.",
+      "latest": "Les {{count}} derniers de {{total}} événements."
     }
   }
 }

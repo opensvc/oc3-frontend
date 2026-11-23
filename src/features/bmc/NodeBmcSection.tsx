@@ -2,7 +2,6 @@ import { useId, useState, type FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { ObjectIcon } from "@/components/opensvc/ObjectIcon";
-import { BmcRecentEvents } from "./BmcEventsTab";
 import { DateTime } from "@/components/ui/DateTime";
 import { useHasPrivilege } from "@/lib/api/effective-privileges";
 import {
@@ -67,7 +66,6 @@ export function NodeBmcSection({ nodeId, editable }: { nodeId: string; editable:
               canChange={canChange}
             />
           ))}
-          {bmcs.data.length > 0 && <BmcRecentEvents prop="node_id" id={nodeId} />}
           {bmcs.data.length === 0 &&
             canChange &&
             (associating ? (
