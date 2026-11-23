@@ -1,22 +1,22 @@
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ObjectIcon } from "@/components/opensvc/ObjectIcon";
+import { OpenRow } from "@/components/opensvc/OpenRow";
 import { DateTime } from "@/components/ui/DateTime";
 import { ChannelPanel } from "./ChannelPanel";
 import { DeliveriesList } from "./DeliveriesList";
 import { SubscriptionPanel } from "./SubscriptionPanel";
 import {
   SEVERITIES,
+  filtersOf,
   useNotificationChannels,
   useNotificationSubscriptions,
-  type NotificationChannel,
-  type NotificationSubscription,
 } from "./notifications-api";
 
 const BUTTON = "h-7 rounded-(--radius-control) bg-accent px-3 font-medium text-accent-ink";
 const TABLE = "overflow-x-auto rounded-(--radius-panel) border border-line bg-surface-raised";
-const TH = "px-3 py-1.5 font-medium whitespace-nowrap";
-const TD = "px-3 py-1.5";
+const TH = "px-2 py-1.5 font-medium whitespace-nowrap";
+const TD = "px-2 py-1.5";
 
 /** A section of the page: its title, an action beside it, a line saying what it is. */
 function Section({
@@ -65,24 +65,6 @@ function Status({
   return null;
 }
 
-/** The filters of a subscription, in words. */
-function filtersOf(
-  s: NotificationSubscription,
-  t: (key: string, options?: Record<string, unknown>) => string,
-): string[] {
-  const l: string[] = [];
-  if (s.types_include.length > 0)
-    l.push(t("notifications.filters.include", { types: s.types_include.join(", ") }));
-  if (s.types_exclude.length > 0)
-    l.push(t("notifications.filters.exclude", { types: s.types_exclude.join(", ") }));
-  if (s.envs.length > 0) l.push(t("notifications.filters.envs", { envs: s.envs.join(", ") }));
-  if (s.filterset_id !== undefined && s.filterset_id !== null)
-    l.push(t("notifications.filters.filterset", { id: s.filterset_id }));
-  if (Object.keys(s.periods).length > 0) l.push(t("notifications.filters.periods"));
-  if (s.notify_resolved) l.push(t("notifications.filters.resolved"));
-  return l;
-}
-
 /**
  * The notifications of the alerts: the channels they go to (mail lists, Slack,
  * Mattermost, Teams, generic webhooks), the subscriptions of the groups to them,
@@ -93,8 +75,13 @@ export function NotificationsPage() {
   const { t } = useTranslation();
   const channels = useNotificationChannels();
   const subscriptions = useNotificationSubscriptions();
-  const [channel, setChannel] = useState<NotificationChannel | "new" | undefined>();
-  const [subscription, setSubscription] = useState<NotificationSubscription | "new" | undefined>();
+  // The record open in its panel, by id, read from the lists: it follows their
+  // updates.
+  const [channelId, setChannel] = useState<number | "new" | undefined>();
+  const [subscriptionId, setSubscription] = useState<number | "new" | undefined>();
+  const channel = channelId === "new" ? "new" : channels.data?.find((c) => c.id === channelId);
+  const subscription =
+    subscriptionId === "new" ? "new" : subscriptions.data?.find((s) => s.id === subscriptionId);
 
   return (
     <section>
@@ -142,17 +129,15 @@ export function NotificationsPage() {
                 {channels.data.map((c) => {
                   const subs = subscriptions.data?.filter((s) => s.channel_id === c.id) ?? [];
                   return (
-                    <tr key={c.id} className="border-b border-line/60 align-top last:border-b-0">
+                    <OpenRow
+                      key={c.id}
+                      selected={c.id === channelId}
+                      onOpen={() => {
+                        setChannel(c.id);
+                      }}
+                    >
                       <th scope="row" className={`${TD} text-left font-normal`}>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setChannel(c);
-                          }}
-                          className="font-mono font-medium text-accent hover:underline"
-                        >
-                          {c.name}
-                        </button>
+                        <span className="font-mono font-medium">{c.name}</span>
                         {!c.enabled && (
                           <span className="ml-2 text-ink-muted">
                             ({t("notifications.disabled")})
@@ -195,7 +180,7 @@ export function NotificationsPage() {
                           <span className="block text-ink-muted">{c.updated_by}</span>
                         )}
                       </td>
-                    </tr>
+                    </OpenRow>
                   );
                 })}
               </tbody>
@@ -245,17 +230,15 @@ export function NotificationsPage() {
                 {subscriptions.data.map((s) => {
                   const filters = filtersOf(s, t);
                   return (
-                    <tr key={s.id} className="border-b border-line/60 align-top last:border-b-0">
-                      <th scope="row" className={`${TD} text-left font-normal`}>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSubscription(s);
-                          }}
-                          className="font-medium text-accent hover:underline"
-                        >
-                          {s.group_role}
-                        </button>
+                    <OpenRow
+                      key={s.id}
+                      selected={s.id === subscriptionId}
+                      onOpen={() => {
+                        setSubscription(s.id);
+                      }}
+                    >
+                      <th scope="row" className={`${TD} text-left font-medium`}>
+                        {s.group_role}
                         {!s.enabled && (
                           <span className="ml-2 text-ink-muted">
                             ({t("notifications.disabled")})
@@ -275,7 +258,7 @@ export function NotificationsPage() {
                           filters.join(" · ")
                         )}
                       </td>
-                    </tr>
+                    </OpenRow>
                   );
                 })}
               </tbody>
@@ -297,8 +280,8 @@ export function NotificationsPage() {
         onClose={() => {
           setChannel(undefined);
         }}
-        onSaved={() => {
-          setChannel(undefined);
+        onSaved={(id) => {
+          setChannel(id);
         }}
       />
       <SubscriptionPanel

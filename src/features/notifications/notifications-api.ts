@@ -173,3 +173,21 @@ export function splitList(text: string): string[] {
     .map((s) => s.trim())
     .filter((s) => s !== "");
 }
+
+/** The filters of a subscription, in words. */
+export function filtersOf(
+  s: NotificationSubscription,
+  t: (key: string, options?: Record<string, unknown>) => string,
+): string[] {
+  const l: string[] = [];
+  if (s.types_include.length > 0)
+    l.push(t("notifications.filters.include", { types: s.types_include.join(", ") }));
+  if (s.types_exclude.length > 0)
+    l.push(t("notifications.filters.exclude", { types: s.types_exclude.join(", ") }));
+  if (s.envs.length > 0) l.push(t("notifications.filters.envs", { envs: s.envs.join(", ") }));
+  if (s.filterset_id !== undefined && s.filterset_id !== null)
+    l.push(t("notifications.filters.filterset", { id: s.filterset_id }));
+  if (Object.keys(s.periods).length > 0) l.push(t("notifications.filters.periods"));
+  if (s.notify_resolved) l.push(t("notifications.filters.resolved"));
+  return l;
+}

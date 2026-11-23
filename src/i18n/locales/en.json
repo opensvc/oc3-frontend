@@ -6094,7 +6094,8 @@
     "present": {
       "yes": "yes",
       "no": "no"
-    }
+    },
+    "edit": "Edit"
   },
   "reportAdmin": {
     "edit": "Edit",
