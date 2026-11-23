@@ -4505,7 +4505,7 @@
     },
     "secrets": {
       "title": "Secrets stockés hors des fichiers",
-      "intro": "Les secrets des connecteurs de formulaires et des canaux de notification sont chiffrés avec la clé maître du safe, mais stockés dans leurs propres enregistrements, pas comme fichiers du safe : ils sont listés ici, jamais leurs valeurs, avec la clé dont ils dépendent. Après l'activation d'une nouvelle clé maître, oc3 safe rewrap les rechiffre avec elle, comme les fichiers ; une ancienne clé peut être retirée du fichier des clés quand plus rien n'en dépend.",
+      "intro": "Les secrets des connecteurs de formulaires, des canaux de notification et des profils de credentials BMC sont chiffrés avec la clé maître du safe, mais stockés dans leurs propres enregistrements, pas comme fichiers du safe : ils sont listés ici, jamais leurs valeurs, avec la clé dont ils dépendent. Après l'activation d'une nouvelle clé maître, oc3 safe rewrap les rechiffre avec elle, comme les fichiers ; une ancienne clé peut être retirée du fichier des clés quand plus rien n'en dépend.",
       "empty": "Aucun secret stocké hors des fichiers.",
       "stale_one": "{{count}} secret dépend encore d'une ancienne clé maître : lancer oc3 safe rewrap avant de la retirer.",
       "stale_other": "{{count}} secrets dépendent encore d'une ancienne clé maître : lancer oc3 safe rewrap avant de la retirer.",

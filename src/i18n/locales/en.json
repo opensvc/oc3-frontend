@@ -4505,7 +4505,7 @@
     },
     "secrets": {
       "title": "Secrets stored apart from the files",
-      "intro": "The secrets of the form connectors and of the notification channels are encrypted with the master key of the safe, but stored in their own rows, not as files of the safe: they are listed here, never their values, with the key they depend on. After a new master key is made active, oc3 safe rewrap wraps them with it, as it does the files; an older key can be removed from the keys file once nothing depends on it any more.",
+      "intro": "The secrets of the form connectors, of the notification channels and of the BMC credentials profiles are encrypted with the master key of the safe, but stored in their own rows, not as files of the safe: they are listed here, never their values, with the key they depend on. After a new master key is made active, oc3 safe rewrap wraps them with it, as it does the files; an older key can be removed from the keys file once nothing depends on it any more.",
       "empty": "No secret stored apart from the files.",
       "stale_one": "{{count}} secret still depends on an older master key: run oc3 safe rewrap before removing it.",
       "stale_other": "{{count}} secrets still depend on an older master key: run oc3 safe rewrap before removing it.",
