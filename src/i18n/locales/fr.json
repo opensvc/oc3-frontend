@@ -215,7 +215,8 @@
       "hw_obs_warn_date": "Avertissement d'obsolescence matérielle",
       "hw_obs_alert_date": "Alerte d'obsolescence matérielle",
       "os_obs_warn_date": "Avertissement d'obsolescence de l'OS",
-      "os_obs_alert_date": "Alerte d'obsolescence de l'OS"
+      "os_obs_alert_date": "Alerte d'obsolescence de l'OS",
+      "bmc_health": "Santé matérielle"
     },
     "detail": {
       "title": "Détail du nœud",
@@ -6383,7 +6384,12 @@
       "assign": "Affecter",
       "running": "En cours…",
       "done_one": "Fait pour le BMC.",
-      "done_other": "Fait pour les {{count}} BMC."
+      "done_other": "Fait pour les {{count}} BMC.",
+      "apply_one": "Appliquer les changements de {{count}} BMC en attente",
+      "apply_other": "Appliquer les changements de {{count}} BMC en attente",
+      "delete": "Supprimer",
+      "deleteQuestion_one": "Supprimer le BMC sélectionné, son inventaire et sa santé ?",
+      "deleteQuestion_other": "Supprimer les {{count}} BMC sélectionnés, leurs inventaires et leur santé ?"
     },
     "pollers": {
       "intro": "Les programmes oc3-bmc qui interrogent les BMC. Chacun se connecte avec son propre utilisateur du collecteur, qui l'identifie : créez d'abord un utilisateur par poller.",
@@ -6478,6 +6484,20 @@
     "healthShowAll_one": "Le composant ({{count}})",
     "healthShowAll_other": "Tous les composants ({{count}})",
     "onlyDegraded": "Matériel dégradé seulement",
-    "noneDegraded": "Aucun BMC ne signale de matériel dégradé."
+    "noneDegraded": "Aucun BMC ne signale de matériel dégradé.",
+    "declareOne": "Un BMC",
+    "declareSeveral": "Plusieurs",
+    "several": {
+      "intro": "Un BMC par ligne : son adresse, puis le nom de son nœud, séparés par des espaces, une virgule ou un point-virgule. Les identifiants, le poller et le réglage du certificat ci-dessous s'appliquent à tous.",
+      "list": "BMC",
+      "hint": "Les lignes vides et celles commençant par # sont ignorées. Sans nœud, la première collecte le trouve par numéro de série ou nom d'hôte (Manager seulement).",
+      "placeholder": "ilo-pa1-db01.mgmt.example.com pa1-db01\n10.10.0.21, ly2-kafka01",
+      "unknownNode": "ligne {{line}} : aucun nœud {{name}}",
+      "nodeRequired": "ligne {{line}} : indiquer le nœud du BMC",
+      "declare_one": "Déclarer {{count}} BMC",
+      "declare_other": "Déclarer {{count}} BMC",
+      "done_one": "{{count}} BMC déclaré",
+      "done_other": "{{count}} BMC déclarés"
+    }
   }
 }

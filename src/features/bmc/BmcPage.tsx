@@ -13,6 +13,7 @@ import { tabPanelProps, useTabsId } from "@/components/ui/tabs-ids";
 import { useHasPrivilege } from "@/lib/api/effective-privileges";
 import {
   BMC_KEY,
+  applyEndpoint,
   bmcDegraded,
   deleteEndpoint,
   eachOf,
@@ -407,6 +408,7 @@ function BulkActions({
     onSettled: onDone,
   });
   const idOf = (value: string) => (value === "none" ? null : Number(value));
+  const pending = endpoints.filter((e) => e.state === "pending");
 
   if (!canChange) return null;
   return (
@@ -479,6 +481,30 @@ function BulkActions({
       >
         {t("bmc.refresh")}
       </button>
+      {pending.length > 0 && (
+        <button
+          type="button"
+          disabled={run.isPending}
+          onClick={() => {
+            // the pending ones only: the others have nothing to approve
+            run.mutate((e) => (e.state === "pending" ? applyEndpoint(e.id) : Promise.resolve()));
+          }}
+          className={BUTTON}
+        >
+          {t("bmc.bulk.apply", { count: pending.length })}
+        </button>
+      )}
+      <ConfirmButton
+        label={t("bmc.bulk.delete")}
+        question={t("bmc.bulk.deleteQuestion", { count: endpoints.length })}
+        confirmLabel={t("detail.deleteConfirm")}
+        cancelLabel={t("detail.cancel")}
+        pendingLabel={t("detail.deleting")}
+        pending={run.isPending}
+        onConfirm={() => {
+          run.mutate((e) => deleteEndpoint(e.id));
+        }}
+      />
       {run.isPending && <span className="text-ink-muted">{t("bmc.bulk.running")}</span>}
       {run.isSuccess &&
         (run.data.length === 0 ? (

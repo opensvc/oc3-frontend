@@ -215,7 +215,8 @@
       "hw_obs_warn_date": "Hardware obsolescence warning",
       "hw_obs_alert_date": "Hardware obsolescence alert",
       "os_obs_warn_date": "OS obsolescence warning",
-      "os_obs_alert_date": "OS obsolescence alert"
+      "os_obs_alert_date": "OS obsolescence alert",
+      "bmc_health": "Hardware health"
     },
     "detail": {
       "title": "Node details",
@@ -6383,7 +6384,12 @@
       "assign": "Assign",
       "running": "Working…",
       "done_one": "Done for the BMC.",
-      "done_other": "Done for the {{count}} BMC."
+      "done_other": "Done for the {{count}} BMC.",
+      "apply_one": "Apply the changes of {{count}} pending BMC",
+      "apply_other": "Apply the changes of {{count}} pending BMC",
+      "delete": "Delete",
+      "deleteQuestion_one": "Delete the {{count}} BMC selected, its inventory and its health?",
+      "deleteQuestion_other": "Delete the {{count}} BMC selected, their inventories and their health?"
     },
     "pollers": {
       "intro": "The oc3-bmc programs that read the BMC. Each signs in as its own collector user, which tells it apart: create a user per poller first.",
@@ -6478,6 +6484,20 @@
     "healthShowAll_one": "The component ({{count}})",
     "healthShowAll_other": "All the components ({{count}})",
     "onlyDegraded": "Degraded hardware only",
-    "noneDegraded": "No BMC tells of degraded hardware."
+    "noneDegraded": "No BMC tells of degraded hardware.",
+    "declareOne": "One BMC",
+    "declareSeveral": "Several",
+    "several": {
+      "intro": "One BMC a line: its address, then the name of its node, separated by spaces, a comma or a semicolon. The credentials, the poller and the certificate setting below apply to all.",
+      "list": "BMC",
+      "hint": "Empty lines and lines starting with # are skipped. Without node, the first collect finds it by serial or host name (Manager only).",
+      "placeholder": "ilo-pa1-db01.mgmt.example.com pa1-db01\n10.10.0.21, ly2-kafka01",
+      "unknownNode": "line {{line}}: no node {{name}}",
+      "nodeRequired": "line {{line}}: name the node of the BMC",
+      "declare_one": "Declare {{count}} BMC",
+      "declare_other": "Declare {{count}} BMC",
+      "done_one": "{{count}} BMC declared",
+      "done_other": "{{count}} BMC declared"
+    }
   }
 }

@@ -280,23 +280,20 @@ export function useNodeFieldSources(nodeId: string | undefined) {
   });
 }
 
-/** The nodes, by name, for the node of a BMC. */
+/**
+ * The nodes a BMC may be declared for, by name: all for a Manager, those of
+ * the apps of a NodeManager, as the API checks it on the declaration.
+ */
 export function useNodeOptions(enabled: boolean) {
   return useQuery({
     queryKey: ["nodes", "bmc-options"],
     enabled,
     staleTime: 60_000,
+    meta: { liveTables: ["nodes", "apps_responsibles"] },
     queryFn: async () => {
-      const { data, error } = await api.GET("/nodes", {
-        params: { query: { props: "node_id,nodename", orderby: "nodename", limit: 0 } },
-      });
+      const { data, error } = await api.GET("/bmc/nodes");
       if (error !== undefined) throw new Error(problemText(error));
-      const rows = Array.isArray(data.data) ? data.data : [];
-      return rows.flatMap((row) =>
-        row.node_id === undefined || row.nodename === undefined
-          ? []
-          : [{ value: row.node_id, label: row.nodename }],
-      );
+      return data.data.map((n) => ({ value: n.node_id, label: n.nodename }));
     },
   });
 }
@@ -431,4 +428,25 @@ export function parseBmcSearch(raw: Record<string, unknown>): ListSearch & {
   section?: BmcSection;
 } {
   return { ...parseListSearch(raw), section: BMC_SECTIONS.find((s) => s === raw.section) };
+}
+
+/** A line of the list of BMC to declare: its address, the name of its node. */
+export interface DeclareLine {
+  line: number;
+  address: string;
+  nodename: string;
+}
+
+/**
+ * The BMC of a list, a line each: the address, then the name of its node,
+ * separated by spaces, a comma or a semicolon; the empty lines and those
+ * starting with # are skipped.
+ */
+export function parseDeclareLines(text: string): DeclareLine[] {
+  return text.split("\n").flatMap((raw, i) => {
+    const line = raw.trim();
+    if (line === "" || line.startsWith("#")) return [];
+    const [address = "", nodename = ""] = line.split(/[\s,;]+/);
+    return [{ line: i + 1, address, nodename }];
+  });
 }

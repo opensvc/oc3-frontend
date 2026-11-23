@@ -15,7 +15,9 @@ import {
   bmcWebUrl,
   createEndpoint,
   deleteEndpoint,
+  eachOf,
   endpointInput,
+  parseDeclareLines,
   refreshEndpoint,
   updateEndpoint,
   useBmcCredentials,
@@ -76,7 +78,7 @@ export function BmcEndpointPanel({
       resizeLabel={t("detail.resize")}
       size="wide"
     >
-      {state?.mode === "create" && <EndpointForm onSaved={(saved) => onSelect(saved.id)} />}
+      {state?.mode === "create" && <CreateForms onSaved={(saved) => onSelect(saved.id)} />}
       {state?.mode === "detail" && (
         <EndpointDetail
           key={state.id}
@@ -87,6 +89,199 @@ export function BmcEndpointPanel({
         />
       )}
     </SlideOver>
+  );
+}
+
+/** Declaring one BMC, its panel opening once saved, or several from a list. */
+function CreateForms({ onSaved }: { onSaved: (saved: BmcEndpoint) => void }) {
+  const { t } = useTranslation();
+  const [several, setSeveral] = useState(false);
+  return (
+    <div className="flex flex-col gap-4">
+      <div role="radiogroup" aria-label={t("bmc.declareTitle")} className="flex gap-2">
+        {[false, true].map((value) => (
+          <button
+            key={String(value)}
+            type="button"
+            role="radio"
+            aria-checked={several === value}
+            onClick={() => {
+              setSeveral(value);
+            }}
+            className={`${BUTTON} ${several === value ? "border-accent bg-accent-soft" : ""}`}
+          >
+            {value ? t("bmc.declareSeveral") : t("bmc.declareOne")}
+          </button>
+        ))}
+      </div>
+      {several ? <SeveralForm /> : <EndpointForm onSaved={onSaved} />}
+    </div>
+  );
+}
+
+/**
+ * Declaring several BMC at once from a list, the credentials, the poller and
+ * the certificate setting the same for all. The names of the nodes are
+ * checked first; a NodeManager names the node of each BMC, as the API wants.
+ */
+function SeveralForm() {
+  const { t } = useTranslation();
+  const id = useId();
+  const queryClient = useQueryClient();
+  const manager = useHasPrivilege(["Manager"]);
+  const credentials = useBmcCredentials(manager);
+  const pollers = useBmcPollers(manager);
+  const nodes = useNodeOptions(true);
+  const [text, setText] = useState("");
+  const [credentialId, setCredentialId] = useState("");
+  const [pollerId, setPollerId] = useState("");
+  const [insecure, setInsecure] = useState(true);
+  useReportDirty(text.trim() !== "");
+  const lines = parseDeclareLines(text);
+  const byName = new Map((nodes.data ?? []).map((n) => [n.label.toLowerCase(), n.value]));
+  const problems = lines.flatMap((l) => {
+    if (l.nodename !== "" && !byName.has(l.nodename.toLowerCase()))
+      return [t("bmc.several.unknownNode", { line: l.line, name: l.nodename })];
+    if (l.nodename === "" && !manager) return [t("bmc.several.nodeRequired", { line: l.line })];
+    return [];
+  });
+  const declare = useMutation({
+    mutationFn: async () => ({
+      total: lines.length,
+      failures: await eachOf(lines, (l) =>
+        createEndpoint({
+          address: l.address,
+          node_id: l.nodename === "" ? undefined : byName.get(l.nodename.toLowerCase()),
+          insecure,
+          ...(manager
+            ? {
+                credential_id: credentialId === "" ? null : Number(credentialId),
+                poller_id: pollerId === "" ? null : Number(pollerId),
+              }
+            : {}),
+        }),
+      ),
+    }),
+    onSuccess: async ({ failures }) => {
+      await queryClient.invalidateQueries({ queryKey: BMC_KEY });
+      // keep the lines that failed, to correct them
+      const failed = new Set(failures.map((f) => f.item.line));
+      setText(
+        text
+          .split("\n")
+          .filter((_, i) => failed.has(i + 1))
+          .join("\n"),
+      );
+    },
+  });
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    declare.mutate();
+  }
+
+  return (
+    <form onSubmit={submit} className="flex flex-col gap-4">
+      <p className="text-ink-muted">{t("bmc.several.intro")}</p>
+      <Field id={`${id}-list`} label={t("bmc.several.list")} hint={t("bmc.several.hint")}>
+        <textarea
+          id={`${id}-list`}
+          rows={10}
+          value={text}
+          placeholder={t("bmc.several.placeholder")}
+          onChange={(event) => {
+            setText(event.target.value);
+          }}
+          className="w-full rounded-(--radius-control) border border-line bg-surface p-2 font-mono"
+        />
+      </Field>
+      {nodes.isError && <ErrorLine message={nodes.error.message} />}
+      {problems.length > 0 && (
+        <div role="alert" className="text-state-down">
+          {problems.map((p) => (
+            <p key={p}>■ {p}</p>
+          ))}
+        </div>
+      )}
+      {manager && (
+        <div className="flex flex-wrap gap-3">
+          <label className="flex items-center gap-2">
+            <span className="text-ink-muted">{t("bmc.fields.credentials")}</span>
+            <select
+              value={credentialId}
+              onChange={(event) => {
+                setCredentialId(event.target.value);
+              }}
+              className={INPUT}
+            >
+              <option value="">{t("bmc.noneChosen")}</option>
+              {(credentials.data ?? []).map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex items-center gap-2">
+            <span className="text-ink-muted">{t("bmc.fields.poller")}</span>
+            <select
+              value={pollerId}
+              onChange={(event) => {
+                setPollerId(event.target.value);
+              }}
+              className={INPUT}
+            >
+              <option value="">{t("bmc.noneChosen")}</option>
+              {(pollers.data ?? []).map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      )}
+      <label className="flex items-start gap-2">
+        <input
+          type="checkbox"
+          checked={insecure}
+          onChange={(event) => {
+            setInsecure(event.target.checked);
+          }}
+          className="mt-1 accent-(--accent)"
+        />
+        <span>
+          {t("bmc.fields.insecure")}
+          <span className="block text-ink-muted">{t("bmc.insecureHint")}</span>
+        </span>
+      </label>
+      {declare.isSuccess && (
+        <div role="status">
+          <p className="text-state-up">
+            {t("bmc.several.done", { count: declare.data.total - declare.data.failures.length })}
+          </p>
+          {declare.data.failures.map((f) => (
+            <p key={f.item.line} className="text-state-down">
+              ■ {f.item.address}: {f.message}
+            </p>
+          ))}
+        </div>
+      )}
+      {declare.isError && <ErrorLine message={declare.error.message} />}
+      <div>
+        <button
+          type="submit"
+          disabled={
+            declare.isPending || lines.length === 0 || problems.length > 0 || nodes.isPending
+          }
+          className={PRIMARY}
+        >
+          {declare.isPending
+            ? t("bmc.declaring")
+            : t("bmc.several.declare", { count: lines.length })}
+        </button>
+      </div>
+    </form>
   );
 }
 
