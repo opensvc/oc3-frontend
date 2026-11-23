@@ -3813,7 +3813,9 @@
       "title": "Secure patterns",
       "intro": "Regular expressions (RE2 syntax) matched from the start of the file path: .*/etc/shadow marks that file on every node, /etc/ everything under /etc.",
       "empty": "No secure pattern: every file is sensitive.",
-      "deleteQuestion": "Delete the secure pattern {{pattern}}?"
+      "deleteQuestion": "Delete the secure pattern {{pattern}}?",
+      "new": "Add a secure pattern",
+      "one": "Secure pattern"
     },
     "allow": {
       "title": "Authorizations",
@@ -3821,7 +3823,9 @@
       "empty": "No authorization: only the managers and the node responsibles see the sensitive files.",
       "pickTeam": "Pick a team",
       "pickFilterset": "Pick a filterset",
-      "deleteQuestion": "Delete the authorization of {{team}} on {{filterset}} for {{pattern}}?"
+      "deleteQuestion": "Delete the authorization of {{team}} on {{filterset}} for {{pattern}}?",
+      "new": "Add an authorization",
+      "one": "Authorization"
     }
   },
   "schedulerTasks": {
@@ -5577,7 +5581,8 @@
       "delete": "Delete the connector",
       "deleteQuestion": "Delete the connector {{name}}? The forms naming it will fail to call it.",
       "deleteConfirm": "Delete",
-      "deleting": "Deleting…"
+      "deleting": "Deleting…",
+      "edit": "Edit"
     },
     "test": {
       "title": "Test a call",

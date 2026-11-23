@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { OpenRow } from "@/components/opensvc/OpenRow";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { api } from "@/lib/api/client";
@@ -41,7 +42,8 @@ function useOpened(opened: Opened) {
  * the form connectors and of the notification channels, stored encrypted in
  * their own rows. Read only, never their values: what holds them, and the
  * master key they depend on, to know before removing a key whether `oc3 safe
- * rewrap` is still to run. Shown to those managing them.
+ * rewrap` is still to run. Shown to those managing them; a click on a row
+ * opens its holder in its panel.
  */
 export function SafeSecretsSection({ onOpen }: { onOpen?: () => void }) {
   const { t } = useTranslation();
@@ -89,7 +91,7 @@ export function SafeSecretsSection({ onOpen }: { onOpen?: () => void }) {
               <thead>
                 <tr className="border-b border-line text-left text-ink-muted">
                   {["kind", "name", "key", "updated"].map((key) => (
-                    <th key={key} scope="col" className="px-3 py-1.5 font-medium whitespace-nowrap">
+                    <th key={key} scope="col" className="px-2 py-1.5 font-medium whitespace-nowrap">
                       {t(`safe.secrets.fields.${key}`)}
                     </th>
                   ))}
@@ -97,26 +99,21 @@ export function SafeSecretsSection({ onOpen }: { onOpen?: () => void }) {
               </thead>
               <tbody>
                 {secrets.data.data.map((s) => (
-                  <tr
+                  <OpenRow
                     key={`${s.kind}-${String(s.id)}`}
-                    className="border-b border-line/60 last:border-b-0"
+                    selected={opened?.kind === s.kind && opened.id === s.id}
+                    onOpen={() => {
+                      onOpen?.();
+                      setOpened({ kind: s.kind, id: s.id });
+                    }}
                   >
-                    <td className="px-3 py-1.5 whitespace-nowrap">
+                    <td className="px-2 py-1.5 whitespace-nowrap">
                       {t(`safe.secrets.kinds.${s.kind}`)}
                     </td>
-                    <td className="px-3 py-1.5 font-mono">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          onOpen?.();
-                          setOpened({ kind: s.kind, id: s.id });
-                        }}
-                        className="text-accent hover:underline"
-                      >
-                        {s.name}
-                      </button>
-                    </td>
-                    <td className="px-3 py-1.5">
+                    <th scope="row" className="px-2 py-1.5 text-left font-mono font-medium">
+                      {s.name}
+                    </th>
+                    <td className="px-2 py-1.5">
                       <span className="font-mono">{s.key_id}</span>{" "}
                       {!s.key_known ? (
                         <span className="text-state-down">■ {t("safe.secrets.keyMissing")}</span>
@@ -126,10 +123,10 @@ export function SafeSecretsSection({ onOpen }: { onOpen?: () => void }) {
                         <span className="text-state-warn">▲ {t("safe.secrets.keyOld")}</span>
                       )}
                     </td>
-                    <td className="px-3 py-1.5 whitespace-nowrap">
+                    <td className="px-2 py-1.5 whitespace-nowrap">
                       <DateTime value={s.updated} />
                     </td>
-                  </tr>
+                  </OpenRow>
                 ))}
               </tbody>
             </table>
@@ -146,13 +143,19 @@ export function SafeSecretsSection({ onOpen }: { onOpen?: () => void }) {
         open={opened?.kind === "form_connector" && connector.data !== undefined}
         connector={opened?.kind === "form_connector" ? connector.data : undefined}
         onClose={close}
-        onSaved={close}
+        onSaved={() => {
+          // shown again in its panel: the key it is sealed with may have changed
+          void queryClient.invalidateQueries({ queryKey: ["safe", "secrets"] });
+        }}
       />
       <ChannelPanel
         open={opened?.kind === "notification_channel" && channel.data !== undefined}
         channel={opened?.kind === "notification_channel" ? channel.data : undefined}
         onClose={close}
-        onSaved={close}
+        onSaved={() => {
+          // shown again in its panel: the key it is sealed with may have changed
+          void queryClient.invalidateQueries({ queryKey: ["safe", "secrets"] });
+        }}
       />
     </section>
   );

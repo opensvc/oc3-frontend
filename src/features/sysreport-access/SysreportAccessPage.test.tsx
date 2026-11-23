@@ -104,17 +104,19 @@ describe("the sysreport access page", () => {
     expect(within(allows).getByText("/etc/.*")).toBeInTheDocument();
   });
 
-  test("says why a secure pattern is refused", async () => {
+  test("says why a secure pattern is refused, added from its panel", async () => {
     renderPage();
     const section = (await screen.findByRole("heading", { name: "Secure patterns" })).closest(
       "section",
     );
     if (section === null) throw new Error("no section");
-    fireEvent.change(within(section).getByLabelText("Pattern"), {
+    fireEvent.click(within(section).getByRole("button", { name: "Add a secure pattern" }));
+    const panel = await screen.findByRole("dialog", { name: "Add a secure pattern" });
+    fireEvent.change(within(panel).getByLabelText("Pattern"), {
       target: { value: ".*/etc/shadow" },
     });
-    fireEvent.click(within(section).getByRole("button", { name: "Add" }));
-    expect(await within(section).findByRole("alert")).toHaveTextContent(
+    fireEvent.click(within(panel).getByRole("button", { name: "Add" }));
+    expect(await within(panel).findByRole("alert")).toHaveTextContent(
       "secure pattern already exists: 1",
     );
     expect(posted).toEqual([
@@ -122,18 +124,25 @@ describe("the sysreport access page", () => {
     ]);
   });
 
-  test("deletes an authorization once confirmed", async () => {
+  test("opens an authorization from its row, deleted there once confirmed", async () => {
     renderPage();
     const allows = await screen.findByRole("table", { name: "Authorizations" });
-    fireEvent.click(within(allows).getByRole("button", { name: "Delete" }));
+    // the tables hold no action
+    expect(within(allows).queryAllByRole("button")).toHaveLength(0);
+    fireEvent.click(within(allows).getByText("/etc/.*"));
+    const panel = await screen.findByRole("dialog", { name: "Authorization" });
+    fireEvent.click(within(panel).getByRole("button", { name: "Delete" }));
     expect(deleted).toEqual([]);
     // Armed, the button asks the question, its confirmation in place of it.
-    expect(
-      within(allows).getByText(/Delete the authorization of Ops on linux/),
-    ).toBeInTheDocument();
-    fireEvent.click(within(allows).getByRole("button", { name: "Delete" }));
+    expect(within(panel).getByText(/Delete the authorization of Ops on linux/)).toBeInTheDocument();
+    fireEvent.click(within(panel).getByRole("button", { name: "Delete" }));
     await waitFor(() => {
       expect(deleted).toEqual(["/sysreport/authorizations/3"]);
+    });
+    // deleted, the panel closes
+    await waitFor(() => {
+      // closed, the panel stays mounted, inert
+      expect(panel.closest("[inert]")).not.toBeNull();
     });
   });
 });

@@ -3813,7 +3813,9 @@
       "title": "Motifs sécurisés",
       "intro": "Expressions régulières (syntaxe RE2) comparées depuis le début du chemin du fichier : .*/etc/shadow désigne ce fichier sur tous les nœuds, /etc/ tout ce qui est sous /etc.",
       "empty": "Aucun motif sécurisé : tous les fichiers sont sensibles.",
-      "deleteQuestion": "Supprimer le motif sécurisé {{pattern}} ?"
+      "deleteQuestion": "Supprimer le motif sécurisé {{pattern}} ?",
+      "new": "Ajouter un motif sécurisé",
+      "one": "Motif sécurisé"
     },
     "allow": {
       "title": "Autorisations",
@@ -3821,7 +3823,9 @@
       "empty": "Aucune autorisation : seuls les managers et les responsables des nœuds voient les fichiers sensibles.",
       "pickTeam": "Choisir une équipe",
       "pickFilterset": "Choisir un filterset",
-      "deleteQuestion": "Supprimer l'autorisation de {{team}} sur {{filterset}} pour {{pattern}} ?"
+      "deleteQuestion": "Supprimer l'autorisation de {{team}} sur {{filterset}} pour {{pattern}} ?",
+      "new": "Ajouter une autorisation",
+      "one": "Autorisation"
     }
   },
   "schedulerTasks": {
@@ -5577,7 +5581,8 @@
       "delete": "Supprimer le connecteur",
       "deleteQuestion": "Supprimer le connecteur {{name}} ? Les formulaires qui le désignent ne pourront plus l'appeler.",
       "deleteConfirm": "Supprimer",
-      "deleting": "Suppression…"
+      "deleting": "Suppression…",
+      "edit": "Modifier"
     },
     "test": {
       "title": "Tester un appel",

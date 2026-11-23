@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { ObjectIcon } from "@/components/opensvc/ObjectIcon";
+import { OpenRow } from "@/components/opensvc/OpenRow";
 import { DateTime } from "@/components/ui/DateTime";
 import { FormConnectorPanel } from "./FormConnectorPanel";
 import { useFormConnectors } from "./form-connectors-api";
@@ -60,7 +61,7 @@ export function FormConnectorsPage() {
               <tr className="border-b border-line text-left text-ink-muted">
                 {["name", "base_url", "auth_type", "methods", "paths", "groups", "updated"].map(
                   (key) => (
-                    <th key={key} scope="col" className="px-3 py-1.5 font-medium whitespace-nowrap">
+                    <th key={key} scope="col" className="px-2 py-1.5 font-medium whitespace-nowrap">
                       {t(`formConnectors.fields.${key}`)}
                     </th>
                   ),
@@ -69,36 +70,29 @@ export function FormConnectorsPage() {
             </thead>
             <tbody>
               {connectors.data.map((c) => (
-                <tr
+                <OpenRow
                   key={c.id}
-                  className={`border-b border-line/60 align-top last:border-b-0 ${
-                    selected?.id === c.id ? "bg-accent-soft" : ""
-                  }`}
+                  selected={selected?.id === c.id}
+                  onOpen={() => {
+                    setCreating(false);
+                    select(String(c.id));
+                  }}
                 >
-                  <th scope="row" className="px-3 py-1.5 text-left font-normal">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setCreating(false);
-                        select(String(c.id));
-                      }}
-                      className="font-mono font-medium text-accent hover:underline"
-                    >
-                      {c.name}
-                    </button>
+                  <th scope="row" className="px-2 py-1.5 text-left font-normal">
+                    <span className="font-mono font-medium">{c.name}</span>
                     {c.description !== "" && (
                       <span className="block text-ink-muted">{c.description}</span>
                     )}
                   </th>
-                  <td className="px-3 py-1.5 font-mono break-all">{c.base_url}</td>
-                  <td className="px-3 py-1.5 whitespace-nowrap">
+                  <td className="px-2 py-1.5 font-mono break-all">{c.base_url}</td>
+                  <td className="px-2 py-1.5 whitespace-nowrap">
                     {t(`formConnectors.auth.${c.auth.type}`)}
                     {c.tls.client_cert !== undefined && (
                       <span className="block text-ink-muted">{t("formConnectors.mtls")}</span>
                     )}
                   </td>
-                  <td className="px-3 py-1.5 font-mono">{c.methods.join(", ")}</td>
-                  <td className="px-3 py-1.5 font-mono">
+                  <td className="px-2 py-1.5 font-mono">{c.methods.join(", ")}</td>
+                  <td className="px-2 py-1.5 font-mono">
                     {c.paths.length === 0 ? (
                       <span className="font-sans text-ink-muted">
                         {t("formConnectors.anyPath")}
@@ -107,7 +101,7 @@ export function FormConnectorsPage() {
                       c.paths.join(", ")
                     )}
                   </td>
-                  <td className="px-3 py-1.5">
+                  <td className="px-2 py-1.5">
                     {c.groups.length === 0 ? (
                       <span className="text-state-warn">
                         <span aria-hidden="true">▲</span> {t("formConnectors.noGroup")}
@@ -116,13 +110,13 @@ export function FormConnectorsPage() {
                       c.groups.map((g) => g.role).join(", ")
                     )}
                   </td>
-                  <td className="px-3 py-1.5 whitespace-nowrap">
+                  <td className="px-2 py-1.5 whitespace-nowrap">
                     <DateTime value={c.updated} />
                     {c.updated_by !== "" && (
-                      <span className="block text-ink-muted">{c.updated_by}</span>
+                      <span className="text-ink-muted"> · {c.updated_by}</span>
                     )}
                   </td>
-                </tr>
+                </OpenRow>
               ))}
             </tbody>
           </table>

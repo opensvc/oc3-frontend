@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { ObjectIcon } from "@/components/opensvc/ObjectIcon";
 import { Combobox } from "@/components/ui/Combobox";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
+import { DateTime } from "@/components/ui/DateTime";
 import { SlideOver } from "@/components/ui/SlideOver";
 import { CloseIcon, TrashIcon } from "@/components/ui/icons";
 import { EMPTY_DRAFT, draftOf, inputOf, type ConnectorDraft } from "./connector-draft";
@@ -79,6 +80,12 @@ export function FormConnectorPanel({
   useEffect(() => {
     if (open) setDraft(saved);
   }, [open, saved]);
+  // A connector opens shown, its form on Edit; a new one opens on its form.
+  const [changing, setChanging] = useState(false);
+  useEffect(() => {
+    setChanging(false);
+  }, [open, connector?.id]);
+  const showForm = !editing || changing;
   // Changes not saved yet: a stray click beside the panel must not drop them.
   const unsaved = JSON.stringify(draft) !== JSON.stringify(saved);
 
@@ -86,6 +93,7 @@ export function FormConnectorPanel({
     mutationFn: () => saveFormConnector(connector?.id, inputOf(draft)),
     onSuccess: async (saved) => {
       await queryClient.invalidateQueries({ queryKey: ["form-connectors"] });
+      setChanging(false);
       onSaved(saved.id);
     },
   });
@@ -214,7 +222,7 @@ export function FormConnectorPanel({
     <SlideOver
       // The panel is also where a connector is read: a click beside it closes it,
       // unless it holds changes not saved yet.
-      closeOnOutsideClick={!unsaved}
+      closeOnOutsideClick={!(showForm && unsaved)}
       open={open}
       title={
         editing
@@ -227,257 +235,329 @@ export function FormConnectorPanel({
       leading={<ObjectIcon kind="formConnector" />}
       size="wide"
     >
-      <form onSubmit={onSubmit} className="flex flex-col gap-4">
-        <fieldset className={FIELDSET}>
-          <legend className="px-1 font-medium">{t("formConnectors.form.general")}</legend>
-          <Field
-            id={`${id}-name`}
-            label={t("formConnectors.fields.name")}
-            hint={t("formConnectors.form.nameHint")}
-          >
-            {text("name", { mono: true, placeholder: "cmdb" })}
-          </Field>
-          <Field id={`${id}-description`} label={t("formConnectors.fields.description")}>
-            {text("description")}
-          </Field>
-          <Field
-            id={`${id}-baseUrl`}
-            label={t("formConnectors.fields.base_url")}
-            hint={t("formConnectors.form.baseUrlHint")}
-          >
-            {text("baseUrl", { mono: true, placeholder: "https://cmdb.example.com/api/v2" })}
-          </Field>
-        </fieldset>
-
-        <fieldset className={FIELDSET}>
-          <legend className="px-1 font-medium">{t("formConnectors.form.calls")}</legend>
-          <div role="group" aria-labelledby={`${id}-methods`}>
-            <p id={`${id}-methods`} className="mb-1 font-medium">
-              {t("formConnectors.fields.methods")}
-            </p>
-            <div className="flex flex-wrap gap-3">
-              {METHODS.map((m: ConnectorMethod) => (
-                <label key={m} className="flex items-center gap-1.5 font-mono">
-                  <input
-                    type="checkbox"
-                    checked={draft.methods.includes(m)}
-                    onChange={(event) => {
-                      set({
-                        methods: event.target.checked
-                          ? METHODS.filter((x) => x === m || draft.methods.includes(x))
-                          : draft.methods.filter((x) => x !== m),
-                      });
-                    }}
-                  />
-                  {m}
-                </label>
-              ))}
-            </div>
-          </div>
-          <Field
-            id={`${id}-paths`}
-            label={t("formConnectors.fields.paths")}
-            hint={t("formConnectors.form.pathsHint")}
-          >
-            {area("paths", 3, "/servers\n/tickets")}
-          </Field>
-          <Field
-            id={`${id}-networks`}
-            label={t("formConnectors.fields.networks")}
-            hint={t("formConnectors.form.networksHint")}
-          >
-            {area("networks", 2, "10.20.0.0/16")}
-          </Field>
-          <div className="grid grid-cols-2 gap-3">
-            <Field id={`${id}-timeout`} label={t("formConnectors.fields.timeout")}>
-              {text("timeout")}
-            </Field>
-            <Field id={`${id}-maxKiB`} label={t("formConnectors.fields.max_kib")}>
-              {text("maxKiB")}
-            </Field>
-          </div>
-          <Field
-            id={`${id}-headers`}
-            label={t("formConnectors.fields.headers")}
-            hint={t("formConnectors.form.headersHint")}
-          >
-            {area("headers", 2, "X-Client: oc3")}
-          </Field>
-        </fieldset>
-
-        <fieldset className={FIELDSET}>
-          <legend className="px-1 font-medium">{t("formConnectors.form.auth")}</legend>
-          <Field id={`${id}-authType`} label={t("formConnectors.fields.auth_type")}>
-            <select
-              id={`${id}-authType`}
-              value={draft.authType}
-              onChange={(event) => {
-                set({ authType: event.target.value as ConnectorDraft["authType"] });
+      {!showForm && editing && (
+        <div className="flex flex-col gap-5">
+          <dl className="grid grid-cols-[10rem_1fr] gap-x-3 gap-y-1">
+            <dt className="text-ink-muted">{t("formConnectors.fields.name")}</dt>
+            <dd className="font-mono">{connector.name}</dd>
+            {connector.description !== "" && (
+              <>
+                <dt className="text-ink-muted">{t("formConnectors.fields.description")}</dt>
+                <dd>{connector.description}</dd>
+              </>
+            )}
+            <dt className="text-ink-muted">{t("formConnectors.fields.base_url")}</dt>
+            <dd className="font-mono break-all">{connector.base_url}</dd>
+            <dt className="text-ink-muted">{t("formConnectors.fields.auth_type")}</dt>
+            <dd>
+              {t(`formConnectors.auth.${connector.auth.type}`)}
+              {connector.tls.client_cert !== undefined && (
+                <span className="text-ink-muted"> · {t("formConnectors.mtls")}</span>
+              )}
+            </dd>
+            <dt className="text-ink-muted">{t("formConnectors.fields.methods")}</dt>
+            <dd className="font-mono">{connector.methods.join(", ")}</dd>
+            <dt className="text-ink-muted">{t("formConnectors.fields.paths")}</dt>
+            <dd className="font-mono">
+              {connector.paths.length === 0 ? (
+                <span className="font-sans text-ink-muted">{t("formConnectors.anyPath")}</span>
+              ) : (
+                connector.paths.join(", ")
+              )}
+            </dd>
+            <dt className="text-ink-muted">{t("formConnectors.fields.groups")}</dt>
+            <dd>
+              {connector.groups.length === 0 ? (
+                <span className="text-state-warn">
+                  <span aria-hidden="true">▲</span> {t("formConnectors.noGroup")}
+                </span>
+              ) : (
+                connector.groups.map((g) => g.role).join(", ")
+              )}
+            </dd>
+            <dt className="text-ink-muted">{t("formConnectors.fields.updated")}</dt>
+            <dd>
+              <DateTime value={connector.updated} />
+              {connector.updated_by !== "" && (
+                <span className="text-ink-muted"> · {connector.updated_by}</span>
+              )}
+            </dd>
+          </dl>
+          <div>
+            <button
+              type="button"
+              onClick={() => {
+                setDraft(saved);
+                setChanging(true);
               }}
-              className={INPUT}
+              className="h-7 rounded-(--radius-control) border border-line bg-surface px-2.5 hover:border-line-strong"
             >
-              {AUTH_TYPES.map((type) => (
-                <option key={type} value={type}>
-                  {t(`formConnectors.auth.${type}`)}
-                </option>
-              ))}
-            </select>
-          </Field>
-          {draft.authType === "basic" && (
-            <Field id={`${id}-username`} label={t("formConnectors.fields.username")}>
-              {text("username")}
+              {t("formConnectors.form.edit")}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {showForm && (
+        <form onSubmit={onSubmit} className="flex flex-col gap-4">
+          <fieldset className={FIELDSET}>
+            <legend className="px-1 font-medium">{t("formConnectors.form.general")}</legend>
+            <Field
+              id={`${id}-name`}
+              label={t("formConnectors.fields.name")}
+              hint={t("formConnectors.form.nameHint")}
+            >
+              {text("name", { mono: true, placeholder: "cmdb" })}
             </Field>
-          )}
-          {draft.authType === "api_key" && (
+            <Field id={`${id}-description`} label={t("formConnectors.fields.description")}>
+              {text("description")}
+            </Field>
+            <Field
+              id={`${id}-baseUrl`}
+              label={t("formConnectors.fields.base_url")}
+              hint={t("formConnectors.form.baseUrlHint")}
+            >
+              {text("baseUrl", { mono: true, placeholder: "https://cmdb.example.com/api/v2" })}
+            </Field>
+          </fieldset>
+
+          <fieldset className={FIELDSET}>
+            <legend className="px-1 font-medium">{t("formConnectors.form.calls")}</legend>
+            <div role="group" aria-labelledby={`${id}-methods`}>
+              <p id={`${id}-methods`} className="mb-1 font-medium">
+                {t("formConnectors.fields.methods")}
+              </p>
+              <div className="flex flex-wrap gap-3">
+                {METHODS.map((m: ConnectorMethod) => (
+                  <label key={m} className="flex items-center gap-1.5 font-mono">
+                    <input
+                      type="checkbox"
+                      checked={draft.methods.includes(m)}
+                      onChange={(event) => {
+                        set({
+                          methods: event.target.checked
+                            ? METHODS.filter((x) => x === m || draft.methods.includes(x))
+                            : draft.methods.filter((x) => x !== m),
+                        });
+                      }}
+                    />
+                    {m}
+                  </label>
+                ))}
+              </div>
+            </div>
+            <Field
+              id={`${id}-paths`}
+              label={t("formConnectors.fields.paths")}
+              hint={t("formConnectors.form.pathsHint")}
+            >
+              {area("paths", 3, "/servers\n/tickets")}
+            </Field>
+            <Field
+              id={`${id}-networks`}
+              label={t("formConnectors.fields.networks")}
+              hint={t("formConnectors.form.networksHint")}
+            >
+              {area("networks", 2, "10.20.0.0/16")}
+            </Field>
             <div className="grid grid-cols-2 gap-3">
-              <Field id={`${id}-apiKeyIn`} label={t("formConnectors.fields.api_key_in")}>
-                <select
-                  id={`${id}-apiKeyIn`}
-                  value={draft.apiKeyIn}
-                  onChange={(event) => {
-                    set({ apiKeyIn: event.target.value === "query" ? "query" : "header" });
-                  }}
-                  className={INPUT}
-                >
-                  <option value="header">{t("formConnectors.apiKeyIn.header")}</option>
-                  <option value="query">{t("formConnectors.apiKeyIn.query")}</option>
-                </select>
+              <Field id={`${id}-timeout`} label={t("formConnectors.fields.timeout")}>
+                {text("timeout")}
               </Field>
-              <Field id={`${id}-apiKeyName`} label={t("formConnectors.fields.api_key_name")}>
-                {text("apiKeyName", { mono: true, placeholder: "X-API-Key" })}
+              <Field id={`${id}-maxKiB`} label={t("formConnectors.fields.max_kib")}>
+                {text("maxKiB")}
               </Field>
             </div>
-          )}
-          {draft.authType === "oauth2_client_credentials" && (
-            <>
-              <Field id={`${id}-tokenUrl`} label={t("formConnectors.fields.token_url")}>
-                {text("tokenUrl", { mono: true, placeholder: "https://idp.example.com/token" })}
+            <Field
+              id={`${id}-headers`}
+              label={t("formConnectors.fields.headers")}
+              hint={t("formConnectors.form.headersHint")}
+            >
+              {area("headers", 2, "X-Client: oc3")}
+            </Field>
+          </fieldset>
+
+          <fieldset className={FIELDSET}>
+            <legend className="px-1 font-medium">{t("formConnectors.form.auth")}</legend>
+            <Field id={`${id}-authType`} label={t("formConnectors.fields.auth_type")}>
+              <select
+                id={`${id}-authType`}
+                value={draft.authType}
+                onChange={(event) => {
+                  set({ authType: event.target.value as ConnectorDraft["authType"] });
+                }}
+                className={INPUT}
+              >
+                {AUTH_TYPES.map((type) => (
+                  <option key={type} value={type}>
+                    {t(`formConnectors.auth.${type}`)}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            {draft.authType === "basic" && (
+              <Field id={`${id}-username`} label={t("formConnectors.fields.username")}>
+                {text("username")}
               </Field>
+            )}
+            {draft.authType === "api_key" && (
               <div className="grid grid-cols-2 gap-3">
-                <Field id={`${id}-clientId`} label={t("formConnectors.fields.client_id")}>
-                  {text("clientId", { mono: true })}
-                </Field>
-                <Field id={`${id}-authStyle`} label={t("formConnectors.fields.auth_style")}>
+                <Field id={`${id}-apiKeyIn`} label={t("formConnectors.fields.api_key_in")}>
                   <select
-                    id={`${id}-authStyle`}
-                    value={draft.authStyle}
+                    id={`${id}-apiKeyIn`}
+                    value={draft.apiKeyIn}
                     onChange={(event) => {
-                      set({ authStyle: event.target.value === "params" ? "params" : "header" });
+                      set({ apiKeyIn: event.target.value === "query" ? "query" : "header" });
                     }}
                     className={INPUT}
                   >
-                    <option value="header">{t("formConnectors.authStyle.header")}</option>
-                    <option value="params">{t("formConnectors.authStyle.params")}</option>
+                    <option value="header">{t("formConnectors.apiKeyIn.header")}</option>
+                    <option value="query">{t("formConnectors.apiKeyIn.query")}</option>
                   </select>
                 </Field>
-                <Field
-                  id={`${id}-scopes`}
-                  label={t("formConnectors.fields.scopes")}
-                  hint={t("formConnectors.form.scopesHint")}
-                >
-                  {text("scopes", { mono: true })}
-                </Field>
-                <Field id={`${id}-audience`} label={t("formConnectors.fields.audience")}>
-                  {text("audience", { mono: true })}
+                <Field id={`${id}-apiKeyName`} label={t("formConnectors.fields.api_key_name")}>
+                  {text("apiKeyName", { mono: true, placeholder: "X-API-Key" })}
                 </Field>
               </div>
-            </>
-          )}
-          {usedSecrets.filter((key) => key !== "client_key").map((key) => secret(key))}
-        </fieldset>
-
-        <fieldset className={FIELDSET}>
-          <legend className="px-1 font-medium">{t("formConnectors.form.tls")}</legend>
-          <Field
-            id={`${id}-caBundle`}
-            label={t("formConnectors.fields.ca_bundle")}
-            hint={t("formConnectors.form.caHint")}
-          >
-            {area("caBundle", 3, "-----BEGIN CERTIFICATE-----")}
-          </Field>
-          <Field
-            id={`${id}-clientCert`}
-            label={t("formConnectors.fields.client_cert")}
-            hint={t("formConnectors.form.clientCertHint")}
-          >
-            {area("clientCert", 3, "-----BEGIN CERTIFICATE-----")}
-          </Field>
-          {usedSecrets.includes("client_key") && secret("client_key", true)}
-          <Field id={`${id}-serverName`} label={t("formConnectors.fields.server_name")}>
-            {text("serverName", { mono: true })}
-          </Field>
-        </fieldset>
-
-        <fieldset className={FIELDSET}>
-          <legend className="px-1 font-medium">{t("formConnectors.fields.groups")}</legend>
-          <p className="text-ink-muted">{t("formConnectors.form.groupsHint")}</p>
-          {chosen.length > 0 && (
-            <ul aria-label={t("formConnectors.fields.groups")} className="flex flex-wrap gap-1.5">
-              {chosen.map((entry) => (
-                <li
-                  key={entry.id}
-                  className="flex h-6 items-center gap-1 rounded-full border border-line bg-surface pr-0.5 pl-2"
-                >
-                  {entry.role}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      set({ groupIds: draft.groupIds.filter((gid) => gid !== entry.id) });
-                    }}
-                    title={t("formConnectors.form.removeGroup", { group: entry.role })}
-                    className="rounded-full p-0.5 text-ink-muted hover:bg-surface-sunken hover:text-ink"
+            )}
+            {draft.authType === "oauth2_client_credentials" && (
+              <>
+                <Field id={`${id}-tokenUrl`} label={t("formConnectors.fields.token_url")}>
+                  {text("tokenUrl", { mono: true, placeholder: "https://idp.example.com/token" })}
+                </Field>
+                <div className="grid grid-cols-2 gap-3">
+                  <Field id={`${id}-clientId`} label={t("formConnectors.fields.client_id")}>
+                    {text("clientId", { mono: true })}
+                  </Field>
+                  <Field id={`${id}-authStyle`} label={t("formConnectors.fields.auth_style")}>
+                    <select
+                      id={`${id}-authStyle`}
+                      value={draft.authStyle}
+                      onChange={(event) => {
+                        set({ authStyle: event.target.value === "params" ? "params" : "header" });
+                      }}
+                      className={INPUT}
+                    >
+                      <option value="header">{t("formConnectors.authStyle.header")}</option>
+                      <option value="params">{t("formConnectors.authStyle.params")}</option>
+                    </select>
+                  </Field>
+                  <Field
+                    id={`${id}-scopes`}
+                    label={t("formConnectors.fields.scopes")}
+                    hint={t("formConnectors.form.scopesHint")}
                   >
-                    <CloseIcon className="h-3 w-3" />
-                    <span className="sr-only">
-                      {t("formConnectors.form.removeGroup", { group: entry.role })}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-          <Combobox
-            options={(groups.data ?? [])
-              .filter((g) => !draft.groupIds.includes(g.id))
-              .map((g) => ({ value: String(g.id), label: g.role }))}
-            // Picking a group adds it: the field is ready for the next one.
-            value=""
-            onChange={(value) => {
-              if (value !== "") set({ groupIds: [...draft.groupIds, Number(value)] });
-            }}
-            label={t("formConnectors.form.addGroup")}
-            placeholder={t("formConnectors.form.addGroup")}
-            emptyText={t("compEditor.noMatch")}
-            className="w-64"
-          />
-        </fieldset>
+                    {text("scopes", { mono: true })}
+                  </Field>
+                  <Field id={`${id}-audience`} label={t("formConnectors.fields.audience")}>
+                    {text("audience", { mono: true })}
+                  </Field>
+                </div>
+              </>
+            )}
+            {usedSecrets.filter((key) => key !== "client_key").map((key) => secret(key))}
+          </fieldset>
 
-        {save.isError && (
-          <p role="alert" className="text-state-down">
-            ■ {save.error.message}
-          </p>
-        )}
-        <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="submit"
-            disabled={save.isPending}
-            className="h-8 rounded-(--radius-control) bg-accent px-3 font-medium text-accent-ink disabled:opacity-60"
-          >
-            {save.isPending
-              ? t("formConnectors.form.saving")
-              : editing
-                ? t("formConnectors.form.saveEdit")
-                : t("formConnectors.form.saveCreate")}
-          </button>
-          {save.isSuccess && !save.isPending && (
-            <span role="status" className="text-ink-muted">
-              ✓ {t("formConnectors.form.saved")}
-            </span>
-          )}
-        </div>
-      </form>
+          <fieldset className={FIELDSET}>
+            <legend className="px-1 font-medium">{t("formConnectors.form.tls")}</legend>
+            <Field
+              id={`${id}-caBundle`}
+              label={t("formConnectors.fields.ca_bundle")}
+              hint={t("formConnectors.form.caHint")}
+            >
+              {area("caBundle", 3, "-----BEGIN CERTIFICATE-----")}
+            </Field>
+            <Field
+              id={`${id}-clientCert`}
+              label={t("formConnectors.fields.client_cert")}
+              hint={t("formConnectors.form.clientCertHint")}
+            >
+              {area("clientCert", 3, "-----BEGIN CERTIFICATE-----")}
+            </Field>
+            {usedSecrets.includes("client_key") && secret("client_key", true)}
+            <Field id={`${id}-serverName`} label={t("formConnectors.fields.server_name")}>
+              {text("serverName", { mono: true })}
+            </Field>
+          </fieldset>
 
-      {editing && (
+          <fieldset className={FIELDSET}>
+            <legend className="px-1 font-medium">{t("formConnectors.fields.groups")}</legend>
+            <p className="text-ink-muted">{t("formConnectors.form.groupsHint")}</p>
+            {chosen.length > 0 && (
+              <ul aria-label={t("formConnectors.fields.groups")} className="flex flex-wrap gap-1.5">
+                {chosen.map((entry) => (
+                  <li
+                    key={entry.id}
+                    className="flex h-6 items-center gap-1 rounded-full border border-line bg-surface pr-0.5 pl-2"
+                  >
+                    {entry.role}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        set({ groupIds: draft.groupIds.filter((gid) => gid !== entry.id) });
+                      }}
+                      title={t("formConnectors.form.removeGroup", { group: entry.role })}
+                      className="rounded-full p-0.5 text-ink-muted hover:bg-surface-sunken hover:text-ink"
+                    >
+                      <CloseIcon className="h-3 w-3" />
+                      <span className="sr-only">
+                        {t("formConnectors.form.removeGroup", { group: entry.role })}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <Combobox
+              options={(groups.data ?? [])
+                .filter((g) => !draft.groupIds.includes(g.id))
+                .map((g) => ({ value: String(g.id), label: g.role }))}
+              // Picking a group adds it: the field is ready for the next one.
+              value=""
+              onChange={(value) => {
+                if (value !== "") set({ groupIds: [...draft.groupIds, Number(value)] });
+              }}
+              label={t("formConnectors.form.addGroup")}
+              placeholder={t("formConnectors.form.addGroup")}
+              emptyText={t("compEditor.noMatch")}
+              className="w-64"
+            />
+          </fieldset>
+
+          {save.isError && (
+            <p role="alert" className="text-state-down">
+              ■ {save.error.message}
+            </p>
+          )}
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="submit"
+              disabled={save.isPending}
+              className="h-8 rounded-(--radius-control) bg-accent px-3 font-medium text-accent-ink disabled:opacity-60"
+            >
+              {save.isPending
+                ? t("formConnectors.form.saving")
+                : editing
+                  ? t("formConnectors.form.saveEdit")
+                  : t("formConnectors.form.saveCreate")}
+            </button>
+            {editing && (
+              <button
+                type="button"
+                onClick={() => {
+                  setDraft(saved);
+                  setChanging(false);
+                }}
+                className="h-8 rounded-(--radius-control) border border-line bg-surface px-3 hover:border-line-strong"
+              >
+                {t("designer.cancel")}
+              </button>
+            )}
+          </div>
+        </form>
+      )}
+
+      {editing && !showForm && (
         <>
           <ConnectorTest connector={connector} />
           <div className="mt-6 border-t border-line pt-4">

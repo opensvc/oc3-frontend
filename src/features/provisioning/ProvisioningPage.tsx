@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { ObjectIcon } from "@/components/opensvc/ObjectIcon";
+import { OpenRow } from "@/components/opensvc/OpenRow";
 import { useHasPrivilege } from "@/lib/api/effective-privileges";
 import { DateTime } from "@/components/ui/DateTime";
 import { DeclarationPanel } from "./DeclarationPanel";
@@ -12,7 +13,8 @@ import { useClusterDeclarations } from "./provisioning-api";
  * name, the app of its nodes, its heartbeats) and its nodes, then issues a
  * bootstrap token per node. A node provisioned with `om node bootstrap` gets its
  * collector credentials; the first one creates the cluster, the others are
- * enrolled by a member. The selected cluster lives in the URL.
+ * enrolled by a member. The selected cluster lives in the URL; a click on its
+ * row opens it in a panel.
  */
 export function ProvisioningPage() {
   const { t } = useTranslation();
@@ -67,7 +69,7 @@ export function ProvisioningPage() {
               <tr className="border-b border-line text-left text-ink-muted">
                 {["name", "app", "heartbeats", "seed", "nodes", "enrollments", "created"].map(
                   (key) => (
-                    <th key={key} scope="col" className="px-3 py-1.5 font-medium whitespace-nowrap">
+                    <th key={key} scope="col" className="px-2 py-1.5 font-medium whitespace-nowrap">
                       {t(`provisioning.fields.${key}`)}
                     </th>
                   ),
@@ -76,27 +78,20 @@ export function ProvisioningPage() {
             </thead>
             <tbody>
               {declarations.data.map((d) => (
-                <tr
+                <OpenRow
                   key={d.cluster_id}
-                  className={`border-b border-line/60 align-top last:border-b-0 ${
-                    selected?.cluster_id === d.cluster_id ? "bg-accent-soft" : ""
-                  }`}
+                  selected={selected?.cluster_id === d.cluster_id}
+                  onOpen={() => {
+                    setCreating(false);
+                    select(d.cluster_id);
+                  }}
                 >
-                  <th scope="row" className="px-3 py-1.5 text-left font-normal">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setCreating(false);
-                        select(d.cluster_id);
-                      }}
-                      className="font-mono font-medium text-accent hover:underline"
-                    >
-                      {d.cluster_name}
-                    </button>
+                  <th scope="row" className="px-2 py-1.5 text-left font-normal">
+                    <span className="font-mono font-medium">{d.cluster_name}</span>
                     <span className="block font-mono text-ink-muted">{d.cluster_id}</span>
                   </th>
-                  <td className="px-3 py-1.5 font-mono">{d.app}</td>
-                  <td className="px-3 py-1.5 font-mono">
+                  <td className="px-2 py-1.5 font-mono">{d.app}</td>
+                  <td className="px-2 py-1.5 font-mono">
                     {d.heartbeats.length === 0 ? (
                       <span className="font-sans text-ink-muted">
                         {t("provisioning.defaultHeartbeats")}
@@ -105,18 +100,18 @@ export function ProvisioningPage() {
                       d.heartbeats.map((hb) => hb.type).join(", ")
                     )}
                   </td>
-                  <td className="px-3 py-1.5 font-mono">
+                  <td className="px-2 py-1.5 font-mono">
                     {d.seed_nodename ?? (
                       <span className="font-sans text-ink-muted">{t("provisioning.noSeed")}</span>
                     )}
                   </td>
-                  <td className="px-3 py-1.5 whitespace-nowrap">
+                  <td className="px-2 py-1.5 whitespace-nowrap">
                     {t("provisioning.reportingOf", {
                       reporting: d.reporting_count,
                       count: d.node_count,
                     })}
                   </td>
-                  <td className="px-3 py-1.5 whitespace-nowrap">
+                  <td className="px-2 py-1.5 whitespace-nowrap">
                     {d.pending_enrollments > 0 ? (
                       <span className="text-state-warn">
                         {t("provisioning.pending", { count: d.pending_enrollments })}
@@ -125,13 +120,13 @@ export function ProvisioningPage() {
                       <span className="text-ink-muted">—</span>
                     )}
                   </td>
-                  <td className="px-3 py-1.5 whitespace-nowrap">
+                  <td className="px-2 py-1.5 whitespace-nowrap">
                     <DateTime value={d.created} />
                     {d.created_by !== "" && (
-                      <span className="block text-ink-muted">{d.created_by}</span>
+                      <span className="text-ink-muted"> · {d.created_by}</span>
                     )}
                   </td>
-                </tr>
+                </OpenRow>
               ))}
             </tbody>
           </table>
