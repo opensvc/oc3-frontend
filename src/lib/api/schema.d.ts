@@ -1566,6 +1566,107 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/bmc/discoveries": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description The discoveries of BMC, by id: a range of addresses a poller probes. Manager. 404 when the BMC integration is disabled (bmc.enable). */
+    get: operations["GetBmcDiscoveries"];
+    put?: never;
+    /**
+     * @description Declare a discovery, run at once: the HPE and Dell BMC found in the range are
+     *     declared with the credentials, the certificate setting and the poller of the
+     *     discovery, then matched to their node by serial. Manager. 404 when the BMC integration is disabled (bmc.enable).
+     */
+    post: operations["PostBmcDiscoveries"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/bmc/discoveries/{discovery_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** @description Change a discovery. Manager. 404 when the BMC integration is disabled (bmc.enable). */
+    post: operations["PostBmcDiscovery"];
+    /** @description Delete a discovery, not the BMC it declared. Manager. 404 when the BMC integration is disabled (bmc.enable). */
+    delete: operations["DeleteBmcDiscovery"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/bmc/discoveries/{discovery_id}/run": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** @description Ask the poller of a discovery to run it at its next poll. Manager. 404 when the BMC integration is disabled (bmc.enable). */
+    post: operations["PostBmcDiscoveryRun"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/bmc/poller/discoveries/{discovery_id}/result": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * @description The outcome of a discovery the collector gave the poller: the BMC found are
+     *     declared, those of an address declared already left as they are. The
+     *     poller of the discovery only. 404 when the BMC integration is disabled (bmc.enable).
+     */
+    post: operations["PostBmcPollerDiscoveryResult"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/bmc/endpoints/{endpoint_id}/node": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * @description Create the node of a BMC no node bears the serial of (unmatched), a
+     *     server without agent: a new node, of the name and app given, whatever
+     *     the other nodes of that name; the BMC is attached to it and read at
+     *     once, its first changes waiting for an approval. Manager, or NodeManager
+     *     responsible for the app. 404 when the BMC integration is disabled (bmc.enable).
+     */
+    post: operations["PostBmcEndpointNode"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/bmc/endpoints": {
     parameters: {
       query?: never;
@@ -10757,6 +10858,10 @@ export interface components {
        */
       candidates?: components["schemas"]["BmcCandidate"][];
     };
+    BmcNodeInput: {
+      nodename: string;
+      app: string;
+    };
     BmcCandidate: {
       node_id: string;
       nodename: string;
@@ -10853,6 +10958,71 @@ export interface components {
       /** @description The interval between two reads of the health of the components of a BMC, in seconds (bmc.health_interval); 0 when disabled. */
       health_interval_s: number;
       pollers: number;
+      /** @description The BMC of no node (unmatched, ambiguous) the caller sees. */
+      unattached: number;
+    };
+    BmcDiscovery: {
+      id: number;
+      /** @description Addresses, CIDR networks and intervals, separated by commas. */
+      addresses: string;
+      /** @enum {string} */
+      scheme: "https" | "http";
+      port: number;
+      poller_id?: number | null;
+      poller_name: string;
+      credential_id?: number | null;
+      credential_name: string;
+      insecure: boolean;
+      /** @description The interval between two runs, in seconds; 0 for a run on request only. */
+      every_s: number;
+      /** Format: date-time */
+      run_requested?: string | null;
+      /** Format: date-time */
+      last_run?: string | null;
+      last_error: string;
+      /** @description The addresses probed at the last run. */
+      probed: number;
+      /** @description The HPE and Dell BMC found at the last run. */
+      found: number;
+      /** @description The BMC found and not declared before, declared at the last run. */
+      declared: number;
+      created_by: string;
+      /** Format: date-time */
+      created: string;
+      /** Format: date-time */
+      updated: string;
+    };
+    BmcDiscoveryList: {
+      data: components["schemas"]["BmcDiscovery"][];
+      /** @description The addresses a discovery probes at most (bmc.discovery.max_addresses). */
+      max_addresses: number;
+    };
+    BmcDiscoveryInput: {
+      addresses: string;
+      /** @enum {string} */
+      scheme?: "https" | "http";
+      port?: number;
+      poller_id?: number | null;
+      credential_id?: number | null;
+      insecure?: boolean;
+      every_s?: number;
+    };
+    BmcDiscoveryTask: {
+      id: number;
+      addresses: string;
+      scheme: string;
+      port: number;
+      insecure: boolean;
+    };
+    BmcFound: {
+      address: string;
+      vendor: string;
+      product: string;
+    };
+    BmcDiscoveryResult: {
+      probed: number;
+      found: components["schemas"]["BmcFound"][];
+      error?: string;
     };
     BmcTask: {
       endpoint_id: number;
@@ -10869,6 +11039,10 @@ export interface components {
       data: components["schemas"]["BmcTask"][];
       interval_s: number;
       health_interval_s: number;
+      /** @description The discoveries to run now. */
+      discoveries: components["schemas"]["BmcDiscoveryTask"][];
+      /** @description The addresses a discovery probes at most. */
+      discovery_max: number;
     };
     BmcTaskResult: {
       inventory?: components["schemas"]["BmcInventory"];
@@ -15037,6 +15211,7 @@ export interface components {
     /** @description ID of the BMC credentials profile */
     inPathBmcCredentialId: number;
     /** @description ID of the BMC */
+    inPathBmcDiscoveryId: number;
     inPathBmcEndpointId: number;
     /** @description ID of the BMC poller */
     inPathBmcPollerId: number;
@@ -19701,6 +19876,193 @@ export interface operations {
       401: components["responses"]["401"];
       403: components["responses"]["403"];
       404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  GetBmcDiscoveries: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BmcDiscoveryList"];
+        };
+      };
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  PostBmcDiscoveries: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BmcDiscoveryInput"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BmcDiscovery"];
+        };
+      };
+      400: components["responses"]["400"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  PostBmcDiscovery: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the BMC discovery */
+        discovery_id: components["parameters"]["inPathBmcDiscoveryId"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BmcDiscoveryInput"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BmcDiscovery"];
+        };
+      };
+      400: components["responses"]["400"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  DeleteBmcDiscovery: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the BMC discovery */
+        discovery_id: components["parameters"]["inPathBmcDiscoveryId"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: components["responses"]["204"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  PostBmcDiscoveryRun: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the BMC discovery */
+        discovery_id: components["parameters"]["inPathBmcDiscoveryId"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BmcDiscovery"];
+        };
+      };
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  PostBmcPollerDiscoveryResult: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the BMC discovery */
+        discovery_id: components["parameters"]["inPathBmcDiscoveryId"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BmcDiscoveryResult"];
+      };
+    };
+    responses: {
+      204: components["responses"]["204"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  PostBmcEndpointNode: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the BMC */
+        endpoint_id: components["parameters"]["inPathBmcEndpointId"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BmcNodeInput"];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BmcEndpoint"];
+        };
+      };
+      400: components["responses"]["400"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      409: components["responses"]["409"];
       500: components["responses"]["500"];
     };
   };

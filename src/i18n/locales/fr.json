@@ -6323,7 +6323,8 @@
       "endpoints": "BMC",
       "pollers": "Pollers",
       "credentials": "Identifiants",
-      "rules": "Règles"
+      "rules": "Règles",
+      "discovery": "Découverte"
     },
     "fields": {
       "address": "Adresse",
@@ -6509,6 +6510,47 @@
       "serial": "Numéro de série",
       "model": "Modèle",
       "choose": "Choisir"
+    },
+    "withoutNode": "Sans nœud seulement",
+    "unattached_one": "{{count}} BMC n'a pas de nœud : aucun nœud ne porte son numéro de série, ou plusieurs.",
+    "unattached_other": "{{count}} BMC n'ont pas de nœud : aucun nœud ne porte leur numéro de série, ou plusieurs.",
+    "unattachedShow": "Les afficher",
+    "discovery": {
+      "intro": "Des plages d'adresses qu'un poller sonde à la recherche de BMC HPE et Dell, par leur racine Redfish, sans identifiants : ceux trouvés et pas encore déclarés le sont avec les identifiants, le poller et le réglage du certificat de la découverte, et leurs nœuds trouvés par leur numéro de série. {{max}} adresses au plus par découverte.",
+      "new": "Nouvelle découverte",
+      "empty": "Aucune découverte.",
+      "noPoller": "aucun poller",
+      "runAsked": "exécution demandée",
+      "run": "Lancer",
+      "create": "Créer et lancer",
+      "result": "{{probed}} sondées, {{found}} trouvés, {{declared}} déclarés",
+      "deleteQuestion": "Supprimer la découverte de {{addresses}} ? Les BMC qu'elle a déclarés sont gardés.",
+      "addressesHint": "Adresses, réseaux CIDR et intervalles, séparés par des virgules : {{max}} adresses au plus.",
+      "every": {
+        "0": "À la demande",
+        "86400": "Chaque jour",
+        "604800": "Chaque semaine"
+      },
+      "everyHours_one": "Chaque heure",
+      "everyHours_other": "Toutes les {{count}} heures",
+      "fields": {
+        "addresses": "Adresses",
+        "poller": "Poller",
+        "credentials": "Identifiants",
+        "every": "Exécutions",
+        "last_run": "Dernière exécution",
+        "result": "Résultat",
+        "scheme": "Schéma",
+        "port": "Port"
+      }
+    },
+    "createNode": {
+      "title": "Créer son nœud",
+      "intro": "Aucun nœud ne porte le numéro de série de ce BMC : le serveur n'a pas d'agent, ou il ne l'a pas encore remonté. Créer le nœud d'un serveur sans agent : un nouveau nœud du nom et de l'app donnés, quels que soient les autres nœuds de ce nom ; ses propriétés viennent du BMC une fois approuvées.",
+      "open": "Créer le nœud",
+      "nodename": "Nom",
+      "app": "App",
+      "create": "Créer"
     }
   }
 }

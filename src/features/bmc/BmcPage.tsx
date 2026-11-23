@@ -29,6 +29,7 @@ import {
   type BmcSection,
 } from "./bmc-api";
 import { CredentialsTab, PollersTab, RulesTab } from "./BmcAdminTabs";
+import { DiscoveryTab } from "./BmcDiscoveryTab";
 import { BmcEndpointPanel, type BmcPanelState } from "./BmcEndpointPanel";
 import {
   BUTTON,
@@ -59,7 +60,9 @@ export function BmcPage() {
   const manager = useHasPrivilege(["Manager"]);
   const tabsId = useTabsId();
   const enabled = status.data?.enabled === true;
-  const sections = BMC_SECTIONS.filter((s) => manager || (s !== "pollers" && s !== "credentials"));
+  const sections = BMC_SECTIONS.filter(
+    (s) => manager || (s !== "pollers" && s !== "credentials" && s !== "discovery"),
+  );
   const active = sections.find((s) => s === search.section) ?? "endpoints";
 
   return (
@@ -103,6 +106,7 @@ export function BmcPage() {
                 }}
               />
             )}
+            {active === "discovery" && <DiscoveryTab />}
             {active === "pollers" && <PollersTab />}
             {active === "credentials" && <CredentialsTab />}
             {active === "rules" && <RulesTab manager={manager} />}
@@ -156,13 +160,32 @@ function EndpointsTab({
   }
 
   const [onlyDegraded, setOnlyDegraded] = useState(false);
+  const [withoutNode, setWithoutNode] = useState(false);
+  const status = useBmcStatus();
+  const unattached = status.data?.unattached ?? 0;
   const all = endpoints.data ?? [];
-  const rows = onlyDegraded ? all.filter((e) => bmcDegraded(e.health)) : all;
+  const rows = all.filter(
+    (e) => (!onlyDegraded || bmcDegraded(e.health)) && (!withoutNode || e.node_id === ""),
+  );
   const tickedRows = rows.filter((e) => ticked.has(e.id));
   const allTicked = rows.length > 0 && tickedRows.length === rows.length;
 
   return (
     <div className="flex flex-col gap-3">
+      {unattached > 0 && !withoutNode && (
+        <p role="status" className="text-state-warn">
+          ▲ {t("bmc.unattached", { count: unattached })}{" "}
+          <button
+            type="button"
+            onClick={() => {
+              setWithoutNode(true);
+            }}
+            className="text-accent hover:underline"
+          >
+            {t("bmc.unattachedShow")}
+          </button>
+        </p>
+      )}
       <div className="flex flex-wrap items-center gap-3">
         {canChange && (
           <button
@@ -186,6 +209,17 @@ function EndpointsTab({
             className="accent-(--accent)"
           />
           {t("bmc.onlyDegraded")}
+        </label>
+        <label className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            checked={withoutNode}
+            onChange={() => {
+              setWithoutNode((v) => !v);
+            }}
+            className="accent-(--accent)"
+          />
+          {t("bmc.withoutNode")}
         </label>
         <SelectionBar
           count={tickedRows.length}

@@ -6323,7 +6323,8 @@
       "endpoints": "BMC",
       "pollers": "Pollers",
       "credentials": "Credentials",
-      "rules": "Rules"
+      "rules": "Rules",
+      "discovery": "Discovery"
     },
     "fields": {
       "address": "Address",
@@ -6509,6 +6510,47 @@
       "serial": "Serial",
       "model": "Model",
       "choose": "Choose"
+    },
+    "withoutNode": "Without node only",
+    "unattached_one": "{{count}} BMC is of no node: no node bears its serial, or several do.",
+    "unattached_other": "{{count}} BMC are of no node: no node bears their serial, or several do.",
+    "unattachedShow": "Show them",
+    "discovery": {
+      "intro": "Ranges of addresses a poller probes for HPE and Dell BMC, by their Redfish service root, without credentials: those found and not declared yet are declared with the credentials, the poller and the certificate setting of the discovery, and their nodes found by their serials. {{max}} addresses at most a discovery.",
+      "new": "New discovery",
+      "empty": "No discovery.",
+      "noPoller": "no poller",
+      "runAsked": "run asked",
+      "run": "Run now",
+      "create": "Create and run",
+      "result": "{{probed}} probed, {{found}} found, {{declared}} declared",
+      "deleteQuestion": "Delete the discovery of {{addresses}}? The BMC it declared are kept.",
+      "addressesHint": "Addresses, CIDR networks and intervals, separated by commas: {{max}} addresses at most.",
+      "every": {
+        "0": "On request",
+        "86400": "Every day",
+        "604800": "Every week"
+      },
+      "everyHours_one": "Every hour",
+      "everyHours_other": "Every {{count}} hours",
+      "fields": {
+        "addresses": "Addresses",
+        "poller": "Poller",
+        "credentials": "Credentials",
+        "every": "Runs",
+        "last_run": "Last run",
+        "result": "Result",
+        "scheme": "Scheme",
+        "port": "Port"
+      }
+    },
+    "createNode": {
+      "title": "Create its node",
+      "intro": "No node bears the serial of this BMC: the server has no agent, or it did not report yet. Create the node of a server without agent: a new node of the name and app given, whatever the other nodes of that name; its properties come from the BMC once approved.",
+      "open": "Create the node",
+      "nodename": "Name",
+      "app": "App",
+      "create": "Create"
     }
   }
 }

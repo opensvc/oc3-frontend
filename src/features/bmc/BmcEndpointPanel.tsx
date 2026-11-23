@@ -8,11 +8,13 @@ import { DateTime } from "@/components/ui/DateTime";
 import { SlideOver } from "@/components/ui/SlideOver";
 import { useReportDirty } from "@/components/ui/use-report-dirty";
 import { useHasPrivilege } from "@/lib/api/effective-privileges";
+import { useAppCodes } from "@/features/apps/use-app-codes";
 import {
   BMC_KEY,
   applyEndpoint,
   bmcWebUrl,
   createEndpoint,
+  createNodeForBmc,
   deleteEndpoint,
   eachOf,
   endpointInput,
@@ -255,6 +257,102 @@ function SeveralForm() {
         </button>
       </div>
     </form>
+  );
+}
+
+/**
+ * Creating the node of a BMC no node bears the serial of, a server without
+ * agent: a new node of the name and app given, which the BMC is attached to.
+ */
+function CreateNodeSection({ endpointId, suggestion }: { endpointId: number; suggestion: string }) {
+  const { t } = useTranslation();
+  const id = useId();
+  const queryClient = useQueryClient();
+  const apps = useAppCodes();
+  const [open, setOpen] = useState(false);
+  const [nodename, setNodename] = useState(suggestion);
+  const [app, setApp] = useState("");
+  const create = useMutation({
+    mutationFn: () => createNodeForBmc(endpointId, nodename.trim(), app),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: BMC_KEY });
+      await queryClient.invalidateQueries({ queryKey: ["nodes"] });
+      setOpen(false);
+    },
+  });
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    create.mutate();
+  }
+
+  return (
+    <section className="flex flex-col gap-2">
+      <h2 className="font-semibold">{t("bmc.createNode.title")}</h2>
+      <p className="text-ink-muted">{t("bmc.createNode.intro")}</p>
+      {!open ? (
+        <div>
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(true);
+            }}
+            className={BUTTON}
+          >
+            {t("bmc.createNode.open")}
+          </button>
+        </div>
+      ) : (
+        <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
+          <Field id={`${id}-name`} label={t("bmc.createNode.nodename")}>
+            <input
+              id={`${id}-name`}
+              required
+              value={nodename}
+              onChange={(event) => {
+                setNodename(event.target.value);
+              }}
+              className={`${INPUT} font-mono`}
+            />
+          </Field>
+          <Field id={`${id}-app`} label={t("bmc.createNode.app")}>
+            <select
+              id={`${id}-app`}
+              required
+              value={app}
+              onChange={(event) => {
+                setApp(event.target.value);
+              }}
+              className={INPUT}
+            >
+              <option value="">{t("bmc.noneChosen")}</option>
+              {(apps.data ?? []).map((a) => (
+                <option key={a} value={a}>
+                  {a}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <button
+            type="submit"
+            disabled={create.isPending || nodename.trim() === "" || app === ""}
+            className={PRIMARY}
+          >
+            {t("bmc.createNode.create")}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false);
+            }}
+            className={BUTTON}
+          >
+            {t("detail.cancel")}
+          </button>
+        </form>
+      )}
+      {create.isError && <ErrorLine message={create.error.message} />}
+    </section>
   );
 }
 
@@ -508,6 +606,13 @@ function EndpointDetail({
           )}
           {setNode.isError && <ErrorLine message={setNode.error.message} />}
         </section>
+      )}
+
+      {canChange && e.node_id === "" && e.state === "unmatched" && (
+        <CreateNodeSection
+          endpointId={e.id}
+          suggestion={inventory?.host_name.split(".")[0] || inventory?.serials[0] || ""}
+        />
       )}
 
       <section className="flex flex-col gap-2">

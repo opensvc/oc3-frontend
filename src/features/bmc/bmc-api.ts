@@ -17,6 +17,8 @@ export type BmcState = BmcEndpoint["state"];
 export type BmcHealth = components["schemas"]["BmcHealth"];
 export type BmcHealthComponent = components["schemas"]["BmcHealthComponent"];
 export type BmcCandidate = components["schemas"]["BmcCandidate"];
+export type BmcDiscovery = components["schemas"]["BmcDiscovery"];
+export type BmcDiscoveryInput = components["schemas"]["BmcDiscoveryInput"];
 /** The worst health of the components of a BMC, "" until read. */
 export type BmcHealthValue = BmcEndpoint["health"];
 export type BmcRule = components["schemas"]["BmcRule"];
@@ -161,8 +163,10 @@ export function nodeFieldSourcesKey(nodeId: string) {
 export function useBmcStatus() {
   return useQuery({
     queryKey: ["bmc", "status"],
-    // Read by every node panel: it changes with the configuration only.
+    // Read by every node panel: it changes with the configuration, and the
+    // count of the BMC of no node with the BMC.
     staleTime: 5 * 60 * 1000,
+    meta: { liveTables: ["bmc_endpoints"] },
     queryFn: async (): Promise<BmcStatus> => {
       const { data, error } = await api.GET("/bmc/status");
       if (error !== undefined) throw new Error(problemText(error));
@@ -231,6 +235,68 @@ export function useBmcCredentials(enabled: boolean) {
       return data.data;
     },
   });
+}
+
+/** The discoveries, and the count of addresses one probes at most. Manager. */
+export function useBmcDiscoveries(enabled: boolean) {
+  return useQuery({
+    queryKey: ["bmc", "discoveries"],
+    enabled,
+    meta: { liveTables: ["bmc_discoveries"] },
+    queryFn: async () => {
+      const { data, error } = await api.GET("/bmc/discoveries");
+      if (error !== undefined) throw new Error(problemText(error));
+      return data;
+    },
+  });
+}
+
+export async function createDiscovery(body: BmcDiscoveryInput): Promise<BmcDiscovery> {
+  const { data, error } = await api.POST("/bmc/discoveries", { body });
+  if (error !== undefined) throw new Error(problemText(error));
+  return data;
+}
+
+export async function updateDiscovery(id: number, body: BmcDiscoveryInput): Promise<BmcDiscovery> {
+  const { data, error } = await api.POST("/bmc/discoveries/{discovery_id}", {
+    params: { path: { discovery_id: id } },
+    body,
+  });
+  if (error !== undefined) throw new Error(problemText(error));
+  return data;
+}
+
+export async function deleteDiscovery(id: number): Promise<void> {
+  const { error } = await api.DELETE("/bmc/discoveries/{discovery_id}", {
+    params: { path: { discovery_id: id } },
+  });
+  if (error !== undefined) throw new Error(problemText(error));
+}
+
+export async function runDiscovery(id: number): Promise<BmcDiscovery> {
+  const { data, error } = await api.POST("/bmc/discoveries/{discovery_id}/run", {
+    params: { path: { discovery_id: id } },
+  });
+  if (error !== undefined) throw new Error(problemText(error));
+  return data;
+}
+
+/**
+ * Creates the node of a BMC no node bears the serial of, a server without
+ * agent: a new node of the name and app given, whatever the nodes of that
+ * name; the BMC is attached to it and read at once.
+ */
+export async function createNodeForBmc(
+  id: number,
+  nodename: string,
+  app: string,
+): Promise<BmcEndpoint> {
+  const { data, error } = await api.POST("/bmc/endpoints/{endpoint_id}/node", {
+    params: { path: { endpoint_id: id } },
+    body: { nodename, app },
+  });
+  if (error !== undefined) throw new Error(problemText(error));
+  return data;
 }
 
 export function useBmcRules(enabled = true) {
@@ -400,9 +466,15 @@ export function useFieldLabel() {
 }
 
 /** The tabs of the BMC page. */
-export type BmcSection = "endpoints" | "pollers" | "credentials" | "rules";
+export type BmcSection = "endpoints" | "discovery" | "pollers" | "credentials" | "rules";
 
-export const BMC_SECTIONS: readonly BmcSection[] = ["endpoints", "pollers", "credentials", "rules"];
+export const BMC_SECTIONS: readonly BmcSection[] = [
+  "endpoints",
+  "discovery",
+  "pollers",
+  "credentials",
+  "rules",
+];
 
 /**
  * The search of the page: that of the lists, which holds the BMC selected (`sel`)
