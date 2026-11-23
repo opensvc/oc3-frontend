@@ -4517,7 +4517,8 @@
       },
       "kinds": {
         "form_connector": "Form connector",
-        "notification_channel": "Notification channel"
+        "notification_channel": "Notification channel",
+        "bmc_credential": "BMC credentials"
       },
       "keyActive": "active",
       "keyOld": "older key",

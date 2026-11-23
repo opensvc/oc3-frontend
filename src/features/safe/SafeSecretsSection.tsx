@@ -7,8 +7,12 @@ import { problemText } from "@/lib/api/problem";
 import { DateTime } from "@/components/ui/DateTime";
 import { FormConnectorPanel } from "@/features/form-connectors/FormConnectorPanel";
 import { ChannelPanel } from "@/features/notifications/ChannelPanel";
+import { CredentialPanel } from "@/features/bmc/BmcAdminTabs";
 
-type Opened = { kind: "form_connector" | "notification_channel"; id: number } | null;
+type Opened = {
+  kind: "form_connector" | "notification_channel" | "bmc_credential";
+  id: number;
+} | null;
 
 /** The connector or the channel opened, read by its id. */
 function useOpened(opened: Opened) {
@@ -39,7 +43,7 @@ function useOpened(opened: Opened) {
 
 /**
  * The secrets sealed with the safe master key apart from the files: those of
- * the form connectors and of the notification channels, stored encrypted in
+ * the form connectors, of the notification channels and of the BMC credentials profiles, stored encrypted in
  * their own rows. Read only, never their values: what holds them, and the
  * master key they depend on, to know before removing a key whether `oc3 safe
  * rewrap` is still to run. Shown to those managing them; a click on a row
@@ -156,6 +160,10 @@ export function SafeSecretsSection({ onOpen }: { onOpen?: () => void }) {
           // shown again in its panel: the key it is sealed with may have changed
           void queryClient.invalidateQueries({ queryKey: ["safe", "secrets"] });
         }}
+      />
+      <CredentialPanel
+        id={opened?.kind === "bmc_credential" ? opened.id : undefined}
+        onClose={close}
       />
     </section>
   );

@@ -13959,7 +13959,7 @@ export interface components {
       /** @description Whether the server has the key; the secrets do not open without it. */
       key_known: boolean;
       /** @enum {string} */
-      kind: "form_connector" | "notification_channel";
+      kind: "form_connector" | "notification_channel" | "bmc_credential";
       name: string;
       updated: string;
     };

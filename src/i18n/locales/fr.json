@@ -4517,7 +4517,8 @@
       },
       "kinds": {
         "form_connector": "Connecteur de formulaire",
-        "notification_channel": "Canal de notification"
+        "notification_channel": "Canal de notification",
+        "bmc_credential": "Credentials BMC"
       },
       "keyActive": "active",
       "keyOld": "ancienne clé",

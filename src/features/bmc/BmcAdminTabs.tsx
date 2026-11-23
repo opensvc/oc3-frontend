@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useState, type FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Combobox } from "@/components/ui/Combobox";
@@ -412,6 +412,49 @@ export function CredentialsTab() {
         ) : null}
       </EditPanel>
     </div>
+  );
+}
+
+/**
+ * A credentials profile in its panel, opened from elsewhere than its tab (the
+ * secrets of the safe): shown, edited on Edit, deleted there.
+ */
+export function CredentialPanel({ id, onClose }: { id: number | undefined; onClose: () => void }) {
+  const { t } = useTranslation();
+  const credentials = useBmcCredentials(id !== undefined);
+  const [editing, setEditing] = useState(false);
+  useEffect(() => {
+    setEditing(false);
+  }, [id]);
+  const current = (credentials.data ?? []).find((c) => c.id === id);
+  return (
+    <EditPanel
+      title={
+        current === undefined ? undefined : t("bmc.credentials.editTitle", { name: current.name })
+      }
+      onClose={onClose}
+    >
+      {current === undefined ? null : editing ? (
+        <CredentialForm
+          key={current.id}
+          credential={current}
+          onDone={() => {
+            setEditing(false);
+          }}
+          onCancel={() => {
+            setEditing(false);
+          }}
+        />
+      ) : (
+        <CredentialView
+          credential={current}
+          onEdit={() => {
+            setEditing(true);
+          }}
+          onDeleted={onClose}
+        />
+      )}
+    </EditPanel>
   );
 }
 
