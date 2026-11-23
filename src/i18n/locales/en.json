@@ -6332,7 +6332,8 @@
       "pollers": "Pollers",
       "credentials": "Credentials",
       "rules": "Rules",
-      "discovery": "Discovery"
+      "discovery": "Discovery",
+      "events": "Events"
     },
     "fields": {
       "address": "Address",
@@ -6580,6 +6581,37 @@
       "updated": "Updated",
       "id": "Id",
       "node_id": "Node id"
+    },
+    "events": {
+      "intro": "The entries of the logs of events of the servers: the Integrated Management Log (IML) of the HPE iLO, the System Event Log (SEL) of the Dell iDRAC. The pollers read them at the events interval; they are kept 365 days by default.",
+      "title": "Events",
+      "repaired": "repaired",
+      "recent": "Latest events",
+      "all": "All the events",
+      "none": "No event read.",
+      "recentCaption_one": "The latest event",
+      "recentCaption_other": "The {{count}} latest events",
+      "logs": {
+        "iml": "IML",
+        "sel": "SEL"
+      },
+      "fields": {
+        "created": "Date",
+        "severity": "Severity",
+        "nodename": "Node",
+        "app": "App",
+        "address": "BMC",
+        "log": "Log",
+        "sensor": "Sensor",
+        "message": "Message",
+        "message_id": "Message id",
+        "entry_id": "Entry",
+        "repaired": "Repaired",
+        "collected": "Read",
+        "id": "Id",
+        "node_id": "Node id",
+        "endpoint_id": "BMC id"
+      }
     }
   }
 }

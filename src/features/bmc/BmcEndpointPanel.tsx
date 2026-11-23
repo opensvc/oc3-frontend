@@ -6,6 +6,7 @@ import { ObjectIcon } from "@/components/opensvc/ObjectIcon";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { DateTime } from "@/components/ui/DateTime";
 import { SlideOver } from "@/components/ui/SlideOver";
+import { BmcRecentEvents } from "./BmcEventsTab";
 import { useReportDirty } from "@/components/ui/use-report-dirty";
 import { useHasPrivilege } from "@/lib/api/effective-privileges";
 import { useAppCodes } from "@/features/apps/use-app-codes";
@@ -614,6 +615,11 @@ function EndpointDetail({
       <section className="flex flex-col gap-2">
         <h2 className="font-semibold">{t("bmc.healthTitle")}</h2>
         <BmcHealthComponents health={detail.data.health} read={e.last_health} />
+      </section>
+
+      <section className="flex flex-col gap-2">
+        <h2 className="font-semibold">{t("bmc.events.title")}</h2>
+        <BmcRecentEvents prop="endpoint_id" id={String(e.id)} />
       </section>
 
       <section className="flex flex-col gap-2">

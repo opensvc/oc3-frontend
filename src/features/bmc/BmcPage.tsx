@@ -8,6 +8,7 @@ import { useBmcStatus, BMC_SECTIONS, type BmcSection } from "./bmc-api";
 import { CredentialsTab, PollersTab, RulesTab } from "./BmcAdminTabs";
 import { DiscoveryTab } from "./BmcDiscoveryTab";
 import { EndpointsTab } from "./BmcEndpointsTab";
+import { EventsTab } from "./BmcEventsTab";
 
 /**
  * The BMC of the servers (HPE iLO, Dell iDRAC…): the pollers read them by Redfish
@@ -16,7 +17,8 @@ import { EndpointsTab } from "./BmcEndpointsTab";
  * page shows only when the collector enables the integration (bmc.enable); the
  * pollers and the credentials profiles are a Manager's, the API serving them to a
  * Manager only. The tab and the selected BMC live in the URL; the tab under its
- * own key, `section`, since opening a record elsewhere clears `tab`.
+ * own key, `section`, since opening a record elsewhere clears `tab`. The events
+ * tab lists the entries of the logs of events of the servers (IML, SEL).
  */
 export function BmcPage() {
   const { t } = useTranslation();
@@ -52,9 +54,10 @@ export function BmcPage() {
               tabs={sections.map((key) => ({ key, label: t(`bmc.tabs.${key}`) }))}
               active={active}
               onChange={(key) => {
+                // each tab its own list: its sort, filters and record open
+                // come back from its saved settings, not from the other tab
                 void navigate({
-                  search: (previous) => ({
-                    ...previous,
+                  search: () => ({
                     section: key === "endpoints" ? undefined : (key as BmcSection),
                   }),
                 });
@@ -65,6 +68,7 @@ export function BmcPage() {
           </div>
           <div {...tabPanelProps(tabsId, active)} className="outline-none">
             {active === "endpoints" && <EndpointsTab />}
+            {active === "events" && <EventsTab />}
             {active === "discovery" && <DiscoveryTab />}
             {active === "pollers" && <PollersTab />}
             {active === "credentials" && <CredentialsTab />}

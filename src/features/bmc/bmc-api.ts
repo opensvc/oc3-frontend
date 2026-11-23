@@ -229,6 +229,83 @@ export async function fetchBmcEndpoints(
   return toPage(rows, data.meta, search.limit);
 }
 
+export type BmcEventRow = components["schemas"]["BmcEventRow"];
+
+/** The properties of an entry of a log of events, in the order of the columns. */
+export const BMC_EVENT_PROPS = [
+  "created",
+  "severity",
+  "nodename",
+  "app",
+  "address",
+  "log",
+  "sensor",
+  "message",
+  "message_id",
+  "entry_id",
+  "repaired",
+  "collected",
+  "id",
+  "node_id",
+  "endpoint_id",
+] as const;
+
+/** The entries of the logs of events of the BMC (IML, SEL), a page of the list. */
+export async function fetchBmcEvents(
+  search: ResolvedListSearch,
+  props: string,
+): Promise<ListPage<BmcEventRow>> {
+  const { data, error } = await api.GET("/bmc/events", {
+    params: {
+      query: {
+        props,
+        orderby: search.sort.join(","),
+        offset: search.offset,
+        limit: search.limit + 1,
+        filter: filterQuery(search.filters),
+      },
+    },
+  });
+  if (error !== undefined) throw new Error(problemText(error));
+  const rows: BmcEventRow[] = Array.isArray(data.data) ? data.data : [];
+  return toPage(rows, data.meta, search.limit);
+}
+
+/** The distribution of the values of a column of the events over the selection. */
+export async function bmcEventStats(prop: string, filters: ColumnFilters): Promise<ValueStats> {
+  const query = { props: prop, stats: "1", limit: STATS_LIMIT, filter: filterQuery(filters) };
+  const response = await api.GET("/bmc/events", { params: { query } });
+  if (response.error !== undefined) throw new Error(problemText(response.error));
+  return toValueStats(response.data.data, response.data.meta, prop);
+}
+
+/** The newest entries of the logs of events of a node or a BMC, `prop` and `id` saying which. */
+export function useRecentBmcEvents(prop: "node_id" | "endpoint_id", id: string, enabled = true) {
+  return useQuery({
+    queryKey: ["bmc", "events", "recent", prop, id],
+    enabled: enabled && id !== "",
+    meta: { liveTables: ["bmc_events"] },
+    queryFn: async () => {
+      const { data, error } = await api.GET("/bmc/events", {
+        params: {
+          query: {
+            props: "id,created,severity,log,sensor,message,repaired",
+            orderby: "-created",
+            limit: RECENT_EVENTS,
+            filter: [`${prop}:eq:${id}`],
+          },
+        },
+      });
+      if (error !== undefined) throw new Error(problemText(error));
+      const rows: BmcEventRow[] = Array.isArray(data.data) ? data.data : [];
+      return rows;
+    },
+  });
+}
+
+/** The entries of the logs of events a node or a BMC shows, the newest. */
+export const RECENT_EVENTS = 10;
+
 /** The distribution of the values of a column over the selection. */
 export async function bmcEndpointStats(prop: string, filters: ColumnFilters): Promise<ValueStats> {
   const query = { props: prop, stats: "1", limit: STATS_LIMIT, filter: filterQuery(filters) };
@@ -529,10 +606,11 @@ export function useFieldLabel() {
 }
 
 /** The tabs of the BMC page. */
-export type BmcSection = "endpoints" | "discovery" | "pollers" | "credentials" | "rules";
+export type BmcSection = "endpoints" | "events" | "discovery" | "pollers" | "credentials" | "rules";
 
 export const BMC_SECTIONS: readonly BmcSection[] = [
   "endpoints",
+  "events",
   "discovery",
   "pollers",
   "credentials",

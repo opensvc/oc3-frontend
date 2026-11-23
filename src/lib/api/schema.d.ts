@@ -1667,6 +1667,30 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/bmc/events": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * @description The entries of the logs of events of the servers, the IML of the HPE
+     *     iLO and the SEL of the Dell iDRAC, a list as the others (props,
+     *     filters, sort, pages, stats), the newest first unless sorted
+     *     otherwise: all for a Manager, those of the nodes the user is
+     *     responsible for otherwise. Kept scheduler.task.trim.table.bmc_events.retention
+     *     days, 365 by default. 404 when the BMC integration is disabled (bmc.enable).
+     */
+    get: operations["GetBmcEvents"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/bmc/endpoints": {
     parameters: {
       query?: never;
@@ -10986,6 +11010,8 @@ export interface components {
       interval_s: number;
       /** @description The interval between two reads of the health of the components of a BMC, in seconds (bmc.health_interval); 0 when disabled. */
       health_interval_s: number;
+      /** @description The interval between two reads of the logs of events of a BMC (IML, SEL), in seconds (bmc.events_interval); 0 when disabled. */
+      events_interval_s: number;
       pollers: number;
       /** @description The BMC of no node (unmatched, ambiguous) the caller sees. */
       unattached: number;
@@ -11043,6 +11069,48 @@ export interface components {
       port: number;
       insecure: boolean;
     };
+    BmcEventInput: {
+      /** @description iml or sel. */
+      log: string;
+      entry_id: string;
+      /** Format: date-time */
+      created: string;
+      /** @description OK, Warning or Critical. */
+      severity: string;
+      message_id?: string;
+      message?: string;
+      /** @description The type of the sensor of a SEL entry, the class of an IML one. */
+      sensor?: string;
+      /** @description An IML entry marked repaired. */
+      repaired?: boolean;
+    };
+    BmcEventListResponse: {
+      data:
+        | components["schemas"]["BmcEventRow"][]
+        | {
+            [key: string]: {
+              [key: string]: number;
+            };
+          };
+      meta?: components["schemas"]["ListMeta"];
+    };
+    BmcEventRow: {
+      id?: number;
+      endpoint_id?: number;
+      address?: string;
+      node_id?: string;
+      nodename?: string;
+      app?: string;
+      log?: string;
+      entry_id?: string;
+      created?: string;
+      severity?: string;
+      message_id?: string;
+      message?: string;
+      sensor?: string;
+      repaired?: boolean;
+      collected?: string;
+    };
     BmcFound: {
       address: string;
       vendor: string;
@@ -11063,11 +11131,23 @@ export interface components {
       inventory: boolean;
       /** @description Read the health of the components, due at the health interval. */
       health: boolean;
+      /** @description Read the entries of the logs of events (IML, SEL), due at the events interval. */
+      events?: boolean;
+      /** @description For each log of events kept, the date of its newest entry kept, the entries since to read. */
+      events_since?: {
+        [key: string]: string;
+      };
+      /**
+       * Format: date-time
+       * @description The entries to read of a log never read, since this date.
+       */
+      events_from?: string;
     };
     BmcTaskList: {
       data: components["schemas"]["BmcTask"][];
       interval_s: number;
       health_interval_s: number;
+      events_interval_s: number;
       /** @description The discoveries to run now. */
       discoveries: components["schemas"]["BmcDiscoveryTask"][];
       /** @description The addresses a discovery probes at most. */
@@ -11076,6 +11156,10 @@ export interface components {
     BmcTaskResult: {
       inventory?: components["schemas"]["BmcInventory"];
       health?: components["schemas"]["BmcHealth"];
+      /** @description The entries of the logs of events read. */
+      events?: components["schemas"]["BmcEventInput"][];
+      /** @description Why the logs of events were not read, the rest of the result sent. */
+      events_error?: string;
       error?: {
         /** @description unreachable, auth_failed or error. */
         kind: string;
@@ -20092,6 +20176,81 @@ export interface operations {
       403: components["responses"]["403"];
       404: components["responses"]["404"];
       409: components["responses"]["409"];
+      500: components["responses"]["500"];
+    };
+  };
+  GetBmcEvents: {
+    parameters: {
+      query?: {
+        /** @description A list of properties to include in each data dictionnary. */
+        props?: components["parameters"]["inQueryProps"];
+        /** @description The maximum number of entries to return. 0 means no limit. */
+        limit?: components["parameters"]["inQueryLimit"];
+        /** @description Skip the first entries of the data cursor. */
+        offset?: components["parameters"]["inQueryOffset"];
+        /**
+         * @description Include metadata in the response. Enabled by default. Use false or 0 to omit
+         *     the meta field. The metadata of a list carries its total number of rows
+         *     without pagination (total), as well as the rows returned (count), the offset
+         *     and the limit.
+         */
+        meta?: components["parameters"]["inQueryMeta"];
+        /**
+         * @description With "1" or "true", the response counts the distinct values of each
+         *     selected property instead of listing the rows: `data` maps each property
+         *     to an object of value → number of rows ("empty" for a null or blank
+         *     value), over the whole selection (access control, filters and session
+         *     filterset applied, `offset` ignored). `limit`, when given, caps the
+         *     number of values returned per property, the most frequent first; without
+         *     it every value is returned. `meta.total` is the number of rows,
+         *     `meta.distinct` the number of distinct values of each property, and
+         *     `meta.other` the number of rows whose value was left out by the limit.
+         *     A count taking longer than 5 seconds is refused with a 400, asking to
+         *     narrow the selection.
+         */
+        stats?: components["parameters"]["inQueryStats"];
+        /** @description Comma-separated list of properties to sort by. Prefix a property with - for descending order (e.g. orderby=nodename,-app). */
+        orderby?: components["parameters"]["inQueryOrderby"];
+        /** @description Comma-separated list of properties to group the result by (e.g. groupby=app,svcname). */
+        groupby?: components["parameters"]["inQueryGroupby"];
+        /**
+         * @description Column filter, repeatable; several filters combine with AND. Each value is
+         *     `prop:expr`, `prop` being a property of the list (joined ones included, as
+         *     for orderby) and `expr` one of:
+         *       - text: case-insensitive match anywhere in the value;
+         *       - `~regex`: regular expression (RE2 syntax), case-insensitive;
+         *       - `in:a,b,c`: one of the listed values;
+         *       - `eq:v`, `ne:v`: equal, not equal;
+         *       - `gt:v`, `gte:v`, `lt:v`, `lte:v`: comparisons, for numbers and dates;
+         *         a date may be relative to now, `-` then a duration in weeks, days,
+         *         hours, minutes and seconds: `lt:-15m` keeps the dates older than 15
+         *         minutes, `gte:-1d12h` those of the last day and a half;
+         *       - `empty`: no value;
+         *       - `!expr`: the inverse of any of the above, that is the rows `expr` leaves
+         *         out, those without a value included: `!dev`, `!~^dev`, `!in:a,b`,
+         *         `!empty` (any value).
+         *     An unknown property, a property without a column, or an invalid regular
+         *     expression is answered with 400.
+         */
+        filter?: components["parameters"]["inQueryFilter"];
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BmcEventListResponse"];
+        };
+      };
+      401: components["responses"]["401"];
+      404: components["responses"]["404"];
       500: components["responses"]["500"];
     };
   };

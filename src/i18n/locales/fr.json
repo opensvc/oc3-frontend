@@ -6332,7 +6332,8 @@
       "pollers": "Pollers",
       "credentials": "Identifiants",
       "rules": "Règles",
-      "discovery": "Découverte"
+      "discovery": "Découverte",
+      "events": "Événements"
     },
     "fields": {
       "address": "Adresse",
@@ -6580,6 +6581,37 @@
       "updated": "Modifié",
       "id": "Id",
       "node_id": "Id du nœud"
+    },
+    "events": {
+      "intro": "Les entrées des journaux d'événements des serveurs : l'Integrated Management Log (IML) des iLO HPE, le System Event Log (SEL) des iDRAC Dell. Les pollers les lisent à l'intervalle des événements ; elles sont gardées 365 jours par défaut.",
+      "title": "Événements",
+      "repaired": "réparé",
+      "recent": "Derniers événements",
+      "all": "Tous les événements",
+      "none": "Aucun événement lu.",
+      "recentCaption_one": "Le dernier événement",
+      "recentCaption_other": "Les {{count}} derniers événements",
+      "logs": {
+        "iml": "IML",
+        "sel": "SEL"
+      },
+      "fields": {
+        "created": "Date",
+        "severity": "Sévérité",
+        "nodename": "Nœud",
+        "app": "App",
+        "address": "BMC",
+        "log": "Journal",
+        "sensor": "Capteur",
+        "message": "Message",
+        "message_id": "Id du message",
+        "entry_id": "Entrée",
+        "repaired": "Réparé",
+        "collected": "Lu",
+        "id": "Id",
+        "node_id": "Id du nœud",
+        "endpoint_id": "Id de la BMC"
+      }
     }
   }
 }

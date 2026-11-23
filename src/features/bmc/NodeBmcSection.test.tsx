@@ -1,4 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRouter,
+  RouterProvider,
+} from "@tanstack/react-router";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import i18n from "@/i18n";
@@ -59,6 +65,20 @@ describe("the BMC section of a node", () => {
             return json({ enabled, interval_s: 3600, pollers: 1 });
           case "/nodes/a1b2/bmc":
             return enabled ? json({ data: bmcs }) : json({ text: "disabled" }, 404);
+          case "/bmc/events":
+            return json({
+              data: [
+                {
+                  id: 9,
+                  created: "2026-11-14T05:58:31Z",
+                  severity: "Critical",
+                  log: "sel",
+                  sensor: "Power Supply",
+                  message: "The power input for power supply 2 is lost.",
+                  repaired: false,
+                },
+              ],
+            });
           case "/users/self/groups":
             return json({ data: privileges.map((role) => ({ role, privilege: "T" })) });
         }
@@ -77,9 +97,17 @@ describe("the BMC section of a node", () => {
 
   function renderSection(editable: boolean) {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    // the section links the list of the events: a router around it
+    const rootRoute = createRootRoute({
+      component: () => <NodeBmcSection nodeId="a1b2" editable={editable} />,
+    });
+    const router = createRouter({
+      routeTree: rootRoute,
+      history: createMemoryHistory({ initialEntries: ["/"] }),
+    });
     return render(
       <QueryClientProvider client={queryClient}>
-        <NodeBmcSection nodeId="a1b2" editable={editable} />
+        <RouterProvider router={router} />
       </QueryClientProvider>,
     );
   }
@@ -167,5 +195,22 @@ describe("the BMC section of a node", () => {
         { path: "/bmc/endpoints", body: { address: "ilo-n1.example.com", node_id: "a1b2" } },
       ]);
     });
+  });
+
+  test("lists the latest events of the node, and links all of them", async () => {
+    stubApi({ enabled: true, bmcs: [PENDING], privileges: ["NodeManager"] });
+    renderSection(true);
+    expect(
+      await screen.findByText("The power input for power supply 2 is lost."),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Critical")).toBeInTheDocument();
+    const all = screen.getByRole("link", { name: "All the events" });
+    expect(all.getAttribute("href")).toContain("section=events");
+    expect(decodeURIComponent(all.getAttribute("href") ?? "")).toContain("f.node_id=eq:a1b2");
+    const query = vi
+      .mocked(fetch)
+      .mock.calls.map(([input]) => (input instanceof Request ? input.url : String(input)))
+      .find((url) => url.includes("/bmc/events"));
+    expect(decodeURIComponent(query ?? "")).toContain("filter=node_id:eq:a1b2");
   });
 });
