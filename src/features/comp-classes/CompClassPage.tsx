@@ -262,21 +262,24 @@ function Editor({
             onConfirm={remove}
           />
         )}
+        {/* The tests of a builtin class run too, its source read only: the API needs a CompManager. */}
+        {canEdit && (
+          <button
+            type="button"
+            className={BUTTON}
+            disabled={badName || pending !== null}
+            onClick={() => {
+              setPending("test");
+              void test().finally(() => {
+                setPending(null);
+              });
+            }}
+          >
+            {pending === "test" ? t("compClasses.testing") : t("compClasses.test")}
+          </button>
+        )}
         {!readOnly && (
           <>
-            <button
-              type="button"
-              className={BUTTON}
-              disabled={badName || pending !== null}
-              onClick={() => {
-                setPending("test");
-                void test().finally(() => {
-                  setPending(null);
-                });
-              }}
-            >
-              {pending === "test" ? t("compClasses.testing") : t("compClasses.test")}
-            </button>
             <button
               type="button"
               className={PRIMARY}
