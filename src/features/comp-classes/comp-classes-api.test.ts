@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { CLASS_NAME, classTemplate, copyClassSource, renameClassSource } from "./comp-classes-api";
+import {
+  CLASS_NAME,
+  classTemplate,
+  copyClassSource,
+  renameClassSource,
+  testLine,
+} from "./comp-classes-api";
 
 const SOURCE = `local obj = {
   class = "authkey",
@@ -35,5 +41,13 @@ describe("class sources", () => {
   it("checks the names", () => {
     expect(CLASS_NAME.test("motd_line")).toBe(true);
     for (const bad of ["Motd", "9x", "a-b", ""]) expect(CLASS_NAME.test(bad)).toBe(false);
+  });
+});
+
+describe("testLine", () => {
+  it("finds the line naming a test", () => {
+    const src = 'obj.tests = {\n  {\n    name = "fix adds the line",\n    want = OK,\n  },\n}\n';
+    expect(testLine(src, "fix adds the line")).toBe(3);
+    expect(testLine(src, "nope")).toBeUndefined();
   });
 });

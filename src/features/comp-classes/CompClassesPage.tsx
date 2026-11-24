@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { CollectorList, type ListColumn } from "@/components/opensvc/CollectorList";
@@ -15,8 +14,7 @@ import {
   type ResolvedListSearch,
 } from "@/lib/list-search";
 import { useViewPrefs, withSavedSearch } from "@/lib/user-prefs";
-import { CompClassPanel, type ClassDraft } from "./CompClassPanel";
-import { useCompClasses, type CompClass } from "./comp-classes-api";
+import { NEW_CLASS, useCompClasses, type CompClass } from "./comp-classes-api";
 
 /** A class as a row of the list. */
 interface CompClassRow {
@@ -89,7 +87,7 @@ const read: ReadProp<CompClassRow> = (row, prop) =>
 /**
  * The classes of the compliance objects the om3 agents run, in Lua: the
  * builtin ones, shipped with the collector, and those a CompManager writes
- * here. A class of the collector is a commit of the modules repository, saved
+ * here, each on a page of its own. A class of the collector is a commit of the modules repository, saved
  * when it passes its tests on mock hosts; the archive om node compliance
  * update installs brings it to the nodes. A builtin class is not changed: it
  * is copied under another name.
@@ -105,14 +103,16 @@ export function CompClassesPage() {
   const classes = useCompClasses();
   const privileges = useEffectivePrivileges();
   const canEdit = privileges.data !== undefined && hasPrivilege(privileges.data, ["CompManager"]);
-  const [draft, setDraft] = useState<ClassDraft | undefined>();
 
   const all = (classes.data ?? []).map(toRow);
   const page = localPage(all, search, read);
 
   function update(next: Partial<ResolvedListSearch>) {
-    // Choosing a row ends a class being written: the two drawers would overlap.
-    if (next.sel !== undefined) setDraft(undefined);
+    // A row chosen opens the page of the class, its source in an editor.
+    if (next.sel !== undefined) {
+      void navigate({ to: "/compliance/classes/$name", params: { name: next.sel } });
+      return;
+    }
     prefs.saveSearch(next);
     void navigate({
       search: (previous) => mergeSearch(previous, next),
@@ -163,8 +163,7 @@ export function CompClassesPage() {
           <button
             type="button"
             onClick={() => {
-              update({ sel: undefined });
-              setDraft({});
+              void navigate({ to: "/compliance/classes/$name", params: { name: NEW_CLASS } });
             }}
             className="h-7 rounded-(--radius-control) bg-accent px-3 font-medium text-accent-ink"
           >
@@ -190,24 +189,6 @@ export function CompClassesPage() {
         total={page.total}
         exportPage={(p) => Promise.resolve(localPage(all, { ...search, ...p }, read))}
         filterable
-      />
-
-      <CompClassPanel
-        name={draft !== undefined ? undefined : search.sel}
-        draft={draft}
-        canEdit={canEdit}
-        onClose={() => {
-          setDraft(undefined);
-          update({ sel: undefined });
-        }}
-        onCreated={(name) => {
-          setDraft(undefined);
-          update({ sel: name });
-        }}
-        onCopy={(next) => {
-          update({ sel: undefined });
-          setDraft(next);
-        }}
       />
     </section>
   );

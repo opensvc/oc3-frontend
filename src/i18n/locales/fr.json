@@ -5870,7 +5870,9 @@
       "nameHint": "Les modules l'exécutent sous ce nom ; le champ class de la source le suit.",
       "sourceHint": "Un chunk Lua qui renvoie la table de la classe : class, prefix, check, fix et tests. Les tests s'exécutent sur des hôtes simulés : fichiers, réponses des commandes, résultat attendu.",
       "addMessage": "add the class {{name}}",
-      "updateMessage": "update the class {{name}}"
+      "updateMessage": "update the class {{name}}",
+      "copyOf": "copie de {{name}}",
+      "new": "nouvelle"
     },
     "report": {
       "passed_one": "{{count}} test réussi",
@@ -5879,8 +5881,13 @@
       "failed_other": "{{count}} tests sur {{total}} en échec",
       "refused": "La classe est refusée",
       "stale": "(la source a changé depuis)",
-      "noOutput": "Aucune sortie."
-    }
+      "noOutput": "Aucune sortie.",
+      "show": "Voir dans la source"
+    },
+    "unsaved": "Des modifications ne sont pas enregistrées : quitter la page ?",
+    "modified": "modifiée, non enregistrée",
+    "readOnlyHint": "Lecture seule : le droit CompManager écrit les classes.",
+    "editorHint": "Ctrl-S enregistre (tests d'abord), Ctrl-F cherche, Tab indente, Ctrl-Z annule."
   },
   "quotas": {
     "title": "Quotas disques",

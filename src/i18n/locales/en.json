@@ -5870,7 +5870,9 @@
       "nameHint": "The modules run it by this name; the class field of the source follows it.",
       "sourceHint": "A Lua chunk returning the class table: class, prefix, check, fix and tests. The tests run on simulated hosts: files, command answers, the result wanted.",
       "addMessage": "add the class {{name}}",
-      "updateMessage": "update the class {{name}}"
+      "updateMessage": "update the class {{name}}",
+      "copyOf": "copy of {{name}}",
+      "new": "new"
     },
     "report": {
       "passed_one": "{{count}} test passed",
@@ -5879,8 +5881,13 @@
       "failed_other": "{{count}} of {{total}} tests failed",
       "refused": "The class is refused",
       "stale": "(the source changed since)",
-      "noOutput": "No output."
-    }
+      "noOutput": "No output.",
+      "show": "Show in the source"
+    },
+    "unsaved": "Changes are not saved: leave the page?",
+    "modified": "modified, not saved",
+    "readOnlyHint": "Read only: the CompManager privilege writes the classes.",
+    "editorHint": "Ctrl-S saves (tests first), Ctrl-F searches, Tab indents, Ctrl-Z undoes."
   },
   "quotas": {
     "title": "Disk quotas",

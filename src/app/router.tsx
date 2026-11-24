@@ -61,6 +61,7 @@ import { LogsPage } from "@/features/logs/LogsPage";
 import { ModulesetsPage } from "@/features/modulesets/ModulesetsPage";
 import { CompModulesPage } from "@/features/comp-modules/CompModulesPage";
 import { CompClassesPage } from "@/features/comp-classes/CompClassesPage";
+import { CompClassPage } from "@/features/comp-classes/CompClassPage";
 import { NetworksPage } from "@/features/networks/NetworksPage";
 import { DeclaredNetworksPage } from "@/features/networks/DeclaredNetworksPage";
 import { NodesPage } from "@/features/nodes/NodesPage";
@@ -519,6 +520,16 @@ const compClassesRoute = createRoute({
   validateSearch: parseListSearch,
 });
 
+// A class, its source in a code editor: new-class writes one, from= copies a class.
+const compClassRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/compliance/classes/$name",
+  component: CompClassPage,
+  validateSearch: (search: Record<string, unknown>): { from?: string } => ({
+    from: typeof search.from === "string" && search.from !== "" ? search.from : undefined,
+  }),
+});
+
 const designerRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/compliance/designer",
@@ -653,6 +664,7 @@ const routeTree = rootRoute.addChildren([
   modulesetsRoute,
   compModulesRoute,
   compClassesRoute,
+  compClassRoute,
   rulesetsRoute,
   complianceStatusRoute,
   complianceLogsRoute,

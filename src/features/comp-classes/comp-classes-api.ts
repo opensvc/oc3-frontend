@@ -198,3 +198,21 @@ obj.tests = {
 return obj
 `;
 }
+
+/** The path of the page of a new class, a name no class may have; from: the class copied. */
+export const NEW_CLASS = "new-class";
+
+/**
+ * The line of the source declaring the test of that name, 1 for the first,
+ * undefined when none does: a test failed is shown there.
+ */
+export function testLine(source: string, name: string): number | undefined {
+  const lines = source.split("\n");
+  for (const [i, line] of lines.entries()) {
+    for (const q of ['"', "'"]) {
+      if (line.includes(`name = ${q}${name}${q}`) || line.includes(`name=${q}${name}${q}`))
+        return i + 1;
+    }
+  }
+  return undefined;
+}
