@@ -158,8 +158,8 @@ function obj.check(rule)
 end
 
 function obj.fix(rule)
-  if obj.check(rule) == OK then return OK end
   local content = fs.read(rule.path) or ""
+  if has_line(content, rule.line) then return OK end
   if content ~= "" and content:sub(-1) ~= "\\n" then content = content .. "\\n" end
   fs.write(rule.path, content .. rule.line .. "\\n")
   log.info("added the line %q to %s", rule.line, rule.path)
