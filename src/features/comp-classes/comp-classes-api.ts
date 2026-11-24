@@ -91,26 +91,55 @@ export async function deleteCompClass(name: string, base: string): Promise<void>
   if (error !== undefined) throw failure(error, response);
 }
 
+/** The prefix of the rules of a class of that name: OSVC_COMP_<NAME>_. */
+export function classPrefix(name: string): string {
+  return `OSVC_COMP_${name.toUpperCase()}_`;
+}
+
+const CLASS_FIELD = /(\bclass\s*=\s*)(["'])([^"']*)\2/;
+const PREFIX_FIELD = /(\bprefix\s*=\s*)(["'])([^"']*)\2/;
+
 /**
- * The source with the class named name: the `class = "..."` field of the
- * class table, the first one, renamed. A copy of a class takes the name it
- * is saved under.
+ * The source with the prefix of the class replaced, wherever it is written:
+ * the tests giving their rules in the environment name it too.
  */
-export function renameClassSource(source: string, name: string): string {
-  return source.replace(/(\bclass\s*=\s*)(["'])[^"']*\2/, `$1$2${name}$2`);
+function setPrefix(source: string, prefix: string): string {
+  const former = PREFIX_FIELD.exec(source)?.[3];
+  if (former === undefined || former === "") return source;
+  return source.split(former).join(prefix);
 }
 
 /**
- * The source of a copy: renamed, its aliases dropped, as they stay with the
- * class copied.
+ * The source with the class named name: the `class = "..."` field of the
+ * class table, the first one, renamed, and its prefix with it when it is
+ * the one of its former name, OSVC_COMP_<NAME>_. A prefix chosen otherwise
+ * stays.
+ */
+export function renameClassSource(source: string, name: string): string {
+  const former = CLASS_FIELD.exec(source)?.[3];
+  const prefix = PREFIX_FIELD.exec(source)?.[3];
+  const renamed = source.replace(CLASS_FIELD, `$1$2${name}$2`);
+  if (former !== undefined && prefix === classPrefix(former)) {
+    return setPrefix(renamed, classPrefix(name));
+  }
+  return renamed;
+}
+
+/**
+ * The source of a copy: renamed, its prefix the one of its name, as the
+ * rules of the class copied are not its own, and its aliases dropped, as
+ * they stay with the class copied.
  */
 export function copyClassSource(source: string, name: string): string {
-  return renameClassSource(source, name).replace(/^\s*aliases\s*=\s*\{[^}]*\},?[ \t]*\n/m, "");
+  return setPrefix(renameClassSource(source, name), classPrefix(name)).replace(
+    /^\s*aliases\s*=\s*\{[^}]*\},?[ \t]*\n/m,
+    "",
+  );
 }
 
 /** The skeleton of a new class, its tests included: a class saves when they pass. */
 export function classTemplate(name: string): string {
-  const prefix = `OSVC_COMP_${name.toUpperCase()}_`;
+  const prefix = classPrefix(name);
   return `-- ${name}: what the class keeps on target.
 local obj = {
   class = "${name}",

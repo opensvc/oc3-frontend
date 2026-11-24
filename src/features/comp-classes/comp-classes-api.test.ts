@@ -18,17 +18,29 @@ return obj
 `;
 
 describe("class sources", () => {
-  it("renames the class field only", () => {
+  it("renames the class and the prefix of its name", () => {
     const out = renameClassSource(SOURCE, "mykey");
     expect(out).toContain('class = "mykey"');
-    expect(out).toContain('prefix = "OSVC_COMP_AUTHKEY_"');
+    expect(out).toContain('prefix = "OSVC_COMP_MYKEY_"');
   });
 
-  it("drops the aliases of a copy, which stay with the class copied", () => {
-    const out = copyClassSource(SOURCE, "mykey");
+  it("keeps a prefix chosen otherwise on a rename", () => {
+    const src = SOURCE.replace("OSVC_COMP_AUTHKEY_", "OSVC_COMP_SSH_");
+    expect(renameClassSource(src, "mykey")).toContain('prefix = "OSVC_COMP_SSH_"');
+  });
+
+  it("gives a copy the prefix of its name and drops the aliases, which stay with the class copied", () => {
+    const src = SOURCE.replace("OSVC_COMP_AUTHKEY_", "OSVC_COMP_KEYVAL_");
+    const out = copyClassSource(src, "mykey");
     expect(out).toContain('class = "mykey"');
+    expect(out).toContain('prefix = "OSVC_COMP_MYKEY_"');
     expect(out).not.toContain("aliases");
     expect(out).toContain('description = "x"');
+    // the tests naming the prefix follow it
+    const withEnv = `${src}obj.tests = { { env = { OSVC_COMP_KEYVAL_1 = "x" } } }\n`;
+    expect(copyClassSource(withEnv, "mykey")).toContain("OSVC_COMP_MYKEY_1");
+    // the name typed then: the prefix follows
+    expect(renameClassSource(out, "mykey2")).toContain('prefix = "OSVC_COMP_MYKEY2_"');
   });
 
   it("starts a new class from a skeleton named after it", () => {
