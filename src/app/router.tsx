@@ -60,6 +60,7 @@ import { InstancesPage } from "@/features/instances/InstancesPage";
 import { LogsPage } from "@/features/logs/LogsPage";
 import { ModulesetsPage } from "@/features/modulesets/ModulesetsPage";
 import { CompModulesPage } from "@/features/comp-modules/CompModulesPage";
+import { CompClassesPage } from "@/features/comp-classes/CompClassesPage";
 import { NetworksPage } from "@/features/networks/NetworksPage";
 import { DeclaredNetworksPage } from "@/features/networks/DeclaredNetworksPage";
 import { NodesPage } from "@/features/nodes/NodesPage";
@@ -509,6 +510,15 @@ const compModulesRoute = createRoute({
   validateSearch: parseListSearch,
 });
 
+// The classes of the compliance objects, builtin or written in the collector:
+// everyone reads, a CompManager writes, as the api.
+const compClassesRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/compliance/classes",
+  component: CompClassesPage,
+  validateSearch: parseListSearch,
+});
+
 const designerRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/compliance/designer",
@@ -642,6 +652,7 @@ const routeTree = rootRoute.addChildren([
   tiersRequestsRoute,
   modulesetsRoute,
   compModulesRoute,
+  compClassesRoute,
   rulesetsRoute,
   complianceStatusRoute,
   complianceLogsRoute,

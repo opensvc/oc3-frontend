@@ -58,6 +58,7 @@ export type MenuId =
   | "adm-chk-ctx"
   | "comp-modsets"
   | "comp-modules"
+  | "comp-classes"
   | "comp-rsets"
   | "comp-designer"
   | "comp-attachments"
@@ -126,6 +127,7 @@ export interface NavEntry {
     | "/compliance/rulesets"
     | "/compliance/status"
     | "/compliance/logs"
+    | "/compliance/classes"
     | "/compliance/designer"
     | "/compliance/attachments"
     | "/orchestrations"
@@ -443,6 +445,12 @@ export const NAV_CATEGORIES: NavCategory[] = [
         menuId: "comp-modules",
         labelKey: "nav.compModules",
         icon: "compModule",
+      },
+      {
+        to: "/compliance/classes",
+        menuId: "comp-classes",
+        labelKey: "nav.compClasses",
+        icon: "compClass",
       },
       {
         to: "/compliance/rulesets",

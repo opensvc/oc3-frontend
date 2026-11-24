@@ -2747,6 +2747,88 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/compliance/classes": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+    * @description The classes of the compliance objects the om3 agents run: the builtin ones,
+    *     shipped with the collector, and those of the collector, written in its class
+    *     editor and kept in the modules repository under com.opensvc/classes/. A class
+    *     of the collector the archive leaves out (a builtin class took its name, say)
+    *     tells why in error.
+    */
+    get: operations["GetComplianceClasses"];
+    put?: never;
+    /**
+    * @description Create a class of the collector, in a commit authored by the user. The class
+    *     loads, its name and aliases are none of a builtin class or of another class
+    *     of the collector, and its tests pass on mock hosts, or it is refused (400).
+    *     Requires the CompManager privilege. Logged.
+    */
+    post: operations["PostComplianceClasses"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/compliance/classes_test": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+    * @description Check a class as it would be saved and run its tests on mock hosts, nothing
+    *     written: the report says why it does not load, or the result of each test.
+    *     Requires the CompManager privilege.
+    */
+    post: operations["PostComplianceClassesTest"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/compliance/classes/{name}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+    * @description A class with its source: a builtin class, or a class of the collector with
+    *     its history.
+    */
+    get: operations["GetComplianceClass"];
+    /**
+    * @description Replace the source of a class of the collector, in a commit authored by the
+    *     user, checked and tested as a creation. base is the revision the change was
+    *     made from: the class changed since is a 412. A builtin class is not changed:
+    *     copy it under another name. Requires the CompManager privilege. Logged.
+    */
+    put: operations["PutComplianceClass"];
+    post?: never;
+    /**
+    * @description Remove a class of the collector, in a commit authored by the user: the next
+    *     archive no longer brings it, and the modules running it fail. base is the
+    *     revision the change was made from. Requires the CompManager privilege.
+    *     Logged.
+    */
+    delete: operations["DeleteComplianceClass"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/compliance/modules_repo/current": {
     parameters: {
       query?: never;
@@ -11647,6 +11729,66 @@ export interface components {
       base: string;
       /** @description The message of the commit */
       message?: string;
+    };
+    ComplianceClass: {
+      name: string;
+      /** @description Shipped with the collector, not to be changed */
+      builtin: boolean;
+      aliases: string[];
+      /** @description The prefix of the environment variables holding its rules */
+      prefix: string;
+      description: string;
+      /** @description The class fixes what its check finds */
+      fixable: boolean;
+      changed?: components["schemas"]["ComplianceModuleCommit"];
+      /** @description Why the archive leaves out this class of the collector */
+      error?: string;
+    };
+    ComplianceClassList: {
+      data: components["schemas"]["ComplianceClass"][];
+    };
+    ComplianceClassDetail: components["schemas"]["ComplianceClass"] & {
+      source: string;
+      /** @description The last commit of a class of the collector, the base of a change; empty for a builtin class */
+      revision: string;
+      /** @description A rule, as the class shows it */
+      example?: unknown;
+      /** @description The form of the rules, as the class describes it */
+      form?: unknown;
+      history: components["schemas"]["ComplianceModuleCommit"][];
+    };
+    ComplianceClassCreate: {
+      name: string;
+      source: string;
+      /** @description The message of the commit */
+      message?: string;
+    };
+    ComplianceClassWrite: {
+      source: string;
+      /** @description The last commit of the class as read */
+      base: string;
+      /** @description The message of the commit */
+      message?: string;
+    };
+    ComplianceClassTest: {
+      name: string;
+      source: string;
+    };
+    ComplianceClassTestResult: {
+      name: string;
+      ok: boolean;
+      /** @description The exit code of the test, 0 OK, 1 NOK, 2 NA */
+      got: number;
+      output: string;
+      failures?: string[];
+    };
+    ComplianceClassTestReport: {
+      /** @description The class loads and passes its tests, one at least */
+      ok: boolean;
+      /** @description Why the class does not load or is refused */
+      error?: string;
+      class?: components["schemas"]["ComplianceClass"];
+      tests: components["schemas"]["ComplianceClassTestResult"][];
     };
     ComplianceModuleCommit: {
       /** @description "Name <email>" */
@@ -22698,6 +22840,190 @@ export interface operations {
       409: components["responses"]["409"];
       /** @description The archive is larger than 20 MiB. */
       413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      500: components["responses"]["500"];
+    };
+  };
+  GetComplianceClasses: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ComplianceClassList"];
+        };
+      };
+      401: components["responses"]["401"];
+      500: components["responses"]["500"];
+    };
+  };
+  PostComplianceClasses: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ComplianceClassCreate"];
+      };
+    };
+    responses: {
+      /** @description The class as created. */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ComplianceClassDetail"];
+        };
+      };
+      400: components["responses"]["400"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      409: components["responses"]["409"];
+      500: components["responses"]["500"];
+    };
+  };
+  PostComplianceClassesTest: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ComplianceClassTest"];
+      };
+    };
+    responses: {
+      /** @description The report. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ComplianceClassTestReport"];
+        };
+      };
+      400: components["responses"]["400"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      500: components["responses"]["500"];
+    };
+  };
+  GetComplianceClass: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        name: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ComplianceClassDetail"];
+        };
+      };
+      401: components["responses"]["401"];
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  PutComplianceClass: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        name: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ComplianceClassWrite"];
+      };
+    };
+    responses: {
+      /** @description The class as changed. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ComplianceClassDetail"];
+        };
+      };
+      400: components["responses"]["400"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      409: components["responses"]["409"];
+      /** @description The class changed since the revision given, base. */
+      412: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      500: components["responses"]["500"];
+    };
+  };
+  DeleteComplianceClass: {
+    parameters: {
+      query: {
+        /** @description The last commit of the class as read */
+        base: string;
+        /** @description The message of the commit */
+        message?: string;
+      };
+      header?: never;
+      path: {
+        name: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Removed. */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      409: components["responses"]["409"];
+      /** @description The class changed since the revision given, base. */
+      412: {
         headers: {
           [name: string]: unknown;
         };

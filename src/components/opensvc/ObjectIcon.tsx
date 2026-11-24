@@ -80,6 +80,7 @@ export type ObjectKind =
   | "chart"
   | "moduleset"
   | "compModule"
+  | "compClass"
   | "ruleset"
   | "complianceStatus"
   | "check"
@@ -170,6 +171,8 @@ const KINDS: Record<ObjectKind, { Icon: typeof ServerIcon; className: string }> 
   moduleset: { Icon: GearIcon, className: "text-icon-compliance" },
   // A terminal in the compliance crimson: the scripts the modulesets name.
   compModule: { Icon: TerminalIcon, className: "text-icon-compliance" },
+  // Code in the compliance crimson: the Lua classes the modules run as objects.
+  compClass: { Icon: CodeIcon, className: "text-icon-compliance" },
   // The cube of the historical collector (`rset16`), in its compliance crimson.
   ruleset: { Icon: CubeIcon, className: "text-icon-compliance" },
   // The check mark of the historical compliance status (`compstatus`), in its crimson.
