@@ -432,8 +432,8 @@
         "drain": "Geler le nœud et arrêter toutes les instances qu'il héberge.",
         "updatepkg": "Mettre à jour l'agent OpenSVC du nœud depuis son dépôt.",
         "scanscsi": "Rechercher de nouveaux disques sur les bus SCSI.",
-        "schedule_reboot": "Le nœud redémarre à sa prochaine plage de redémarrage.",
-        "unschedule_reboot": "Le redémarrage programmé n'a pas lieu.",
+        "schedule_reboot": "Le nœud redémarre à sa prochaine plage de redémarrage. Agent v2 seulement : un nœud om3 la refuse.",
+        "unschedule_reboot": "Le redémarrage programmé n'a pas lieu. Agent v2 seulement : un nœud om3 la refuse.",
         "reboot": "Redémarrer le nœud maintenant : les instances qu'il héberge s'arrêtent.",
         "shutdown": "Éteindre le nœud : les instances qu'il héberge s'arrêtent."
       }

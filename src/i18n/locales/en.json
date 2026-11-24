@@ -432,8 +432,8 @@
         "drain": "Freeze the node and stop every instance it hosts.",
         "updatepkg": "Update the OpenSVC agent of the node from its repository.",
         "scanscsi": "Look for new disks on the SCSI buses.",
-        "schedule_reboot": "The node reboots at its next reboot schedule.",
-        "unschedule_reboot": "The scheduled reboot does not happen.",
+        "schedule_reboot": "The node reboots at its next reboot schedule. v2 agent only: an om3 node refuses it.",
+        "unschedule_reboot": "The scheduled reboot does not happen. v2 agent only: an om3 node refuses it.",
         "reboot": "Reboot the node now: the instances it hosts stop.",
         "shutdown": "Power the node off: the instances it hosts stop."
       }
