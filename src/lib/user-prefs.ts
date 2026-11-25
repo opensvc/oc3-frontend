@@ -86,6 +86,12 @@ export interface UserPrefs {
    */
   nav?: { collapsed?: string[]; view?: string };
   /**
+   * The sections of the list of the compliance designer the user left open, by
+   * kind ("group", "module", "moduleset", "ruleset", "filterset"): collapsed by
+   * default. The old interface has no such list: the key is ours alone.
+   */
+  designer?: { open?: string[] };
+  /**
    * The records the user bookmarked, oldest first, each named by its kind and its
    * id. The old interface has no bookmarks: the key is ours alone.
    */
@@ -615,6 +621,44 @@ export function useNavCollapsedPref() {
       save.mutate(
         collapsed.includes(key) ? collapsed.filter((k) => k !== key) : [...collapsed, key],
       );
+    },
+  };
+}
+
+function designerOpenSections(prefs: UserPrefs | undefined): string[] {
+  const open = prefs?.designer?.open;
+  return Array.isArray(open) ? open.filter((key) => typeof key === "string") : [];
+}
+
+/**
+ * Which sections of the list of the compliance designer are open, kept for the
+ * account, and the setter of one. The change shows at once and is saved behind it;
+ * if the save fails, the stored state is read again.
+ */
+export function useDesignerOpenPref() {
+  const queryClient = useQueryClient();
+  const prefs = useUserPrefs();
+  const open = designerOpenSections(prefs.data);
+  const save = useMutation({
+    mutationFn: async (next: string[]) => {
+      queryClient.setQueryData<UserPrefs>(PREFS_KEY, (current) => ({
+        ...current,
+        designer: { ...current?.designer, open: next },
+      }));
+      await savePrefs(queryClient, (current) => ({
+        ...current,
+        designer: { ...current.designer, open: next },
+      }));
+    },
+    onError: () => {
+      void queryClient.invalidateQueries({ queryKey: PREFS_KEY });
+    },
+  });
+  return {
+    isOpen: (key: string) => open.includes(key),
+    setOpen: (key: string, value: boolean) => {
+      if (value === open.includes(key)) return;
+      save.mutate(value ? [...open, key] : open.filter((k) => k !== key));
     },
   };
 }
