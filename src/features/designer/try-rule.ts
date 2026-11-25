@@ -118,3 +118,38 @@ export async function cancelTry(id: string): Promise<string | null> {
   const refusal = readProp(data, "error");
   return typeof refusal === "string" && refusal !== "" ? refusal : null;
 }
+
+/**
+ * Whether an agent of that version is an om3 one, as the collector tells it
+ * (agentOM3): a major version of 3 or more. A try runs on an om3 node only.
+ */
+export function isOM3(version: unknown): boolean {
+  if (typeof version !== "string") return false;
+  const major = Number.parseInt(version.replace(/^[vV]/, "").split(".")[0] ?? "", 10);
+  return Number.isFinite(major) && major >= 3;
+}
+
+/** The nodes a rule may be tried on: those the user sees running an om3 agent, by name. */
+export function useTryNodes(enabled: boolean) {
+  return useQuery({
+    queryKey: ["compliance-try-nodes"],
+    enabled,
+    staleTime: 60_000,
+    queryFn: async (): Promise<{ value: string; label: string }[]> => {
+      const { data, error } = await api.GET("/nodes", {
+        params: { query: { props: "node_id,nodename,version", orderby: "nodename", limit: 0 } },
+      });
+      if (error !== undefined) throw new Error(problemText(error));
+      const rows: { node_id?: string; nodename?: string; version?: string }[] = Array.isArray(
+        data.data,
+      )
+        ? data.data
+        : [];
+      return rows.flatMap((row) =>
+        row.node_id === undefined || !isOM3(row.version)
+          ? []
+          : [{ value: row.node_id, label: row.nodename ?? row.node_id }],
+      );
+    },
+  });
+}

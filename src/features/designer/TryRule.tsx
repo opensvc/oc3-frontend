@@ -3,13 +3,13 @@ import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { StatusBadge, type ObjectState } from "@/components/opensvc/StatusBadge";
 import { Combobox } from "@/components/ui/Combobox";
-import { useTargetOptions } from "@/features/orchestrations/api";
 import type { Variable } from "./model";
 import {
   cancelTry,
   tryPhase,
   tryVerdict,
   useQueueTry,
+  useTryNodes,
   useTryResult,
   TRY_TIMEOUT_MS,
   type TryAction,
@@ -22,13 +22,14 @@ const VERDICT_STATE: Record<TryVerdict, ObjectState> = { ok: "up", nok: "down", 
 /**
  * The try of a variable of the draft on a node: the check, or the fixable test, of
  * the object of its class run there on its value as the draft holds it, committed or
- * not, nothing attached. The node is picked among those the user sees; the result,
+ * not, nothing attached. The node is picked among those the user sees running an om3
+ * agent, the only one having the try; the result,
  * read from the action queue as the node posts it, shows below.
  */
 export function TryRule({ variable, onClose }: { variable: Variable; onClose: () => void }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const nodes = useTargetOptions("node", true);
+  const nodes = useTryNodes(true);
   const [nodeId, setNodeId] = useState("");
   const [action, setAction] = useState<TryAction>("check");
   const [queued, setQueued] = useState<{ id: string; queuedAt: number } | undefined>();

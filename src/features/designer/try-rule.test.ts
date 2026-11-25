@@ -57,3 +57,14 @@ describe("tryRefetchInterval", () => {
     expect(tryRefetchInterval(row("W"), queuedAt, queuedAt + TRY_TIMEOUT_MS)).toBe(false);
   });
 });
+
+describe("isOM3", () => {
+  it("tells an om3 agent by its major version", async () => {
+    const { isOM3 } = await import("./try-rule");
+    expect(isOM3("3.0.0-rc71")).toBe(true);
+    expect(isOM3("v3.1.2")).toBe(true);
+    expect(isOM3("2.1-1919")).toBe(false);
+    expect(isOM3("")).toBe(false);
+    expect(isOM3(null)).toBe(false);
+  });
+});
