@@ -1,5 +1,14 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import { CaretRightIcon, ChevronDownIcon } from "./icons";
+import { clipBox, menuPlacement, type MenuPlacement } from "./menu-placement";
 
 export interface MenuItem {
   key: string;
@@ -98,6 +107,7 @@ export function MenuButton({
   const menu = useRef<HTMLDivElement>(null);
   const filterField = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
+  const [placement, setPlacement] = useState<MenuPlacement>({ x: "left", y: "below" });
   // Entry to focus on opening: the first one from the keyboard, none with the mouse.
   const focusOnOpen = useRef<"first" | "last" | null>(null);
 
@@ -134,6 +144,22 @@ export function MenuButton({
       document.removeEventListener("pointerdown", onPointerDown);
     };
   }, [open, filterable]);
+
+  // Placed before it shows: measured where it opens by default, then moved
+  // inside the panel holding the button.
+  useLayoutEffect(() => {
+    if (!open) {
+      setPlacement({ x: "left", y: "below" });
+      return;
+    }
+    const m = menu.current;
+    const b = button.current;
+    if (m === null || b === null) return;
+    const r = m.getBoundingClientRect();
+    setPlacement(
+      menuPlacement(b.getBoundingClientRect(), { width: r.width, height: r.height }, clipBox(b)),
+    );
+  }, [open]);
 
   function close(returnFocus: boolean) {
     setOpen(false);
@@ -278,7 +304,13 @@ export function MenuButton({
           role="menu"
           aria-label={label}
           onKeyDown={onMenuKeyDown}
-          className={`absolute ${align === "end" ? "right-0 w-max max-w-[min(24rem,calc(100vw-2rem))]" : "left-0"} z-30 mt-1 min-w-56 rounded-(--radius-panel) border border-line bg-surface-raised p-1 shadow-lg`}
+          className={`absolute z-30 min-w-56 rounded-(--radius-panel) border border-line bg-surface-raised p-1 shadow-lg ${
+            align === "end"
+              ? "right-0 w-max max-w-[min(24rem,calc(100vw-2rem))]"
+              : placement.x === "right"
+                ? "right-0"
+                : "left-0"
+          } ${placement.y === "above" ? "bottom-full mb-1" : "top-full mt-1"}`}
         >
           {filterable && (
             <div className="px-1 pt-1 pb-1.5">
