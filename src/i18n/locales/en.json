@@ -940,6 +940,15 @@
       "hiddenTitle": "Hidden for lack of width: {{columns}}. Click to show every column anyway: narrower, wrapped, or scrolling sideways.",
       "hiddenMark": "(too narrow)",
       "enable": "Fit the columns to the width"
+    },
+    "mobile": {
+      "sheet": "Filters and sort",
+      "close": "Close",
+      "sort": "Sort",
+      "sortBy": "Sort by",
+      "noSort": "Default order",
+      "ascending": "Ascending",
+      "descending": "Descending"
     }
   },
   "detail": {

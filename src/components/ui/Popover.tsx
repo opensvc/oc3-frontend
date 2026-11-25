@@ -130,7 +130,7 @@ export function Popover({
                 if (event.relatedTarget !== null) hide();
               }
             }}
-            className="fixed z-30 flex w-[22rem] max-w-[calc(100vw-1rem)] flex-col gap-2 overflow-y-auto rounded-(--radius-panel) border border-line bg-surface-raised p-2 text-data font-normal text-ink shadow-lg outline-none"
+            className="fixed z-30 flex w-[22rem] max-w-[calc(100vw-1rem)] flex-col gap-2 overflow-y-auto rounded-(--radius-panel) border border-line bg-surface-raised p-2 text-data font-normal text-ink shadow-lg outline-none max-md:z-[60]"
           >
             {typeof children === "function"
               ? children(() => {

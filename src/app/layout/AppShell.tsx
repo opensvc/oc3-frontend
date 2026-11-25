@@ -203,7 +203,10 @@ export function AppShell() {
               <NoticeRegion />
             </div>
 
-            <div className="grid min-h-0 grid-cols-[auto_1fr]">
+            <div
+              // Without the sidebar, the page takes the only column, whatever its width.
+              className={`grid min-h-0 ${narrow ? "grid-cols-1" : "grid-cols-[auto_1fr]"}`}
+            >
               {!narrow && <Sidebar open={sidebarOpen} />}
               <MainArea>
                 <Outlet />

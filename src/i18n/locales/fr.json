@@ -940,6 +940,15 @@
       "hiddenTitle": "Masquées faute de largeur : {{columns}}. Cliquer pour afficher toutes les colonnes malgré tout : plus étroites, sur plusieurs lignes ou en défilant horizontalement.",
       "hiddenMark": "(trop étroit)",
       "enable": "Ajuster les colonnes à la largeur"
+    },
+    "mobile": {
+      "sheet": "Filtres et tri",
+      "close": "Fermer",
+      "sort": "Tri",
+      "sortBy": "Trier par",
+      "noSort": "Ordre par défaut",
+      "ascending": "Croissant",
+      "descending": "Décroissant"
     }
   },
   "detail": {
