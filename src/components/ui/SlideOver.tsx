@@ -9,7 +9,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
-import { CloseIcon, PanelSideIcon } from "./icons";
+import { ArrowLeftIcon, CloseIcon, PanelSideIcon } from "./icons";
 import { usePanelSide } from "./panel-side";
 import { DirtyFormsContext } from "./use-report-dirty";
 import { RESIZE_VISIBLE, RESIZED_WIDTH, ROOM_BESIDE } from "./slide-over-layout";
@@ -332,7 +332,8 @@ export function SlideOver({
       // (`--app-top`, kept by the shell), the whole height without one. It takes
       // the focus on opening, for the keyboard to go on in it, without the ring:
       // the panel showing is what tells it, the controls in it keep theirs.
-      className={`fixed top-[var(--app-top,0px)] bottom-0 z-10 flex max-w-full border-line bg-surface-raised shadow-lg transition-transform duration-200 ease-out outline-none ${
+      // On a phone, the whole screen between the top bar and the tab bar.
+      className={`fixed top-[var(--app-top,0px)] bottom-0 z-10 flex max-w-full border-line bg-surface-raised shadow-lg transition-transform duration-200 ease-out outline-none max-md:bottom-[calc(3.5rem+1px+env(safe-area-inset-bottom))] max-md:border-0 max-md:shadow-none ${
         left ? "left-0 border-r" : "right-0 border-l"
       } ${open ? "translate-x-0" : left ? "-translate-x-full" : "translate-x-full"}`}
     >
@@ -342,14 +343,26 @@ export function SlideOver({
           width === undefined ? "" : RESIZED_WIDTH[size]
         } flex-col`}
       >
-        <div className="flex items-center gap-2 border-b border-line px-3 py-2">
+        {/* On a phone: back first, the title the whole line, the actions on a
+            second one, scrolling sideways when they do not fit. */}
+        <div className="flex items-center gap-2 border-b border-line px-3 py-2 max-md:flex-wrap max-md:gap-y-1.5 max-md:px-2">
+          <button
+            type="button"
+            onClick={onClose}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-(--radius-control) text-ink-muted hover:text-ink md:hidden"
+          >
+            <ArrowLeftIcon className="h-5 w-5" />
+            <span className="sr-only">{closeLabel}</span>
+          </button>
           {heading ?? (
             <>
               {leading}
               <h2 className="truncate text-title font-semibold">{title}</h2>
             </>
           )}
-          <div className="ml-auto flex items-center gap-2">{actions}</div>
+          <div className="ml-auto flex items-center gap-2 max-md:order-last max-md:ml-0 max-md:min-w-0 max-md:flex-1 max-md:[scrollbar-width:none] max-md:overflow-x-auto max-md:[&::-webkit-scrollbar]:hidden max-md:[&>*]:shrink-0">
+            {actions}
+          </div>
           {switchSide !== undefined && switchLabel !== undefined && (
             // Where the panel leaves room beside it: a narrower window fills with it.
             <button
@@ -366,7 +379,7 @@ export function SlideOver({
             type="button"
             onClick={onClose}
             title={closeLabel}
-            className="flex h-7 w-7 items-center justify-center rounded-(--radius-control) border border-line text-ink-muted hover:text-ink"
+            className="hidden h-7 w-7 items-center justify-center rounded-(--radius-control) border border-line text-ink-muted hover:text-ink md:flex"
           >
             <CloseIcon />
             <span className="sr-only">{closeLabel}</span>

@@ -196,11 +196,12 @@ export function GlobalSearch() {
           setOpen(true);
         }}
         // Wide enough for the longest label, the French one; the shortcut never wraps.
-        className="flex h-7 w-72 items-center gap-2 rounded-(--radius-control) border border-line bg-surface px-2 text-ink-muted hover:border-line-strong"
+        // On a phone, the icon alone: the bar keeps the room for the others.
+        className="flex h-7 items-center gap-2 rounded-(--radius-control) text-ink-muted hover:text-ink max-md:w-8 max-md:justify-center md:w-72 md:border md:border-line md:bg-surface md:px-2 md:hover:border-line-strong"
       >
         <SearchIcon className="h-4 w-4 shrink-0" />
-        <span className="truncate">{t("header.search")}</span>
-        <kbd className="ml-auto shrink-0 rounded-sm border border-line px-1 text-data whitespace-nowrap">
+        <span className="truncate max-md:sr-only">{t("header.search")}</span>
+        <kbd className="ml-auto shrink-0 rounded-sm border border-line px-1 text-data whitespace-nowrap max-md:hidden">
           {shortcut}
         </kbd>
       </button>
@@ -369,7 +370,8 @@ function SearchPalette({ onClose }: { onClose: (restoreFocus: boolean) => void }
 
   return (
     <div
-      className="fixed inset-0 z-40 flex items-start justify-center bg-ink/20 px-4 pt-[10vh]"
+      // Over the whole screen of a phone, the keyboard below it.
+      className="fixed inset-0 z-40 flex items-start justify-center bg-ink/20 md:px-4 md:pt-[10vh]"
       onPointerDown={(event) => {
         // A click on the backdrop, not inside the palette, closes it.
         if (event.target === event.currentTarget) onClose(true);
@@ -381,7 +383,7 @@ function SearchPalette({ onClose }: { onClose: (restoreFocus: boolean) => void }
         aria-modal="true"
         aria-label={t("search.title")}
         onKeyDown={onKeyDown}
-        className="flex max-h-[75vh] w-full max-w-2xl flex-col overflow-hidden rounded-(--radius-panel) border border-line bg-surface-raised shadow-xl"
+        className="flex w-full flex-col overflow-hidden bg-surface-raised max-md:h-dvh md:max-h-[75vh] md:max-w-2xl md:rounded-(--radius-panel) md:border md:border-line md:shadow-xl"
       >
         <div className="flex items-center gap-2 border-b border-line px-3">
           <SearchIcon className="h-5 w-5 shrink-0 text-ink-muted" />
@@ -610,7 +612,8 @@ function SearchPalette({ onClose }: { onClose: (restoreFocus: boolean) => void }
           )}
         </div>
 
-        <div className="flex flex-wrap gap-4 border-t border-line px-3 py-1.5 text-data text-ink-muted">
+        {/* The keys of the palette: without object on a touch screen. */}
+        <div className="flex flex-wrap gap-4 border-t border-line px-3 py-1.5 text-data text-ink-muted max-md:hidden">
           <span>
             <kbd className="rounded-sm border border-line px-1">↑</kbd>{" "}
             <kbd className="rounded-sm border border-line px-1">↓</kbd> {t("search.keys.move")}

@@ -1,4 +1,5 @@
 import { useState, type KeyboardEvent, type ReactNode } from "react";
+import { useNarrow } from "@/lib/use-narrow";
 import { useTranslation } from "react-i18next";
 import { SlideOver } from "@/components/ui/SlideOver";
 import {
@@ -190,6 +191,12 @@ export function DetailContent<T>({
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const canEdit = onSave !== undefined && row !== null && row !== undefined;
+  // On a phone, the editable attributes left empty fold behind a button: a
+  // record has dozens, the screen shows a few.
+  const narrow = useNarrow();
+  const [showEmpty, setShowEmpty] = useState(false);
+  const foldEmpty = narrow && !showEmpty;
+  let folded = 0;
   /** Whether the attribute is editable on this row: declared so, and not locked. */
   const editableHere = (field: DetailField<T>) =>
     field.editable === true && lockedFields?.[field.prop] === undefined;
@@ -296,11 +303,16 @@ export function DetailContent<T>({
             // there would be nothing to hover over to fill it in.
             const entries = group.fields
               .map((field) => ({ field, value: field.format(row, locale) }))
-              .filter(
-                (entry) =>
-                  (canEdit && editableHere(entry.field)) ||
-                  (entry.value !== undefined && entry.value !== ""),
-              );
+              .filter((entry) => {
+                const filled = entry.value !== undefined && entry.value !== "";
+                if (filled) return true;
+                if (!(canEdit && editableHere(entry.field))) return false;
+                // A boolean keeps its switch; the attribute being edited, its input.
+                if (!foldEmpty || entry.field.input === "boolean" || editing === entry.field.prop)
+                  return true;
+                folded += 1;
+                return false;
+              });
             const footer = groupFooters?.[group.key];
             if (entries.length === 0 && footer === undefined) return null;
             return (
@@ -515,7 +527,8 @@ export function DetailContent<T>({
                                   onClick={() => {
                                     startEditing(field);
                                   }}
-                                  className="shrink-0 text-ink-muted opacity-0 group-hover:opacity-100 hover:text-ink focus-visible:opacity-100"
+                                  // Always shown on a phone: a touch screen has no hover.
+                                  className="shrink-0 text-ink-muted opacity-0 group-hover:opacity-100 hover:text-ink focus-visible:opacity-100 max-md:p-1 max-md:opacity-100"
                                 >
                                   <PencilIcon />
                                   <span className="sr-only">
@@ -534,6 +547,18 @@ export function DetailContent<T>({
               </section>
             );
           })}
+
+          {narrow && (folded > 0 || showEmpty) && (
+            <button
+              type="button"
+              onClick={() => {
+                setShowEmpty(!showEmpty);
+              }}
+              className="flex min-h-11 items-center self-start text-accent hover:underline"
+            >
+              {showEmpty ? t("detail.hideEmpty") : t("detail.showEmpty", { count: folded })}
+            </button>
+          )}
 
           {saveError !== null && (
             <p role="alert" className="text-state-down">

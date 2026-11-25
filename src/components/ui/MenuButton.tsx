@@ -1,4 +1,6 @@
 import {
+  createContext,
+  useContext,
   useEffect,
   useId,
   useLayoutEffect,
@@ -9,6 +11,7 @@ import {
 } from "react";
 import { CaretRightIcon, ChevronDownIcon } from "./icons";
 import { clipBox, menuPlacement, type MenuPlacement } from "./menu-placement";
+import { useNarrow } from "@/lib/use-narrow";
 
 export interface MenuItem {
   key: string;
@@ -38,6 +41,13 @@ export interface MenuItem {
   items?: MenuItem[];
   onSelect?: () => void;
 }
+
+/**
+ * A menu shown as a sheet, from the foot of a phone's screen: its entries tall
+ * enough for a thumb, its submenus unfolding under their entry rather than
+ * beside it, out of the screen.
+ */
+const SheetContext = createContext(false);
 
 const ITEM =
   "flex w-full items-center gap-2 rounded-(--radius-control) px-2 py-1.5 text-left text-ink hover:bg-surface focus:bg-surface focus:outline-none disabled:text-ink-muted/60 disabled:hover:bg-transparent";
@@ -108,6 +118,7 @@ export function MenuButton({
   const filterField = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [placement, setPlacement] = useState<MenuPlacement>({ x: "left", y: "below" });
+  const sheet = useNarrow();
   // Entry to focus on opening: the first one from the keyboard, none with the mouse.
   const focusOnOpen = useRef<"first" | "last" | null>(null);
 
@@ -154,12 +165,12 @@ export function MenuButton({
     }
     const m = menu.current;
     const b = button.current;
-    if (m === null || b === null) return;
+    if (m === null || b === null || sheet) return;
     const r = m.getBoundingClientRect();
     setPlacement(
       menuPlacement(b.getBoundingClientRect(), { width: r.width, height: r.height }, clipBox(b)),
     );
-  }, [open]);
+  }, [open, sheet]);
 
   function close(returnFocus: boolean) {
     setOpen(false);
@@ -297,69 +308,87 @@ export function MenuButton({
         {!iconOnly && <ChevronDownIcon className="h-3.5 w-3.5" />}
       </button>
 
+      {open && sheet && (
+        // Over the page: a tap on it closes the sheet.
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-hidden="true"
+          onClick={() => {
+            close(true);
+          }}
+          className="fixed inset-0 z-40 h-full w-full bg-ink/30"
+        />
+      )}
       {open && (
-        <div
-          ref={menu}
-          id={menuId}
-          role="menu"
-          aria-label={label}
-          onKeyDown={onMenuKeyDown}
-          className={`absolute z-30 min-w-56 rounded-(--radius-panel) border border-line bg-surface-raised p-1 shadow-lg ${
-            align === "end"
-              ? "right-0 w-max max-w-[min(24rem,calc(100vw-2rem))]"
-              : placement.x === "right"
-                ? "right-0"
-                : "left-0"
-          } ${placement.y === "above" ? "bottom-full mb-1" : "top-full mt-1"}`}
-        >
-          {filterable && (
-            <div className="px-1 pt-1 pb-1.5">
-              {/* A search field, not a login one: the password managers leave it alone. */}
-              <input
-                ref={filterField}
-                type="search"
-                name="menu-filter"
-                aria-label={filterLabel}
-                placeholder={filterLabel}
-                value={query}
-                onChange={(event) => {
-                  setQuery(event.target.value);
+        <SheetContext.Provider value={sheet}>
+          <div
+            ref={menu}
+            id={menuId}
+            role="menu"
+            aria-label={label}
+            onKeyDown={onMenuKeyDown}
+            className={
+              sheet
+                ? "fixed inset-x-0 bottom-0 z-50 max-h-[75dvh] overflow-y-auto rounded-t-(--radius-panel) border-t border-line bg-surface-raised p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-xl"
+                : `absolute z-30 min-w-56 rounded-(--radius-panel) border border-line bg-surface-raised p-1 shadow-lg ${
+                    align === "end"
+                      ? "right-0 w-max max-w-[min(24rem,calc(100vw-2rem))]"
+                      : placement.x === "right"
+                        ? "right-0"
+                        : "left-0"
+                  } ${placement.y === "above" ? "bottom-full mb-1" : "top-full mt-1"}`
+            }
+          >
+            {filterable && (
+              <div className="px-1 pt-1 pb-1.5">
+                {/* A search field, not a login one: the password managers leave it alone. */}
+                <input
+                  ref={filterField}
+                  type="search"
+                  name="menu-filter"
+                  aria-label={filterLabel}
+                  placeholder={filterLabel}
+                  value={query}
+                  onChange={(event) => {
+                    setQuery(event.target.value);
+                  }}
+                  onKeyDown={onFilterKeyDown}
+                  autoComplete="off"
+                  autoCorrect="off"
+                  autoCapitalize="off"
+                  spellCheck={false}
+                  data-1p-ignore="true"
+                  data-lpignore="true"
+                  data-bwignore="true"
+                  data-form-type="other"
+                  className="h-7 w-full rounded-(--radius-control) border border-line bg-surface px-2 outline-none placeholder:text-ink-muted focus:border-accent"
+                />
+              </div>
+            )}
+            {found === null ? (
+              <MenuList
+                items={items}
+                onChosen={() => {
+                  close(true);
                 }}
-                onKeyDown={onFilterKeyDown}
-                autoComplete="off"
-                autoCorrect="off"
-                autoCapitalize="off"
-                spellCheck={false}
-                data-1p-ignore="true"
-                data-lpignore="true"
-                data-bwignore="true"
-                data-form-type="other"
-                className="h-7 w-full rounded-(--radius-control) border border-line bg-surface px-2 outline-none placeholder:text-ink-muted focus:border-accent"
               />
-            </div>
-          )}
-          {found === null ? (
-            <MenuList
-              items={items}
-              onChosen={() => {
-                close(true);
-              }}
-            />
-          ) : found.length === 0 ? (
-            <p className="px-2 py-1.5 text-ink-muted">{filterEmpty}</p>
-          ) : (
-            <MenuList
-              items={found.map(({ item, path }) => ({
-                ...item,
-                separatorBefore: false,
-                context: path.join(" › "),
-              }))}
-              onChosen={() => {
-                close(true);
-              }}
-            />
-          )}
-        </div>
+            ) : found.length === 0 ? (
+              <p className="px-2 py-1.5 text-ink-muted">{filterEmpty}</p>
+            ) : (
+              <MenuList
+                items={found.map(({ item, path }) => ({
+                  ...item,
+                  separatorBefore: false,
+                  context: path.join(" › "),
+                }))}
+                onChosen={() => {
+                  close(true);
+                }}
+              />
+            )}
+          </div>
+        </SheetContext.Provider>
       )}
     </div>
   );
@@ -481,6 +510,7 @@ function MenuEntry({
   const descriptionId = useId();
   const badges = item.badges ?? [];
   const sub = item.items;
+  const sheet = useContext(SheetContext);
 
   function subEntries(): HTMLElement[] {
     return [
@@ -539,7 +569,9 @@ function MenuEntry({
       // The submenu is inside this element: entering it, through the strip that
       // joins it to the entry, counts as staying here.
       onPointerEnter={() => {
-        onHover();
+        // A sheet opens its submenus by a tap alone: a touch enters the entry
+        // just before it taps it.
+        if (!sheet) onHover();
         onHint(item.description ?? null);
       }}
       onPointerLeave={() => {
@@ -567,7 +599,9 @@ function MenuEntry({
         }}
         onClick={() => {
           if (sub !== undefined) {
-            openSub(true);
+            // In a sheet, the entry folds its submenu again.
+            if (sheet && open) setOpen(false);
+            else openSub(true);
             return;
           }
           onChosen();
@@ -580,7 +614,7 @@ function MenuEntry({
             openSub(true);
           }
         }}
-        className={`${ITEM} ${item.danger === true ? "text-state-down" : ""}`}
+        className={`${ITEM} ${sheet ? "min-h-11" : ""} ${item.danger === true ? "text-state-down" : ""}`}
       >
         {item.icon}
         <span className="flex flex-1 flex-wrap items-center gap-x-1.5">
@@ -605,14 +639,30 @@ function MenuEntry({
           ))}
         </span>
 
-        {sub !== undefined && <CaretRightIcon className="h-3.5 w-3.5 text-ink-muted" />}
+        {sub !== undefined && (
+          <CaretRightIcon
+            className={`h-3.5 w-3.5 text-ink-muted transition-transform ${sheet && open ? "rotate-90" : ""}`}
+          />
+        )}
       </button>
       {item.description !== undefined && (
         <span id={descriptionId} className="sr-only">
           {item.description}
         </span>
       )}
-      {sub !== undefined && open && (
+      {sub !== undefined && open && sheet && (
+        <div
+          ref={submenu}
+          id={subId}
+          role="menu"
+          aria-label={item.label}
+          onKeyDown={onSubKeyDown}
+          className="ml-4 border-l border-line pl-1"
+        >
+          <MenuList items={sub} onChosen={onChosen} />
+        </div>
+      )}
+      {sub !== undefined && open && !sheet && (
         // A transparent strip over the menu's padding and border and the gap beside
         // it: the pointer goes from the entry to the submenu without leaving either.
         <div className="absolute -top-1 left-full z-40 pt-1 pl-2">

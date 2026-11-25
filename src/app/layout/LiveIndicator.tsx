@@ -120,7 +120,8 @@ export function LiveIndicator() {
       )}
       {/* The words in one cell, the others hidden: the button keeps the width of
           the longest, and the top bar does not shift when the state changes. */}
-      <span className="grid">
+      {/* The dot alone on a phone: its title, and its tint, tell the state. */}
+      <span className="grid max-md:sr-only">
         {STATES.map((each) =>
           each === shown ? (
             <span key={each} role="status" className="col-start-1 row-start-1">

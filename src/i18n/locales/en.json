@@ -966,7 +966,10 @@
     "outsidePattern": "does not match the pattern",
     "outsidePatternHint": "This value does not match the pattern {{pattern}} set for this attribute. It stays as it is; changing it means typing a value that matches.",
     "patternHint": "The value must match the pattern {{pattern}}, as a whole.",
-    "patternMismatch": "{{field}}: the value must match the pattern {{pattern}}, as a whole."
+    "patternMismatch": "{{field}}: the value must match the pattern {{pattern}}, as a whole.",
+    "hideEmpty": "Hide the empty fields",
+    "showEmpty_one": "Show the {{count}} empty field",
+    "showEmpty_other": "Show the {{count}} empty fields"
   },
   "services": {
     "title": "Services",
@@ -6726,5 +6729,17 @@
       "noMatch": "No event matches the search.",
       "latest": "The latest {{count}} of {{total}} events."
     }
+  },
+  "mobile": {
+    "tabs": {
+      "label": "Main destinations",
+      "home": "Alerts",
+      "nodes": "Nodes",
+      "services": "Services",
+      "requests": "Requests",
+      "more": "More"
+    },
+    "openMenu": "Open the menu",
+    "closeMenu": "Close the menu"
   }
 }

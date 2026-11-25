@@ -1141,3 +1141,12 @@ export function TopologyIcon(props: IconProps) {
     </Svg>
   );
 }
+
+/** Three lines: the menu of a phone, folded in a drawer. */
+export function MenuIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M3 6h18v2H3V6Zm0 5h18v2H3v-2Zm0 5h18v2H3v-2Z" />
+    </Svg>
+  );
+}

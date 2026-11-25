@@ -49,10 +49,14 @@ export function PanelTitle({
   }, [open, currentKey]);
 
   return (
-    <div className="flex min-w-0 flex-1 items-center gap-2">
+    // On a phone, its parts join the header of the panel: the name on the first
+    // line, beside back, the actions on the second one (`SlideOver`).
+    <div className="flex min-w-0 flex-1 items-center gap-2 max-md:contents">
       <ObjectIcon kind={kind} />
-      <h2 className="truncate text-title font-semibold">{title}</h2>
-      {actions !== undefined && <div className="shrink-0">{actions}</div>}
+      <h2 className="truncate text-title font-semibold max-md:min-w-0 max-md:flex-1 max-md:basis-[calc(100%-5.5rem)]">
+        {title}
+      </h2>
+      {actions !== undefined && <div className="shrink-0 max-md:order-last">{actions}</div>}
     </div>
   );
 }

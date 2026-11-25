@@ -966,7 +966,10 @@
     "outsidePattern": "ne correspond pas au motif",
     "outsidePatternHint": "Cette valeur ne correspond pas au motif {{pattern}} fixé pour cet attribut. Elle reste telle quelle ; la changer demande de saisir une valeur qui y correspond.",
     "patternHint": "La valeur doit correspondre en entier au motif {{pattern}}.",
-    "patternMismatch": "{{field}} : la valeur doit correspondre en entier au motif {{pattern}}."
+    "patternMismatch": "{{field}} : la valeur doit correspondre en entier au motif {{pattern}}.",
+    "hideEmpty": "Masquer les champs vides",
+    "showEmpty_one": "Afficher le {{count}} champ vide",
+    "showEmpty_other": "Afficher les {{count}} champs vides"
   },
   "services": {
     "title": "Services",
@@ -6726,5 +6729,17 @@
       "noMatch": "Aucun événement ne correspond à la recherche.",
       "latest": "Les {{count}} derniers de {{total}} événements."
     }
+  },
+  "mobile": {
+    "tabs": {
+      "label": "Destinations principales",
+      "home": "Alertes",
+      "nodes": "Nœuds",
+      "services": "Services",
+      "requests": "Demandes",
+      "more": "Plus"
+    },
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu"
   }
 }

@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
+import { useNarrow } from "@/lib/use-narrow";
 import { useTranslation } from "react-i18next";
 import { PANEL_MIN_WIDTH_ATTR } from "@/components/ui/slide-over-width";
 import { RelatedCount } from "./RelatedCount";
@@ -43,6 +44,18 @@ export function RelatedTileNav({
   layout?: "columns" | "masonry";
 }) {
   const { t } = useTranslation();
+  const narrow = useNarrow();
+  if (narrow)
+    return (
+      <StripTileNav
+        groups={groups}
+        active={active}
+        objectId={objectId}
+        onSelect={onSelect}
+        label={label}
+        propertiesIcon={propertiesIcon}
+      />
+    );
   if (layout === "masonry")
     return (
       <MasonryTileNav
@@ -400,4 +413,77 @@ function twoLineWidth(nav: HTMLElement): number {
     best = Math.min(best, Math.max(line(widths.slice(0, at)), line(widths.slice(at))));
   // One more pixel: the widths are fractional, the panel's is rounded.
   return Math.ceil(best + padding) + 1;
+}
+
+const STRIP_TILE =
+  "flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 whitespace-nowrap text-ink-muted aria-[current=page]:border-accent aria-[current=page]:bg-accent-soft aria-[current=page]:text-ink";
+
+/**
+ * The tiles of a panel on a phone: one row of every tab, the properties first,
+ * which scrolls sideways under the thumb rather than filling half the screen
+ * with boxes; the names of the groups go, their order stays. The tab on display
+ * is scrolled into view.
+ */
+function StripTileNav({
+  groups,
+  active,
+  objectId,
+  onSelect,
+  label,
+  propertiesIcon,
+}: {
+  groups: ResolvedGroup[];
+  active: string;
+  objectId: string | undefined;
+  onSelect: (tab: string | undefined) => void;
+  label: string;
+  propertiesIcon: ReactNode;
+}) {
+  const { t } = useTranslation();
+  const nav = useRef<HTMLElement>(null);
+  useEffect(() => {
+    nav.current
+      ?.querySelector<HTMLElement>("[aria-current=page]")
+      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [active]);
+  const entries = groups.flatMap((group) => group.entries);
+  return (
+    <nav
+      ref={nav}
+      aria-label={label}
+      className="flex [scrollbar-width:none] gap-1.5 overflow-x-auto border-b border-line px-2 py-2 [&::-webkit-scrollbar]:hidden"
+    >
+      <button
+        type="button"
+        aria-current={active === PROPERTIES_TAB ? "page" : undefined}
+        onClick={() => {
+          onSelect(undefined);
+        }}
+        className={STRIP_TILE}
+      >
+        <span className="shrink-0">{propertiesIcon}</span>
+        {t("related.properties")}
+      </button>
+      {entries.map((entry) => {
+        const current = entry.key === active;
+        return (
+          <button
+            key={entry.key}
+            type="button"
+            aria-current={current ? "page" : undefined}
+            onClick={() => {
+              onSelect(entry.key);
+            }}
+            className={STRIP_TILE}
+          >
+            <span className="shrink-0">{entry.icon}</span>
+            {t(entry.labelKey)}
+            {entry.hideCount !== true && (
+              <RelatedCount tab={entry} id={objectId} active={current} />
+            )}
+          </button>
+        );
+      })}
+    </nav>
+  );
 }

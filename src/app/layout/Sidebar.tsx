@@ -10,7 +10,7 @@ import {
   SearchIcon,
   SlidersIcon,
 } from "@/components/ui/icons";
-import { useEffect, useState, type KeyboardEvent } from "react";
+import { useEffect, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useNavCollapsedPref, useNavViewPref } from "@/lib/user-prefs";
 import { labelMatches, normalizeSearch } from "@/lib/label-search";
 import { hasPrivilege, useEffectivePrivileges } from "@/lib/api/effective-privileges";
@@ -120,7 +120,20 @@ function ViewSwitch({ view, onChange }: { view: NavView; onChange: (view: NavVie
  * menu follow, under its name. Enter opens the first entry left, Escape empties the
  * field, the down arrow goes on to the entries.
  */
-export function Sidebar({ open }: { open: boolean }) {
+export function Sidebar({
+  open,
+  drawer = false,
+  header,
+}: {
+  open: boolean;
+  /**
+   * The menu of a phone: a drawer over the page, as high as the screen and as
+   * wide as the drawer, rather than a column beside the views.
+   */
+  drawer?: boolean;
+  /** What the drawer shows over the entries: the tools the top bar of a phone has no room for. */
+  header?: ReactNode;
+}) {
   const { t, i18n } = useTranslation();
   const scroll = useScrollEdges();
   const sections = useNavCollapsedPref();
@@ -258,17 +271,24 @@ export function Sidebar({ open }: { open: boolean }) {
       ref={scroll.ref}
       id="app-sidebar"
       inert={!open}
-      className={`sticky top-0 max-h-[calc(100dvh-2.75rem)] [scrollbar-width:none] self-start overflow-x-hidden overflow-y-auto border-r border-line bg-surface-raised transition-[width] duration-200 ease-out [&::-webkit-scrollbar]:hidden ${
-        open ? "w-52" : "w-0 border-r-0"
-      }`}
+      className={
+        drawer
+          ? "h-full w-full [scrollbar-width:none] overflow-x-hidden overflow-y-auto bg-surface-raised [&::-webkit-scrollbar]:hidden"
+          : `sticky top-0 max-h-[calc(100dvh-2.75rem)] [scrollbar-width:none] self-start overflow-x-hidden overflow-y-auto border-r border-line bg-surface-raised transition-[width] duration-200 ease-out [&::-webkit-scrollbar]:hidden ${
+              open ? "w-52" : "w-0 border-r-0"
+            }`
+      }
     >
       <EdgeFade edge="top" visible={scroll.above} />
       <nav
         aria-label={t("nav.main")}
         aria-keyshortcuts="n"
         onKeyDown={onKeyDown}
-        className="w-52 p-2"
+        className={
+          drawer ? "w-full p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]" : "w-52 p-2"
+        }
       >
+        {header}
         <ViewSwitch view={view} onChange={setView} />
 
         <div className="mb-2 flex h-7 items-center gap-1.5 rounded-(--radius-control) border border-line bg-surface px-2 text-ink-muted focus-within:border-accent">
