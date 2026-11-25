@@ -14,7 +14,7 @@ type IpRow = components["schemas"]["IpRow"];
 
 const text = (prop: keyof IpRow) => (row: IpRow) => {
   const value = row[prop];
-  return value === undefined ? undefined : String(value);
+  return value === undefined || value === null ? undefined : String(value);
 };
 
 const field = (prop: keyof IpRow, format?: (row: IpRow, locale: string) => string | undefined) => ({

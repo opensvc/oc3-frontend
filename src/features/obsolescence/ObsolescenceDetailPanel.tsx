@@ -11,7 +11,7 @@ type ObsolescenceSettingRow = components["schemas"]["ObsolescenceSettingRow"];
 
 const text = (prop: keyof ObsolescenceSettingRow) => (row: ObsolescenceSettingRow) => {
   const value = row[prop];
-  return value === undefined ? undefined : String(value);
+  return value === undefined || value === null ? undefined : String(value);
 };
 
 /**

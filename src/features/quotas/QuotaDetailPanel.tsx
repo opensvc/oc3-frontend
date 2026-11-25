@@ -77,7 +77,9 @@ function QuotaDetail({
   onDeleted: () => void;
 }) {
   const { t } = useTranslation();
-  const size = (mib: number | undefined) => formatCapacityMiB(mib, locale) || "0";
+  // A size never reported (null) is unknown, not 0.
+  const size = (mib: number | null | undefined) =>
+    mib === null ? "—" : formatCapacityMiB(mib, locale) || "0";
   const reservable = row.dg_reservable ?? 0;
   return (
     <div className="flex flex-col gap-5">

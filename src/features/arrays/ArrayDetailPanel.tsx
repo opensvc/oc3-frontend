@@ -151,7 +151,8 @@ function ArrayProxies({ arrayId }: { arrayId: string }) {
 function ArrayDiskgroups({ arrayId }: { arrayId: string }) {
   const { t } = useTranslation();
   const dgs = useArrayDiskgroups(arrayId);
-  const size = (v: number | undefined) => (v === undefined ? null : v.toLocaleString());
+  const size = (v: number | null | undefined) =>
+    v === undefined || v === null ? null : v.toLocaleString();
   const columns: RelatedColumn<DiskGroupRow>[] = [
     { key: "dg_name", label: t("arrays.dg.dg_name"), render: (row) => row.dg_name, grow: true },
     {

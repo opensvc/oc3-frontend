@@ -20,7 +20,7 @@ type FiltersetRow = components["schemas"]["FiltersetRow"];
 
 const text = (prop: keyof FiltersetRow) => (row: FiltersetRow) => {
   const value = row[prop];
-  return value === undefined ? undefined : String(value);
+  return value === undefined || value === null ? undefined : String(value);
 };
 
 /** The name and the statistics type can be edited; the rest is kept by the collector. */

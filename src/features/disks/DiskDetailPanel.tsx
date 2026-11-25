@@ -10,7 +10,7 @@ type DiskRow = components["schemas"]["DiskRow"];
 
 const text = (prop: keyof DiskRow) => (row: DiskRow) => {
   const value = row[prop];
-  return value === undefined ? undefined : String(value);
+  return value === undefined || value === null ? undefined : String(value);
 };
 
 const field = (

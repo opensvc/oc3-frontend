@@ -9,7 +9,7 @@ import type { SaveRow } from "./use-saves";
 
 const text = (prop: keyof SaveRow) => (row: SaveRow) => {
   const value = row[prop];
-  return value === undefined || value === "" ? undefined : String(value);
+  return value === undefined || value === null || value === "" ? undefined : String(value);
 };
 
 const field = (

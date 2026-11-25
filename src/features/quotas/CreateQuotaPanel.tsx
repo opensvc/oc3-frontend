@@ -46,7 +46,9 @@ export function CreateQuotaPanel({
   const existing = useDiskGroupQuotas(arrayId, dgId);
   const current = existing.data?.find((q) => q.app === app);
   const mib = sizeMiB(value);
-  const size = (n: number | undefined) => formatCapacityMiB(n, i18n.language) || "0";
+  // A size never reported (null) is unknown, not 0.
+  const size = (n: number | null | undefined) =>
+    n === null ? "—" : formatCapacityMiB(n, i18n.language) || "0";
   // What the disk group can still reserve once this quota is given: the one the
   // application has there is replaced, not added to.
   const reservable =

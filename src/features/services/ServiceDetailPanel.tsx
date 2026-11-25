@@ -28,7 +28,7 @@ type ServiceRow = components["schemas"]["ServiceRow"];
 
 const text = (prop: keyof ServiceRow) => (row: ServiceRow) => {
   const value = row[prop];
-  return value === undefined ? undefined : String(value);
+  return value === undefined || value === null ? undefined : String(value);
 };
 
 const date = (prop: keyof ServiceRow) => (row: ServiceRow) => {
