@@ -3635,7 +3635,42 @@
     "sectionModified_one": "{{count}} object with unsaved changes",
     "sectionModified_other": "{{count}} objects with unsaved changes",
     "publicTitle": "Public: listed on its own and attachable.",
-    "privateTitle": "Private: only reachable through the rulesets that include it."
+    "privateTitle": "Private: only reachable through the rulesets that include it.",
+    "try": {
+      "open": "Try on a node…",
+      "help": "Runs the object of the class on this value as the draft holds it, committed or not, on the node chosen: nothing is attached nor changed there. Apply the form to the draft first to try the value being edited.",
+      "node": "Node",
+      "chooseNode": "Choose a node",
+      "action": "Action",
+      "actions": {
+        "check": "Check",
+        "fixable": "Fixable"
+      },
+      "run": "Try",
+      "cancel": "Cancel",
+      "close": "Close",
+      "noValue": "The variable has no value to try yet.",
+      "phase": {
+        "queued": "queued",
+        "running": "running",
+        "cancelled": "cancelled",
+        "stopped": "stopped"
+      },
+      "phaseHelp": {
+        "queued": "Waiting for the node to take the action, a minute at most for an om3 node.",
+        "running": "The node runs the object.",
+        "cancelled": "The action was cancelled.",
+        "stopped": "No longer followed: the result will be in the action queue."
+      },
+      "verdict": {
+        "ok": "ok",
+        "nok": "nok",
+        "na": "n/a"
+      },
+      "exitCode": "Exit code {{code}}",
+      "timedOut": "No answer from the node after 5 minutes: the result will be in the action queue.",
+      "actionId": "action {{id}}"
+    }
   },
   "bookmarks": {
     "title": "Bookmarks",

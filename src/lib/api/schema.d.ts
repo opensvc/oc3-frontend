@@ -2797,6 +2797,33 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/compliance/try": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+    * @description Try a rule on a node: queue the check, or the fixable test, of the object of
+    *     the class of a variable on that node, the rule as given (a draft of the
+    *     designer, maybe not committed), no moduleset attached and nothing reported to
+    *     the compliance logs. The rule is validated by its class first, on a mock
+    *     host: an invalid rule is refused at once with the message of the class.
+    *     The node runs `om node compliance try` and posts its output and exit code
+    *     (0 ok, 1 nok, 2 n/a) to the action queue entry returned, which GET
+    *     /actions/{id} reads. Requires the CompExec privilege and the responsibility
+    *     for the node, as a compliance check does; om3 nodes only.
+    */
+    post: operations["PostComplianceTry"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/compliance/classes/{name}": {
     parameters: {
       query?: never;
@@ -11769,6 +11796,29 @@ export interface components {
       base: string;
       /** @description The message of the commit */
       message?: string;
+    };
+    ComplianceTry: {
+      /** @description The node, by id or name. */
+      node_id: string;
+      /** @description The class of the variable. */
+      class: string;
+      /** @description The value of the variable, as stored, a json text or a raw string. */
+      value: string;
+      /**
+      * @default check
+      * @enum {string}
+      */
+      action?: "check" | "fixable";
+    };
+    ComplianceTryQueued: {
+      /**
+      * Format: int64
+      * @description The id of the action queue entry.
+      */
+      id: number;
+      command: string;
+      node_id: string;
+      info: string;
     };
     ComplianceClassTest: {
       name: string;
@@ -22926,6 +22976,35 @@ export interface operations {
       400: components["responses"]["400"];
       401: components["responses"]["401"];
       403: components["responses"]["403"];
+      500: components["responses"]["500"];
+    };
+  };
+  PostComplianceTry: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ComplianceTry"];
+      };
+    };
+    responses: {
+      /** @description The action queued. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ComplianceTryQueued"];
+        };
+      };
+      400: components["responses"]["400"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
       500: components["responses"]["500"];
     };
   };

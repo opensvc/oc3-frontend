@@ -3635,7 +3635,42 @@
     "sectionModified_one": "{{count}} objet modifié, non enregistré",
     "sectionModified_other": "{{count}} objets modifiés, non enregistrés",
     "publicTitle": "Public : listé seul et attachable.",
-    "privateTitle": "Privé : accessible seulement par les rulesets qui l'incluent."
+    "privateTitle": "Privé : accessible seulement par les rulesets qui l'incluent.",
+    "try": {
+      "open": "Essayer sur un nœud…",
+      "help": "Exécute l'objet de la classe sur cette valeur telle que le brouillon la tient, validée ou non, sur le nœud choisi : rien n'y est attaché ni modifié. Appliquez d'abord le formulaire au brouillon pour essayer la valeur en cours d'édition.",
+      "node": "Nœud",
+      "chooseNode": "Choisir un nœud",
+      "action": "Action",
+      "actions": {
+        "check": "Vérification",
+        "fixable": "Corrigeable"
+      },
+      "run": "Essayer",
+      "cancel": "Annuler",
+      "close": "Fermer",
+      "noValue": "La variable n'a pas encore de valeur à essayer.",
+      "phase": {
+        "queued": "en file",
+        "running": "en cours",
+        "cancelled": "annulée",
+        "stopped": "arrêtée"
+      },
+      "phaseHelp": {
+        "queued": "En attente de la prise de l'action par le nœud, une minute au plus pour un nœud om3.",
+        "running": "Le nœud exécute l'objet.",
+        "cancelled": "L'action a été annulée.",
+        "stopped": "Plus suivie : le résultat sera dans la file d'actions."
+      },
+      "verdict": {
+        "ok": "ok",
+        "nok": "nok",
+        "na": "n/a"
+      },
+      "exitCode": "Code de sortie {{code}}",
+      "timedOut": "Pas de réponse du nœud après 5 minutes : le résultat sera dans la file d'actions.",
+      "actionId": "action {{id}}"
+    }
   },
   "bookmarks": {
     "title": "Signets",
