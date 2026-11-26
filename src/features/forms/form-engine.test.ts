@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { CANDIDATES_LIMIT, candidatesQuery, legacyFilter } from "./form-engine";
+import {
+  CANDIDATES_LIMIT,
+  candidatesQuery,
+  groupData,
+  legacyFilter,
+  parseDefinition,
+  visibleInputs,
+  type FormDefinition,
+  type GroupState,
+} from "./form-engine";
 
 describe("legacyFilter", () => {
   it("translates the expressions of the historical filters", () => {
@@ -59,6 +68,58 @@ describe("candidatesQuery", () => {
     expect(candidatesQuery({ props: "nodename", limit: "0" })).toEqual({
       props: "nodename",
       limit: "0",
+    });
+  });
+});
+
+describe("groupData of an optional number left empty", () => {
+  function fileForm(dest: string): FormDefinition {
+    const def = parseDefinition({
+      Inputs: [
+        { Id: "path", Type: "string", Mandatory: true },
+        { Id: "mode", Type: "integer" },
+        { Id: "uid", Type: "string or integer" },
+        { Id: "size", Type: "size" },
+        { Id: "index", Type: "integer", Mandatory: true },
+        { Id: "fmt", Type: "text" },
+      ],
+      Outputs: [{ Dest: dest, Format: "dict" }],
+    });
+    if (def === null) throw new Error("no definition");
+    return def;
+  }
+  function data(def: FormDefinition, values: Record<string, unknown>) {
+    const group: GroupState = { values, optionData: {} };
+    return groupData(def, group, visibleInputs(def, group));
+  }
+  const empty = { path: "/etc/motd", mode: "", uid: "", size: "", index: "", fmt: "" };
+
+  it("leaves it out of the rule of a compliance variable, a class leaving that property alone", () => {
+    expect(data(fileForm("compliance variable"), empty)).toEqual({
+      path: "/etc/motd",
+      index: 0,
+      fmt: "",
+    });
+  });
+
+  it("keeps a 0 typed, and a number given", () => {
+    expect(
+      data(fileForm("compliance variable"), { ...empty, mode: "0", uid: "root", size: "1k" }),
+    ).toEqual({ path: "/etc/motd", mode: 0, uid: "root", size: 1024, index: 0, fmt: "" });
+    expect(data(fileForm("compliance variable"), { ...empty, mode: 640, uid: 0 })).toMatchObject({
+      mode: 640,
+      uid: 0,
+    });
+  });
+
+  it("is 0 for the other destinations, as convert_size() made it", () => {
+    expect(data(fileForm("script"), empty)).toEqual({
+      path: "/etc/motd",
+      mode: 0,
+      uid: 0,
+      size: 0,
+      index: 0,
+      fmt: "",
     });
   });
 });

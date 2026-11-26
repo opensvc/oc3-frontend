@@ -64,6 +64,8 @@ export interface FormInput {
 
 export interface FormOutputShape {
   format: string;
+  /** Where the data goes: "compliance variable" for the rule of a variable. */
+  dest: string;
   template: string;
   /** Key naming the entries of a "dict of dict" output. */
   key: string;
@@ -215,6 +217,7 @@ export function parseDefinition(raw: unknown): FormDefinition | null {
       ? null
       : {
           format: isRecord(first) ? str(first.Format) || "dict" : "dict",
+          dest: isRecord(first) ? str(first.Dest) : "",
           template: isRecord(first) ? str(first.Template) : "",
           key: isRecord(first) ? str(first.Key) : "",
           embedKey: isRecord(first) ? bool(first.EmbedKey) : false,
@@ -724,6 +727,21 @@ function forcedKey(keyDef: string, optionData: unknown): [string, string] {
   return [name, value];
 }
 
+/** The types whose empty text convertSize() turns into 0. */
+const NUMERIC_TYPES = new Set(["integer", "size", "string or integer"]);
+
+/**
+ * Whether an input is left out of the rule of a compliance variable: an
+ * optional number left empty. As convert_size() did, an empty number is 0
+ * elsewhere, but to a class 0 is a value (mode 0000, uid root) and an absent
+ * key the property it leaves alone.
+ */
+function omitsEmpty(def: FormDefinition, input: FormInput, val: InputValue): boolean {
+  if (def.output?.dest !== "compliance variable") return false;
+  if (input.mandatory || !NUMERIC_TYPES.has(input.type)) return false;
+  return val === undefined || val === null || (typeof val === "string" && val.trim() === "");
+}
+
 /** Values of one group of inputs, and the rows chosen in their candidates. */
 export interface GroupState {
   values: Record<string, InputValue>;
@@ -749,6 +767,7 @@ export function groupData(
       if (!input.hidden) continue;
       if (input.condition !== null && !conditionsHold(input, data)) continue;
     }
+    if (omitsEmpty(def, input, group.values[input.id])) continue;
     const val = convertedValue(input, group.values[input.id]);
     const optionData = group.optionData[input.id];
     if (input.keys.length > 0) {
