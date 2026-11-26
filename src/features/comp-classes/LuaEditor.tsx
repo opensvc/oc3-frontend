@@ -10,6 +10,8 @@ import {
   syntaxHighlighting,
 } from "@codemirror/language";
 import { lua } from "@codemirror/legacy-modes/mode/lua";
+import { python } from "@codemirror/legacy-modes/mode/python";
+import { shell } from "@codemirror/legacy-modes/mode/shell";
 import { highlightSelectionMatches, search, searchKeymap } from "@codemirror/search";
 import { EditorSelection, EditorState } from "@codemirror/state";
 import {
@@ -92,6 +94,11 @@ const theme = EditorView.theme({
   },
 });
 
+/** The languages the editor colours: Lua for the classes, shell and Python for the form scripts. */
+export type EditorLanguage = "lua" | "shell" | "python";
+
+const MODES = { lua, shell, python } as const;
+
 /** A line of the source to show: seq changes on each request, the same line asked again. */
 export interface JumpTarget {
   line: number;
@@ -99,10 +106,10 @@ export interface JumpTarget {
 }
 
 /**
- * The source of a Lua class, in a code editor: line numbers, colours, the
- * brackets matched and closed, indentation by two spaces (Tab), search
- * (Ctrl-F), undo. Ctrl-S calls onSave. Loaded on its own, with the class
- * page.
+ * A source in a code editor: line numbers, colours, the brackets matched and
+ * closed, indentation by two spaces (Tab), search (Ctrl-F), undo. Ctrl-S
+ * calls onSave. Lua by default, a class; shell or Python, a form script.
+ * Loaded on its own, with the class and form script pages.
  */
 export default function LuaEditor({
   value,
@@ -111,6 +118,7 @@ export default function LuaEditor({
   readOnly = false,
   jump,
   label,
+  language = "lua",
 }: {
   value: string;
   onChange?: (value: string) => void;
@@ -118,6 +126,7 @@ export default function LuaEditor({
   readOnly?: boolean;
   jump?: JumpTarget;
   label: string;
+  language?: EditorLanguage;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
@@ -143,7 +152,7 @@ export default function LuaEditor({
           autocompletion({ activateOnTyping: false }),
           highlightSelectionMatches(),
           search({ top: false }),
-          StreamLanguage.define(lua),
+          StreamLanguage.define(MODES[language]),
           syntaxHighlighting(highlight),
           indentUnit.of("  "),
           EditorState.tabSize.of(2),
@@ -176,9 +185,9 @@ export default function LuaEditor({
       v.destroy();
       view.current = null;
     };
-    // Made once: the value follows below, the read-only state does not change.
+    // Made again for another mode only: the value follows below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [readOnly, label]);
+  }, [readOnly, label, language]);
 
   // A value changed from outside, a class reloaded say: the document follows.
   useEffect(() => {

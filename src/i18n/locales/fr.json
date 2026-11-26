@@ -76,6 +76,7 @@
     "orchestrations": "Workflows",
     "orchestrationRuns": "Exécutions",
     "formConnectors": "Connecteurs de formulaires",
+    "formScripts": "Scripts de formulaires",
     "compModules": "Modules",
     "compClasses": "Classes",
     "quotas": "Quotas disques",
@@ -2866,7 +2867,10 @@
       "failed": "terminée en erreur (code {{code}})",
       "running": "en cours ({{status}})",
       "noLog": "Rien de journalisé.",
-      "data": "Données renvoyées"
+      "data": "Données renvoyées",
+      "stop": "Arrêter les scripts",
+      "stopping": "Arrêt…",
+      "nothingToStop": "Aucun script de cette demande ne tourne."
     },
     "empty": "Aucun formulaire ne vous est proposé.",
     "folderCount_one": "{{count}} formulaire",
@@ -6750,5 +6754,96 @@
     },
     "openMenu": "Ouvrir le menu",
     "closeMenu": "Fermer le menu"
+  },
+  "formScripts": {
+    "title": "Scripts de formulaires",
+    "new": "Nouveau script",
+    "intro": "Les scripts que lancent les outputs script des formulaires, dans les form runners du collector, jamais dans son serveur. Un Manager les écrit, chaque modification est un commit du catalogue ; un output de formulaire en désigne un par Script, éventuellement à une révision (nom@révision). Ils tournent avec un environnement propre et sont tués au-delà de leur timeout.",
+    "fields": {
+      "name": "Nom",
+      "runtime": "Runtime",
+      "timeout": "Timeout",
+      "description": "Description",
+      "content": "Contenu",
+      "message": "Message du commit",
+      "changed_date": "Modifié",
+      "changed_author": "Modifié par",
+      "changed_subject": "Dernière modification"
+    },
+    "form": {
+      "new": "nouveau script",
+      "badName": "Un nom commence par une lettre minuscule, puis des lettres minuscules, chiffres, _ ou -, 64 au plus.",
+      "badTimeout": "Un timeout est une durée, comme 30s, 2m ou 1m30s, ou vide pour la limite du collector.",
+      "timeoutPlaceholder": "la limite du collector",
+      "notText": "Le contenu est binaire : son runtime est binary.",
+      "runtimeHint": "sh, bash et python3 lancent le script par l’interpréteur du form runner ; binary le lance lui-même, un exécutable statique. Le timeout vaut au plus server.forms.script_timeout.",
+      "addMessage": "ajout de {{name}}",
+      "updateMessage": "modification de {{name}}"
+    },
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "create": "Ajouter au catalogue",
+    "delete": "Supprimer",
+    "deleting": "Suppression…",
+    "deleteQuestion": "Supprimer le script {{name}} du catalogue ? Un script lancé par un output de formulaire n’est pas supprimé ; l’historique le garde.",
+    "modified": "modifié",
+    "unsaved": "Les modifications du script ne sont pas enregistrées. Quitter la page ?",
+    "reload": "Recharger le script",
+    "upload": "Remplacer par un fichier :",
+    "editorHint": "Ctrl-S enregistre. L'entrée, en json, est sur stdin (data, output_id, results...) ; les données, l'id de la sortie et les résultats des sorties précédentes sont aussi les arguments. Un json écrit sur le descripteur 3 est la donnée que renvoie la sortie.",
+    "readOnlyHint": "Lecture seule : les Managers écrivent les scripts.",
+    "binary": {
+      "none": "Pas de contenu : envoyer l’exécutable.",
+      "size": "Un binaire de {{size}} octets.",
+      "hint": "Un binaire n’est pas affiché : le remplacer en envoyant un fichier.",
+      "upload": "Remplacer en envoyant un fichier :"
+    },
+    "atRevision": "Le script tel qu’il était à la révision {{revision}}, en lecture seule.",
+    "isCurrent": "C’est la version actuelle.",
+    "backToCurrent": "Revenir à la version actuelle",
+    "restore": "Restaurer cette version",
+    "restoring": "Restauration…",
+    "restoreQuestion": "Restaurer {{name}} tel qu’il était à {{revision}} ? Un nouveau commit ; l’historique garde chaque version.",
+    "history_one": "Historique, {{count}} modification",
+    "history_other": "Historique, {{count}} modifications",
+    "current": "version actuelle",
+    "view": "Voir cette version",
+    "viewOrRestore": "Voir ou restaurer cette version",
+    "usage": {
+      "title": "Lancé par",
+      "none": "Aucun output de formulaire ne lance ce script.",
+      "pinned": "à la révision {{revision}}"
+    },
+    "import": {
+      "open": "Importer depuis les outputs Path",
+      "title": "Importer les scripts des outputs Path",
+      "intro": "Les outputs qui lancent un script par Path, comme l’ancien collector : chaque script d’un répertoire autorisé devient un script du catalogue, son runtime lu sur sa première ligne, et les outputs le désignent par Script. Vérifier d’abord : rien ne change avant l’application.",
+      "check": "Vérifier",
+      "checking": "Vérification…",
+      "apply": "Importer",
+      "applying": "Import…",
+      "close": "Fermer",
+      "dryRunDone": "Ce que ferait l’import :",
+      "done": "Importé.",
+      "nothing": "Aucun output ne lance de script par Path.",
+      "scripts": "Scripts",
+      "outputs": "Outputs",
+      "errors": "Outputs laissés",
+      "existing": "déjà dans le catalogue"
+    },
+    "grants": {
+      "title": "Droits",
+      "hosts": "Hôtes joignables, un par ligne",
+      "networks": "Réseaux privés où ils peuvent se résoudre",
+      "connectors": "Connecteurs de formulaires, leur url et leurs secrets",
+      "api": "Un jeton du demandeur pour l'API du collector",
+      "badHosts": "Pas un hôte : {{hosts}}. Un nom, nom:port ou *.domaine.",
+      "hint": "Un form runner ne laisse le script joindre que ces hôtes, par son proxy de sortie (HTTPS_PROXY), 80 et 443 sans port, plus les hôtes des connecteurs et de l'API. Les secrets des connecteurs sont dans le fichier json $OC3_FORM_SECRETS ; le jeton est $OC3_API_TOKEN, pour $OC3_API_URL, valable le temps de l'exécution."
+    },
+    "runners": {
+      "none": "aucun form runner en vie : les sorties script échouent",
+      "runner": "{{slots}} emplacements, {{runtimes}}",
+      "title": "Form runners"
+    }
   }
 }

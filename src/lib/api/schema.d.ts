@@ -2755,20 +2755,20 @@ export interface paths {
       cookie?: never;
     };
     /**
-    * @description The classes of the compliance objects the om3 agents run: the builtin ones,
-    *     shipped with the collector, and those of the collector, written in its class
-    *     editor and kept in the modules repository under com.opensvc/classes/. A class
-    *     of the collector the archive leaves out (a builtin class took its name, say)
-    *     tells why in error.
-    */
+     * @description The classes of the compliance objects the om3 agents run: the builtin ones,
+     *     shipped with the collector, and those of the collector, written in its class
+     *     editor and kept in the modules repository under com.opensvc/classes/. A class
+     *     of the collector the archive leaves out (a builtin class took its name, say)
+     *     tells why in error.
+     */
     get: operations["GetComplianceClasses"];
     put?: never;
     /**
-    * @description Create a class of the collector, in a commit authored by the user. The class
-    *     loads, its name and aliases are none of a builtin class or of another class
-    *     of the collector, and its tests pass on mock hosts, or it is refused (400).
-    *     Requires the CompManager privilege. Logged.
-    */
+     * @description Create a class of the collector, in a commit authored by the user. The class
+     *     loads, its name and aliases are none of a builtin class or of another class
+     *     of the collector, and its tests pass on mock hosts, or it is refused (400).
+     *     Requires the CompManager privilege. Logged.
+     */
     post: operations["PostComplianceClasses"];
     delete?: never;
     options?: never;
@@ -2786,10 +2786,10 @@ export interface paths {
     get?: never;
     put?: never;
     /**
-    * @description Check a class as it would be saved and run its tests on mock hosts, nothing
-    *     written: the report says why it does not load, or the result of each test.
-    *     Requires the CompManager privilege.
-    */
+     * @description Check a class as it would be saved and run its tests on mock hosts, nothing
+     *     written: the report says why it does not load, or the result of each test.
+     *     Requires the CompManager privilege.
+     */
     post: operations["PostComplianceClassesTest"];
     delete?: never;
     options?: never;
@@ -2807,16 +2807,16 @@ export interface paths {
     get?: never;
     put?: never;
     /**
-    * @description Try a rule on a node: queue the check, or the fixable test, of the object of
-    *     the class of a variable on that node, the rule as given (a draft of the
-    *     designer, maybe not committed), no moduleset attached and nothing reported to
-    *     the compliance logs. The rule is validated by its class first, on a mock
-    *     host: an invalid rule is refused at once with the message of the class.
-    *     The node runs `om node compliance try` and posts its output and exit code
-    *     (0 ok, 1 nok, 2 n/a) to the action queue entry returned, which GET
-    *     /actions/{id} reads. Requires the CompExec privilege and the responsibility
-    *     for the node, as a compliance check does; om3 nodes only.
-    */
+     * @description Try a rule on a node: queue the check, or the fixable test, of the object of
+     *     the class of a variable on that node, the rule as given (a draft of the
+     *     designer, maybe not committed), no moduleset attached and nothing reported to
+     *     the compliance logs. The rule is validated by its class first, on a mock
+     *     host: an invalid rule is refused at once with the message of the class.
+     *     The node runs `om node compliance try` and posts its output and exit code
+     *     (0 ok, 1 nok, 2 n/a) to the action queue entry returned, which GET
+     *     /actions/{id} reads. Requires the CompExec privilege and the responsibility
+     *     for the node, as a compliance check does; om3 nodes only.
+     */
     post: operations["PostComplianceTry"];
     delete?: never;
     options?: never;
@@ -2832,24 +2832,24 @@ export interface paths {
       cookie?: never;
     };
     /**
-    * @description A class with its source: a builtin class, or a class of the collector with
-    *     its history.
-    */
+     * @description A class with its source: a builtin class, or a class of the collector with
+     *     its history.
+     */
     get: operations["GetComplianceClass"];
     /**
-    * @description Replace the source of a class of the collector, in a commit authored by the
-    *     user, checked and tested as a creation. base is the revision the change was
-    *     made from: the class changed since is a 412. A builtin class is not changed:
-    *     copy it under another name. Requires the CompManager privilege. Logged.
-    */
+     * @description Replace the source of a class of the collector, in a commit authored by the
+     *     user, checked and tested as a creation. base is the revision the change was
+     *     made from: the class changed since is a 412. A builtin class is not changed:
+     *     copy it under another name. Requires the CompManager privilege. Logged.
+     */
     put: operations["PutComplianceClass"];
     post?: never;
     /**
-    * @description Remove a class of the collector, in a commit authored by the user: the next
-    *     archive no longer brings it, and the modules running it fail. base is the
-    *     revision the change was made from. Requires the CompManager privilege.
-    *     Logged.
-    */
+     * @description Remove a class of the collector, in a commit authored by the user: the next
+     *     archive no longer brings it, and the modules running it fail. base is the
+     *     revision the change was made from. Requires the CompManager privilege.
+     *     Logged.
+     */
     delete: operations["DeleteComplianceClass"];
     options?: never;
     head?: never;
@@ -4642,6 +4642,128 @@ export interface paths {
     get: operations["GetFiltersetUsage"];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/form_scripts": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description The catalog of the form scripts. For the Managers and the FormsManagers. */
+    get: operations["GetFormScripts"];
+    put?: never;
+    /** @description Add a script to the catalog. Requires the Manager privilege. Logged. */
+    post: operations["PostFormScripts"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/form_scripts/{name}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description A script of the catalog with its content and history, now or at a revision. */
+    get: operations["GetFormScript"];
+    /** @description Replace the manifest and the content of a script, from its revision base. Requires the Manager privilege. Logged. */
+    put: operations["PutFormScript"];
+    post?: never;
+    /** @description Remove a script no form output runs, last changed at base. Requires the Manager privilege. Logged. */
+    delete: operations["DeleteFormScript"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/form_scripts/{name}/restore": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** @description Restore a script as it was at a revision, in a new commit. Requires the Manager privilege. Logged. */
+    post: operations["PostFormScriptRestore"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/form_scripts/{name}/usage": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description The outputs of the forms running the script. */
+    get: operations["GetFormScriptUsage"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/form_scripts_runners": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description The form runners alive, which run the form scripts. */
+    get: operations["GetFormScriptsRunners"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/form_output_results/{results_id}/cancel": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** @description Stop the scripts a submission runs. */
+    post: operations["PostFormOutputResultsCancel"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/form_scripts_import": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** @description Move the scripts the outputs run by Path into the catalog. Requires the Manager privilege. Logged. */
+    post: operations["PostFormScriptsImport"];
     delete?: never;
     options?: never;
     head?: never;
@@ -11805,16 +11927,16 @@ export interface components {
       /** @description The value of the variable, as stored, a json text or a raw string. */
       value: string;
       /**
-      * @default check
-      * @enum {string}
-      */
+       * @default check
+       * @enum {string}
+       */
       action?: "check" | "fixable";
     };
     ComplianceTryQueued: {
       /**
-      * Format: int64
-      * @description The id of the action queue entry.
-      */
+       * Format: int64
+       * @description The id of the action queue entry.
+       */
       id: number;
       command: string;
       node_id: string;
@@ -12484,6 +12606,141 @@ export interface components {
       data?: {
         [key: string]: unknown;
       };
+    };
+    /** @description A script of the catalog of the form scripts. */
+    FormScript: {
+      /** @description The hosts the script may connect to through the egress proxy of the form runner, name, name:port or *.domain; 80 and 443 without a port. */
+      hosts?: string[];
+      /** @description The private networks, in CIDR notation, the hosts may resolve to. */
+      networks?: string[];
+      /** @description The form connectors whose url and secrets the script gets, in the file $OC3_FORM_SECRETS, their hosts allowed. */
+      connectors?: string[];
+      /** @description The script gets a token of the submitter for the collector API, $OC3_API_TOKEN, valid while it runs, and $OC3_API_URL. */
+      api?: boolean;
+      changed?: components["schemas"]["ComplianceModuleCommit"];
+      description?: string;
+      name: string;
+      /** @enum {string} */
+      runtime: "sh" | "bash" | "python3" | "binary";
+      /** @description How long it may run, a duration as 30s or 2m; server.forms.script_timeout when empty, and at most that. */
+      timeout?: string;
+    };
+    FormScriptList: {
+      data: components["schemas"]["FormScript"][];
+    };
+    /** @description A script with its content, as it is at commit. */
+    FormScriptDetail: {
+      /** @description The hosts the script may connect to through the egress proxy of the form runner, name, name:port or *.domain; 80 and 443 without a port. */
+      hosts?: string[];
+      /** @description The private networks, in CIDR notation, the hosts may resolve to. */
+      networks?: string[];
+      /** @description The form connectors whose url and secrets the script gets, in the file $OC3_FORM_SECRETS, their hosts allowed. */
+      connectors?: string[];
+      /** @description The script gets a token of the submitter for the collector API, $OC3_API_TOKEN, valid while it runs, and $OC3_API_URL. */
+      api?: boolean;
+      changed?: components["schemas"]["ComplianceModuleCommit"];
+      /** @description The commit read, the head of the catalog or the revision asked. */
+      commit: string;
+      content: string;
+      description?: string;
+      /**
+       * @description text, or base64 for a content that is not text.
+       * @enum {string}
+       */
+      encoding: "text" | "base64";
+      history: components["schemas"]["ComplianceModuleCommit"][];
+      name: string;
+      /** @description The last commit that changed the script, up to commit; the base of a change. */
+      revision: string;
+      /** @enum {string} */
+      runtime: "sh" | "bash" | "python3" | "binary";
+      timeout?: string;
+    };
+    FormScriptsCancel: {
+      /** @description How many running scripts were told to stop. */
+      cancelled: number;
+    };
+    FormScriptsRunner: {
+      /** Format: date-time */
+      at?: string;
+      id: string;
+      runtimes: string[];
+      slots: number;
+      version?: string;
+    };
+    FormScriptsRunners: {
+      runners: components["schemas"]["FormScriptsRunner"][];
+    };
+    /** @description A script to add (name) or to change (base). */
+    FormScriptWrite: {
+      /** @description The hosts the script may connect to through the egress proxy of the form runner, name, name:port or *.domain; 80 and 443 without a port. */
+      hosts?: string[];
+      /** @description The private networks, in CIDR notation, the hosts may resolve to. */
+      networks?: string[];
+      /** @description The form connectors whose url and secrets the script gets, in the file $OC3_FORM_SECRETS, their hosts allowed. */
+      connectors?: string[];
+      /** @description The script gets a token of the submitter for the collector API, $OC3_API_TOKEN, valid while it runs, and $OC3_API_URL. */
+      api?: boolean;
+      /** @description The revision a change was made from. */
+      base?: string;
+      content: string;
+      description?: string;
+      /** @enum {string} */
+      encoding?: "text" | "base64";
+      /** @description The message of the commit. */
+      message?: string;
+      /** @description The name of a script added, a lowercase letter then lowercase letters, digits, _ or -. */
+      name?: string;
+      /** @enum {string} */
+      runtime: "sh" | "bash" | "python3" | "binary";
+      timeout?: string;
+    };
+    FormScriptRestore: {
+      base: string;
+      message?: string;
+      revision: string;
+    };
+    /** @description An output of a form running the script. */
+    FormScriptUsage: {
+      /** Format: int64 */
+      form_id: number;
+      form_name: string;
+      output_id: string;
+      /** @description The revision the output sets, none for the head. */
+      revision?: string;
+    };
+    FormScriptUsageList: {
+      data: components["schemas"]["FormScriptUsage"][];
+    };
+    FormScriptsImport: {
+      dry_run?: boolean;
+    };
+    FormScriptsImportReport: {
+      dry_run: boolean;
+      /** @description The outputs left, and why. */
+      errors: {
+        error: string;
+        /** Format: int64 */
+        form_id: number;
+        form_name: string;
+        output_id: string;
+      }[];
+      /** @description The outputs changed to name their script. */
+      outputs: {
+        /** Format: int64 */
+        form_id: number;
+        form_name: string;
+        output_id: string;
+        script: string;
+      }[];
+      /** @description The scripts added to the catalog, or that would be. */
+      scripts: {
+        /** @description The catalog had the script, same content. */
+        existing?: boolean;
+        path: string;
+        runtime: string;
+        script: string;
+      }[];
     };
     FormConnector: {
       auth: components["schemas"]["FormConnectorAuth"];
@@ -29175,6 +29432,306 @@ export interface operations {
         };
       };
       404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  GetFormScripts: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FormScriptList"];
+        };
+      };
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      500: components["responses"]["500"];
+    };
+  };
+  PostFormScripts: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FormScriptWrite"];
+      };
+    };
+    responses: {
+      /** @description The script as added. */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FormScriptDetail"];
+        };
+      };
+      400: components["responses"]["400"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      409: components["responses"]["409"];
+      500: components["responses"]["500"];
+    };
+  };
+  GetFormScript: {
+    parameters: {
+      query?: {
+        /** @description A commit of the catalog, the script as it was then. */
+        revision?: string;
+      };
+      header?: never;
+      path: {
+        name: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FormScriptDetail"];
+        };
+      };
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  PutFormScript: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        name: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FormScriptWrite"];
+      };
+    };
+    responses: {
+      /** @description The script as changed. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FormScriptDetail"];
+        };
+      };
+      400: components["responses"]["400"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      /** @description The script changed since the revision given, base. */
+      412: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      500: components["responses"]["500"];
+    };
+  };
+  DeleteFormScript: {
+    parameters: {
+      query: {
+        base: string;
+      };
+      header?: never;
+      path: {
+        name: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Removed. */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      400: components["responses"]["400"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      409: components["responses"]["409"];
+      /** @description The script changed since the revision given, base. */
+      412: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      500: components["responses"]["500"];
+    };
+  };
+  PostFormScriptRestore: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        name: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FormScriptRestore"];
+      };
+    };
+    responses: {
+      /** @description The script as restored. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FormScriptDetail"];
+        };
+      };
+      400: components["responses"]["400"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      /** @description The script changed since the revision given, base. */
+      412: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      500: components["responses"]["500"];
+    };
+  };
+  GetFormScriptUsage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        name: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FormScriptUsageList"];
+        };
+      };
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      500: components["responses"]["500"];
+    };
+  };
+  GetFormScriptsRunners: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FormScriptsRunners"];
+        };
+      };
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      500: components["responses"]["500"];
+    };
+  };
+  PostFormOutputResultsCancel: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        results_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The scripts told to stop. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FormScriptsCancel"];
+        };
+      };
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  PostFormScriptsImport: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FormScriptsImport"];
+      };
+    };
+    responses: {
+      /** @description The report. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FormScriptsImportReport"];
+        };
+      };
+      400: components["responses"]["400"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
       500: components["responses"]["500"];
     };
   };

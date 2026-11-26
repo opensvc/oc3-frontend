@@ -47,6 +47,7 @@ export type MenuId =
   | "adm-sysreport"
   | "adm-scheduler"
   | "adm-form-connectors"
+  | "adm-form-scripts"
   | "adm-ai-resources"
   | "adm-ai-skills"
   | "adm-notifications"
@@ -106,6 +107,7 @@ export interface NavEntry {
     | "/sysreport-access"
     | "/scheduler"
     | "/form-connectors"
+    | "/form-scripts"
     | "/ai-resources"
     | "/ai-skills"
     | "/notifications"
@@ -486,6 +488,15 @@ export const NAV_CATEGORIES: NavCategory[] = [
         to: "/forms",
         menuId: "adm-forms",
         labelKey: "nav.forms",
+        icon: "form",
+        privileges: ["FormsManager"],
+      },
+      // The scripts the form outputs run on the collector: the FormsManagers
+      // read them to pick one, the Managers write them, as the api.
+      {
+        to: "/form-scripts",
+        menuId: "adm-form-scripts",
+        labelKey: "nav.formScripts",
         icon: "form",
         privileges: ["FormsManager"],
       },

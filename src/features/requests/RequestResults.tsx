@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { cancelFormScripts } from "@/features/form-scripts/form-scripts-api";
 import { api } from "@/lib/api/client";
 import { problemText } from "@/lib/api/problem";
 
@@ -84,6 +86,26 @@ export function RequestResults({
   const results = parseResults(query.data);
   const done = results.status === "COMPLETED";
   const failed = done && results.returncode !== 0;
+  const [stopping, setStopping] = useState(false);
+  const [stopNote, setStopNote] = useState<string | null>(null);
+
+  // The scripts of a submission running stop at the request of its submitter
+  // or a Manager; the server answers who may.
+  function stop() {
+    setStopping(true);
+    setStopNote(null);
+    cancelFormScripts(resultsId)
+      .then((n) => {
+        setStopNote(n === 0 ? t("requests.results.nothingToStop") : null);
+        void query.refetch();
+      })
+      .catch((e: unknown) => {
+        setStopNote(e instanceof Error ? e.message : String(e));
+      })
+      .finally(() => {
+        setStopping(false);
+      });
+  }
 
   return (
     <section className="mt-4 rounded-(--radius-panel) border border-line bg-surface-raised p-3">
@@ -100,7 +122,18 @@ export function RequestResults({
               ? t("requests.results.succeeded")
               : t("requests.results.running", { status: results.status })}
         </span>
+        {results.status === "RUNNING" && (
+          <button
+            type="button"
+            disabled={stopping}
+            onClick={stop}
+            className="ml-auto inline-flex h-7 items-center rounded-(--radius-control) border border-line bg-surface px-2.5 font-normal text-ink-muted hover:border-line-strong hover:text-ink disabled:opacity-40"
+          >
+            {stopping ? t("requests.results.stopping") : t("requests.results.stop")}
+          </button>
+        )}
       </h2>
+      {stopNote !== null && <p className="mb-2 text-data text-ink-muted">{stopNote}</p>}
       {query.isError && <p className="mb-2 text-state-down">■ {query.error.message}</p>}
       {results.outputs.map((output) => (
         <div key={output.id} className="mb-2">

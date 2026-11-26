@@ -35,6 +35,8 @@ import { SysreportAccessPage } from "@/features/sysreport-access/SysreportAccess
 import { SchedulerTasksPage } from "@/features/scheduler/SchedulerTasksPage";
 import { OidcAuthorizePage } from "@/features/om3-grants/OidcAuthorizePage";
 import { FormConnectorsPage } from "@/features/form-connectors/FormConnectorsPage";
+import { FormScriptsPage } from "@/features/form-scripts/FormScriptsPage";
+import { FormScriptPage } from "@/features/form-scripts/FormScriptPage";
 import { AIResourcesPage, AISkillsPage } from "@/features/ai-content/AIContentPage";
 import { ProvisioningPage } from "@/features/provisioning/ProvisioningPage";
 import { BmcPage } from "@/features/bmc/BmcPage";
@@ -344,6 +346,25 @@ const formConnectorsRoute = createRoute({
   validateSearch: parseListSearch,
 });
 
+// The catalog of the scripts the form outputs run on the collector: the
+// FormsManagers read, the Managers write, as the api.
+const formScriptsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/form-scripts",
+  component: FormScriptsPage,
+  validateSearch: parseListSearch,
+});
+
+// A script, its content in a code editor: new-script writes one, rev= reads it as it was.
+const formScriptRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/form-scripts/$name",
+  component: FormScriptPage,
+  validateSearch: (search: Record<string, unknown>): { rev?: string } => ({
+    rev: typeof search.rev === "string" && search.rev !== "" ? search.rev : undefined,
+  }),
+});
+
 // The clusters and nodes the collector provisions: NodeManager, as the api.
 const provisioningRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -647,6 +668,8 @@ const routeTree = rootRoute.addChildren([
   schedulerRoute,
   oidcAuthorizeRoute,
   formConnectorsRoute,
+  formScriptsRoute,
+  formScriptRoute,
   aiResourcesRoute,
   aiSkillsRoute,
   provisioningRoute,

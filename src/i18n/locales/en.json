@@ -76,6 +76,7 @@
     "orchestrations": "Workflows",
     "orchestrationRuns": "Runs",
     "formConnectors": "Form connectors",
+    "formScripts": "Form scripts",
     "compModules": "Modules",
     "compClasses": "Classes",
     "quotas": "Disk quotas",
@@ -2866,7 +2867,10 @@
       "failed": "completed with errors (code {{code}})",
       "running": "in progress ({{status}})",
       "noLog": "Nothing logged.",
-      "data": "Data returned"
+      "data": "Data returned",
+      "stop": "Stop the scripts",
+      "stopping": "Stopping…",
+      "nothingToStop": "No script of this request runs."
     },
     "empty": "No form is available to you.",
     "folderCount_one": "{{count}} form",
@@ -6750,5 +6754,96 @@
     },
     "openMenu": "Open the menu",
     "closeMenu": "Close the menu"
+  },
+  "formScripts": {
+    "title": "Form scripts",
+    "new": "New script",
+    "intro": "The scripts the script outputs of the forms run, in the form runners of the collector, never in its server. A Manager writes them, each change a commit of the catalog; a form output names one as Script, maybe at a revision (name@revision). They run with an environment of their own and are killed past their timeout.",
+    "fields": {
+      "name": "Name",
+      "runtime": "Runtime",
+      "timeout": "Timeout",
+      "description": "Description",
+      "content": "Content",
+      "message": "Commit message",
+      "changed_date": "Changed",
+      "changed_author": "Changed by",
+      "changed_subject": "Last change"
+    },
+    "form": {
+      "new": "new script",
+      "badName": "A name is a lowercase letter, then lowercase letters, digits, _ or -, 64 at most.",
+      "badTimeout": "A timeout is a duration, as 30s, 2m or 1m30s, or empty for the limit of the collector.",
+      "timeoutPlaceholder": "the limit of the collector",
+      "notText": "The content is binary: its runtime is binary.",
+      "runtimeHint": "sh, bash and python3 run the script by the interpreter of the form runner; binary runs it itself, a static executable. The timeout is at most server.forms.script_timeout.",
+      "addMessage": "add {{name}}",
+      "updateMessage": "change {{name}}"
+    },
+    "save": "Save",
+    "saving": "Saving…",
+    "create": "Add to the catalog",
+    "delete": "Remove",
+    "deleting": "Removing…",
+    "deleteQuestion": "Remove the script {{name}} from the catalog? A script a form output runs is not removed; the history keeps it.",
+    "modified": "modified",
+    "unsaved": "The changes of the script are not saved. Leave the page?",
+    "reload": "Reload the script",
+    "upload": "Replace by a file:",
+    "editorHint": "Ctrl-S saves. The input, as json, is on stdin (data, output_id, results...), the data, the output id and the results of the outputs before it also the arguments. A json written on the file descriptor 3 is the data the output returns.",
+    "readOnlyHint": "Read only: the Managers write the scripts.",
+    "binary": {
+      "none": "No content: upload the executable.",
+      "size": "A binary of {{size}} bytes.",
+      "hint": "A binary is not shown: replace it by uploading a file.",
+      "upload": "Replace by uploading a file:"
+    },
+    "atRevision": "The script as it was at revision {{revision}}, read only.",
+    "isCurrent": "It is the current version.",
+    "backToCurrent": "Back to the current version",
+    "restore": "Restore this version",
+    "restoring": "Restoring…",
+    "restoreQuestion": "Restore {{name}} as it was at {{revision}}? A new commit; the history keeps every version.",
+    "history_one": "History, {{count}} change",
+    "history_other": "History, {{count}} changes",
+    "current": "current version",
+    "view": "View this version",
+    "viewOrRestore": "View or restore this version",
+    "usage": {
+      "title": "Run by",
+      "none": "No form output runs this script.",
+      "pinned": "at revision {{revision}}"
+    },
+    "import": {
+      "open": "Import from Path outputs",
+      "title": "Import the scripts of the Path outputs",
+      "intro": "The outputs running a script by Path, as the historical collector did: each script of an allowed directory becomes a script of the catalog, its runtime read from its first line, and the outputs name it as Script. Check first: nothing changes until it is applied.",
+      "check": "Check",
+      "checking": "Checking…",
+      "apply": "Import",
+      "applying": "Importing…",
+      "close": "Close",
+      "dryRunDone": "What the import would do:",
+      "done": "Imported.",
+      "nothing": "No output runs a script by Path.",
+      "scripts": "Scripts",
+      "outputs": "Outputs",
+      "errors": "Outputs left",
+      "existing": "already in the catalog"
+    },
+    "grants": {
+      "title": "Grants",
+      "hosts": "Hosts it may reach, one a line",
+      "networks": "Private networks they may resolve to",
+      "connectors": "Form connectors, their url and secrets",
+      "api": "A token of the submitter for the collector API",
+      "badHosts": "Not a host: {{hosts}}. A name, name:port or *.domain.",
+      "hint": "A form runner lets the script reach these hosts only, through its egress proxy (HTTPS_PROXY), 80 and 443 without a port, the hosts of the connectors and of the API added. The secrets of the connectors are in the json file $OC3_FORM_SECRETS; the token is $OC3_API_TOKEN, for $OC3_API_URL, valid while the script runs."
+    },
+    "runners": {
+      "none": "no form runner alive: the script outputs fail",
+      "runner": "{{slots}} slots, {{runtimes}}",
+      "title": "Form runners"
+    }
   }
 }
