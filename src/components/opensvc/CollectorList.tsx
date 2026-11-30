@@ -48,6 +48,8 @@ import {
 import type { ViewPrefsControl } from "@/lib/user-prefs";
 import { readProp } from "@/lib/row";
 import { useNarrow } from "@/lib/use-narrow";
+import { usePanelSlots } from "@/components/ui/panel-context";
+import { setSelectionSlot } from "./selection-slot";
 import { labelMatches, normalizeSearch } from "@/lib/label-search";
 import { FlashCell, FlashScope } from "./Flash";
 import { useFitColumns, useFitColumnsEnabled } from "@/components/ui/use-fit-columns";
@@ -263,6 +265,9 @@ export function CollectorList<T>({
   // A phone: the rows as cards, the toolbar reduced to the range, the pages and
   // a sheet of the sort and the filters.
   const narrow = useNarrow();
+  // A list of a page, not one in a panel: its selection gets the bar at the foot
+  // of the screen.
+  const inPanel = usePanelSlots() !== null;
   const [sheetOpen, setSheetOpen] = useState(false);
   const [columnFilter, setColumnFilter] = useState("");
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
@@ -837,6 +842,50 @@ export function CollectorList<T>({
               ›
             </button>
           </nav>
+        </div>
+      )}
+      {narrow && !inPanel && selectedCount > 0 && (
+        // The selection, at the reach of the thumb whatever the scroll, over the
+        // tab bar: what is ticked, ticking more, unticking, and the actions of the
+        // page, whose menu puts its button in the slot.
+        <div
+          role="region"
+          aria-label={t("list.mobile.selection")}
+          className="fixed inset-x-0 bottom-0 z-40 flex min-h-[calc(3.5rem+1px)] items-center gap-1 border-t border-line bg-surface-raised px-1 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_12px_rgb(0_0_0/0.08)]"
+        >
+          <button
+            type="button"
+            onClick={() => {
+              table.resetRowSelection();
+            }}
+            className="flex h-11 w-11 shrink-0 items-center justify-center text-ink-muted hover:text-ink"
+          >
+            <CloseIcon className="h-5 w-5" />
+            <span className="sr-only">{t("list.clearSelection")}</span>
+          </button>
+          <span className="min-w-0 shrink font-medium text-state-down">
+            {allMatching
+              ? t("list.selectedEverywhere", { count: selectedCount })
+              : t("list.selected", { count: selectedCount })}
+          </span>
+          {(!pageFullySelected || canSelectEverything) && (
+            <button
+              type="button"
+              disabled={selectingAll}
+              onClick={() => {
+                if (!pageFullySelected) table.toggleAllPageRowsSelected(true);
+                else void selectEverything();
+              }}
+              className="h-11 shrink-0 px-2 text-accent hover:underline disabled:opacity-60"
+            >
+              {!pageFullySelected
+                ? t("list.mobile.selectPage")
+                : selectingAll
+                  ? t("list.selectingEverything")
+                  : t("list.selectEverything")}
+            </button>
+          )}
+          <div ref={setSelectionSlot} className="ml-auto flex shrink-0 items-center gap-1 pr-1" />
         </div>
       )}
       {narrow && sheetOpen && (

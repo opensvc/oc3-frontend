@@ -72,7 +72,7 @@ export function PanelAnchor() {
       }}
       // On the edge the panels open against.
       style={side === "left" ? { left: `${String(menuEdge)}px` } : undefined}
-      className={`fixed top-14 z-10 flex items-center border border-line bg-surface-raised py-1.5 text-ink-muted shadow-lg hover:text-ink ${
+      className={`fixed top-14 z-10 flex items-center border border-line bg-surface-raised py-1.5 text-ink-muted shadow-lg hover:text-ink max-md:hidden ${
         side === "left"
           ? "rounded-r-(--radius-panel) border-l-0 pr-2 pl-1.5"
           : "right-0 rounded-l-(--radius-panel) border-r-0 pr-1.5 pl-2"

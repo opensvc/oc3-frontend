@@ -371,6 +371,12 @@ export function NodeDetailPanel({
             <NodeActionsMenu
               nodes={[{ id: nodeId, name: node?.nodename ?? nodeId }]}
               onDeleted={onClose}
+              // A node frozen is thawed; otherwise its compliance is what is run most.
+              suggest={
+                ["1", "true", "t", "y"].includes(String(node?.node_frozen ?? "").toLowerCase())
+                  ? "thaw"
+                  : "compliance_check"
+              }
             />
           )}
           <NodeWebappLink node={node} />

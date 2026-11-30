@@ -949,7 +949,9 @@
       "sortBy": "Trier par",
       "noSort": "Ordre par défaut",
       "ascending": "Croissant",
-      "descending": "Décroissant"
+      "descending": "Décroissant",
+      "selection": "Sélection",
+      "selectPage": "Tout sélectionner"
     }
   },
   "detail": {
@@ -4325,7 +4327,15 @@
     "dataDescriptions": {
       "delete": "Supprimer définitivement les éléments sélectionnés du collecteur."
     },
-    "topology": "Afficher la topologie"
+    "topology": "Afficher la topologie",
+    "mobile": {
+      "targets_one": "",
+      "targets_other": "{{count}} objets : ",
+      "runOn_one": "{{action}}",
+      "runOn_other": "{{action}} ({{count}})",
+      "queueHint": "L'action est mise en file : l'agent de chaque nœud la prend à son prochain passage.",
+      "follow": "Suivre dans la file d'actions"
+    }
   },
   "commonality": {
     "title": "Points communs de {{what}}",
@@ -6753,7 +6763,10 @@
       "more": "Plus"
     },
     "openMenu": "Ouvrir le menu",
-    "closeMenu": "Fermer le menu"
+    "closeMenu": "Fermer le menu",
+    "back": "Retour",
+    "close": "Fermer",
+    "more": "Plus"
   },
   "formScripts": {
     "title": "Scripts de formulaires",

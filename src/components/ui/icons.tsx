@@ -1150,3 +1150,12 @@ export function MenuIcon(props: IconProps) {
     </Svg>
   );
 }
+
+/** Three dots: the other buttons of a header, on a phone. */
+export function MoreIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M5 10.2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6Zm7 0a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6Zm7 0a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6Z" />
+    </Svg>
+  );
+}

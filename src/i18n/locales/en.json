@@ -949,7 +949,9 @@
       "sortBy": "Sort by",
       "noSort": "Default order",
       "ascending": "Ascending",
-      "descending": "Descending"
+      "descending": "Descending",
+      "selection": "Selection",
+      "selectPage": "Select all"
     }
   },
   "detail": {
@@ -4325,7 +4327,15 @@
     "dataDescriptions": {
       "delete": "Remove the selected items from the collector, for good."
     },
-    "topology": "Show the topology"
+    "topology": "Show the topology",
+    "mobile": {
+      "targets_one": "",
+      "targets_other": "{{count}} objects: ",
+      "runOn_one": "{{action}}",
+      "runOn_other": "{{action}} ({{count}})",
+      "queueHint": "The action is queued: the agent of each node takes it at its next poll.",
+      "follow": "Follow in the action queue"
+    }
   },
   "commonality": {
     "title": "Commonality of {{what}}",
@@ -6753,7 +6763,10 @@
       "more": "More"
     },
     "openMenu": "Open the menu",
-    "closeMenu": "Close the menu"
+    "closeMenu": "Close the menu",
+    "back": "Back",
+    "close": "Close",
+    "more": "More"
   },
   "formScripts": {
     "title": "Form scripts",

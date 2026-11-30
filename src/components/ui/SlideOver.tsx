@@ -2,6 +2,7 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type CSSProperties,
@@ -9,7 +10,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
-import { ArrowLeftIcon, CloseIcon, PanelSideIcon } from "./icons";
+import { ArrowLeftIcon, CloseIcon, MoreIcon, PanelSideIcon } from "./icons";
 import { usePanelSide } from "./panel-side";
 import { DirtyFormsContext } from "./use-report-dirty";
 import { RESIZE_VISIBLE, RESIZED_WIDTH, ROOM_BESIDE } from "./slide-over-layout";
@@ -26,6 +27,10 @@ import {
   widthToFit,
 } from "./slide-over-width";
 import { MODAL_BACKDROP } from "./Modal";
+import { useTranslation } from "react-i18next";
+import { useNarrow } from "@/lib/use-narrow";
+import { BottomSheet } from "./BottomSheet";
+import { PanelContext } from "./panel-context";
 
 /**
  * Side panel sliding in from an edge of the window: the right one, or the left one
@@ -120,7 +125,31 @@ export function SlideOver({
   resizeLabel?: string;
   children: ReactNode;
 }) {
+  const { t } = useTranslation();
   const { side, switchSide, switchLabel } = usePanelSide();
+  // On a phone, the actions of the record go to a bar at the foot of the panel,
+  // and the other buttons of the header to a sheet its "more" button opens: the
+  // header keeps one line, back and the title.
+  const narrow = useNarrow();
+  const [footer, setFooter] = useState<HTMLDivElement | null>(null);
+  const [more, setMore] = useState<HTMLDivElement | null>(null);
+  const [moreBody, setMoreBody] = useState<HTMLDivElement | null>(null);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [hasMore, setHasMore] = useState(false);
+  useEffect(() => {
+    if (moreBody === null) return;
+    // Whether the sheet holds a button: what the title puts there comes and goes.
+    const check = () => {
+      setHasMore(moreBody.querySelector("a, button, input, select") !== null);
+    };
+    check();
+    const observer = new MutationObserver(check);
+    observer.observe(moreBody, { childList: true, subtree: true });
+    return () => {
+      observer.disconnect();
+    };
+  }, [moreBody]);
+  const slots = useMemo(() => (narrow ? { footer, more } : null), [narrow, footer, more]);
   const left = side === "left";
   const panel = useRef<HTMLDivElement>(null);
   const main = useRef<HTMLDivElement>(null);
@@ -316,103 +345,144 @@ export function SlideOver({
   }, [open, onClose, closesOnOutsideClick]);
 
   return (
-    <div
-      ref={panel}
-      role="dialog"
-      aria-label={title}
-      aria-modal="false"
-      tabIndex={-1}
-      inert={!open}
-      style={
-        width === undefined
-          ? undefined
-          : ({ "--panel-width": `${String(width)}px` } as CSSProperties)
-      }
-      // As wide as its content, within the window; below the top bar on screen
-      // (`--app-top`, kept by the shell), the whole height without one. It takes
-      // the focus on opening, for the keyboard to go on in it, without the ring:
-      // the panel showing is what tells it, the controls in it keep theirs.
-      // On a phone, the whole screen between the top bar and the tab bar.
-      className={`fixed top-[var(--app-top,0px)] bottom-0 z-10 flex max-w-full border-line bg-surface-raised shadow-lg transition-transform duration-200 ease-out outline-none max-md:bottom-[calc(3.5rem+1px+env(safe-area-inset-bottom))] max-md:border-0 max-md:shadow-none ${
-        left ? "left-0 border-r" : "right-0 border-l"
-      } ${open ? "translate-x-0" : left ? "-translate-x-full" : "translate-x-full"}`}
-    >
+    <PanelContext.Provider value={slots}>
       <div
-        ref={main}
-        className={`flex w-screen min-w-0 ${SIZES[size]} ${
-          width === undefined ? "" : RESIZED_WIDTH[size]
-        } flex-col`}
+        ref={panel}
+        role="dialog"
+        aria-label={title}
+        aria-modal="false"
+        tabIndex={-1}
+        inert={!open}
+        style={
+          width === undefined
+            ? undefined
+            : ({ "--panel-width": `${String(width)}px` } as CSSProperties)
+        }
+        // As wide as its content, within the window; below the top bar on screen
+        // (`--app-top`, kept by the shell), the whole height without one. It takes
+        // the focus on opening, for the keyboard to go on in it, without the ring:
+        // the panel showing is what tells it, the controls in it keep theirs.
+        // On a phone, the whole screen between the top bar and the tab bar.
+        className={`fixed top-[var(--app-top,0px)] bottom-0 z-10 flex max-w-full border-line bg-surface-raised shadow-lg transition-transform duration-200 ease-out outline-none max-md:bottom-[calc(3.5rem+1px+env(safe-area-inset-bottom))] max-md:border-0 max-md:shadow-none ${
+          left ? "left-0 border-r" : "right-0 border-l"
+        } ${open ? "translate-x-0" : left ? "-translate-x-full" : "translate-x-full"}`}
       >
-        {/* On a phone: back first, the title the whole line, the actions on a
+        <div
+          ref={main}
+          className={`flex w-screen min-w-0 ${SIZES[size]} ${
+            width === undefined ? "" : RESIZED_WIDTH[size]
+          } flex-col`}
+        >
+          {/* On a phone: back first, the title the whole line, the actions on a
             second one, scrolling sideways when they do not fit. */}
-        <div className="flex items-center gap-2 border-b border-line px-3 py-2 max-md:flex-wrap max-md:gap-y-1.5 max-md:px-2">
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-(--radius-control) text-ink-muted hover:text-ink md:hidden"
-          >
-            <ArrowLeftIcon className="h-5 w-5" />
-            <span className="sr-only">{closeLabel}</span>
-          </button>
-          {heading ?? (
-            <>
-              {leading}
-              <h2 className="truncate text-title font-semibold">{title}</h2>
-            </>
-          )}
-          <div className="ml-auto flex items-center gap-2 max-md:order-last max-md:ml-0 max-md:min-w-0 max-md:flex-1 max-md:[scrollbar-width:none] max-md:overflow-x-auto max-md:[&::-webkit-scrollbar]:hidden max-md:[&>*]:shrink-0">
-            {actions}
-          </div>
-          {switchSide !== undefined && switchLabel !== undefined && (
-            // Where the panel leaves room beside it: a narrower window fills with it.
+          <div className="flex items-center gap-2 border-b border-line px-3 py-2 max-md:flex-wrap max-md:gap-y-1.5 max-md:px-2">
             <button
               type="button"
-              onClick={switchSide}
-              title={switchLabel}
-              className={`h-7 w-7 items-center justify-center rounded-(--radius-control) border border-line text-ink-muted hover:text-ink ${ROOM_BESIDE[size]}`}
+              onClick={onClose}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-(--radius-control) text-ink-muted hover:text-ink md:hidden"
             >
-              <PanelSideIcon side={left ? "right" : "left"} />
-              <span className="sr-only">{switchLabel}</span>
+              <ArrowLeftIcon className="h-5 w-5" />
+              <span className="sr-only">{closeLabel}</span>
             </button>
+            {heading ?? (
+              <>
+                {leading}
+                <h2 className="truncate text-title font-semibold">{title}</h2>
+              </>
+            )}
+            {narrow ? (
+              hasMore && (
+                <button
+                  type="button"
+                  aria-expanded={moreOpen}
+                  onClick={() => {
+                    setMoreOpen(true);
+                  }}
+                  className="ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-(--radius-control) text-ink-muted hover:text-ink"
+                >
+                  <MoreIcon className="h-5 w-5" />
+                  <span className="sr-only">{t("mobile.more")}</span>
+                </button>
+              )
+            ) : (
+              <div className="ml-auto flex items-center gap-2">{actions}</div>
+            )}
+            {switchSide !== undefined && switchLabel !== undefined && (
+              // Where the panel leaves room beside it: a narrower window fills with it.
+              <button
+                type="button"
+                onClick={switchSide}
+                title={switchLabel}
+                className={`h-7 w-7 items-center justify-center rounded-(--radius-control) border border-line text-ink-muted hover:text-ink ${ROOM_BESIDE[size]}`}
+              >
+                <PanelSideIcon side={left ? "right" : "left"} />
+                <span className="sr-only">{switchLabel}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              title={closeLabel}
+              className="hidden h-7 w-7 items-center justify-center rounded-(--radius-control) border border-line text-ink-muted hover:text-ink md:flex"
+            >
+              <CloseIcon />
+              <span className="sr-only">{closeLabel}</span>
+            </button>
+          </div>
+          {subheader}
+          <div className="min-h-0 flex-1 overflow-y-auto p-3">
+            <DirtyFormsContext.Provider value={reportDirty}>{children}</DirtyFormsContext.Provider>
+          </div>
+          {narrow && (
+            <>
+              {/* The actions of the record, put here by its actions menu. */}
+              <div
+                ref={setFooter}
+                className="flex items-center gap-2 border-t border-line bg-surface-raised p-2 empty:hidden"
+              />
+              <BottomSheet
+                keepMounted
+                open={open && moreOpen}
+                title={title}
+                onClose={() => {
+                  setMoreOpen(false);
+                }}
+              >
+                <div
+                  ref={setMoreBody}
+                  className="flex flex-col items-start gap-3 p-3 [&_a]:min-h-11 [&_button]:min-h-11"
+                >
+                  {actions}
+                  <div ref={setMore} className="contents" />
+                </div>
+              </BottomSheet>
+            </>
           )}
-          <button
-            type="button"
-            onClick={onClose}
-            title={closeLabel}
-            className="hidden h-7 w-7 items-center justify-center rounded-(--radius-control) border border-line text-ink-muted hover:text-ink md:flex"
-          >
-            <CloseIcon />
-            <span className="sr-only">{closeLabel}</span>
-          </button>
         </div>
-        {subheader}
-        <div className="min-h-0 flex-1 overflow-y-auto p-3">
-          <DirtyFormsContext.Provider value={reportDirty}>{children}</DirtyFormsContext.Provider>
-        </div>
+        {open && resizeLabel !== undefined && (
+          <div
+            role="separator"
+            aria-orientation="vertical"
+            aria-label={resizeLabel}
+            aria-valuenow={width ?? DEFAULT_WIDTH[size]}
+            aria-valuemin={MIN_WIDTH}
+            title={resizeLabel}
+            tabIndex={0}
+            onPointerDown={onHandlePointerDown}
+            onPointerMove={onHandlePointerMove}
+            onPointerUp={onHandlePointerUp}
+            onPointerCancel={onHandlePointerUp}
+            onDoubleClick={() => {
+              setFit(null);
+              setPanelWidth(size, undefined);
+            }}
+            onKeyDown={onHandleKeyDown}
+            className={`absolute inset-y-0 z-10 w-2 cursor-col-resize ${
+              left ? "right-0 translate-x-1/2" : "left-0 -translate-x-1/2"
+            } touch-none outline-none hover:bg-accent/40 focus-visible:bg-accent/40 active:bg-accent/60 ${RESIZE_VISIBLE[size]}`}
+          />
+        )}
       </div>
-      {open && resizeLabel !== undefined && (
-        <div
-          role="separator"
-          aria-orientation="vertical"
-          aria-label={resizeLabel}
-          aria-valuenow={width ?? DEFAULT_WIDTH[size]}
-          aria-valuemin={MIN_WIDTH}
-          title={resizeLabel}
-          tabIndex={0}
-          onPointerDown={onHandlePointerDown}
-          onPointerMove={onHandlePointerMove}
-          onPointerUp={onHandlePointerUp}
-          onPointerCancel={onHandlePointerUp}
-          onDoubleClick={() => {
-            setFit(null);
-            setPanelWidth(size, undefined);
-          }}
-          onKeyDown={onHandleKeyDown}
-          className={`absolute inset-y-0 z-10 w-2 cursor-col-resize ${
-            left ? "right-0 translate-x-1/2" : "left-0 -translate-x-1/2"
-          } touch-none outline-none hover:bg-accent/40 focus-visible:bg-accent/40 active:bg-accent/60 ${RESIZE_VISIBLE[size]}`}
-        />
-      )}
-    </div>
+    </PanelContext.Provider>
   );
 }

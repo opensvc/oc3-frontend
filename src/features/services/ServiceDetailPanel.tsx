@@ -19,6 +19,7 @@ import {
 import { RelatedTabsPanel } from "@/components/opensvc/RelatedTabsPanel";
 import { StatusTimeline } from "@/components/opensvc/StatusTimeline";
 import { ServiceActionsMenu } from "./ServiceActionsMenu";
+import { suggestedAction } from "@/components/opensvc/action-suggest";
 import { ServiceWebappLink } from "@/components/opensvc/AgentWebappLink";
 import { useServiceTags } from "./related/queries";
 import { SERVICE_RELATED_TABS, SERVICE_TAB_GROUPS } from "./related/service-related";
@@ -233,6 +234,7 @@ export function ServiceDetailPanel({
             <ServiceActionsMenu
               services={[{ id: svcId, name: service?.svcname ?? svcId }]}
               onDeleted={onClose}
+              suggest={suggestedAction(service?.svc_availstatus, service?.svc_frozen)}
             />
           )}
           <ServiceWebappLink

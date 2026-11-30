@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { useNavigate } from "@tanstack/react-router";
+import { useNarrow } from "@/lib/use-narrow";
+import { InPanelTitleContext, usePanelSlots } from "@/components/ui/panel-context";
+import { useSelectionSlot } from "./selection-slot";
+import { ActionsSheet, ImpactBadge } from "./ActionsSheet";
+import { QUICK_ACTIONS } from "./action-suggest";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Combobox, type ComboboxOption } from "@/components/ui/Combobox";
@@ -224,8 +231,15 @@ export function ActionsMenu({
   dataActions = [],
   onCompare,
   onTopology,
+  suggest,
 }: {
   targets: ActionTarget[];
+  /**
+   * The agent action the state of the record makes the most likely, offered
+   * beside the menu at the foot of its panel on a phone: start for a service
+   * down, thaw for one frozen…
+   */
+  suggest?: string;
   /** Agent actions; none for an object the agents do not act on, such as an alert. */
   actions?: readonly ActionEntry[];
   /** Prefix of the translation keys, for example `nodes.actions`. */
@@ -268,6 +282,16 @@ export function ActionsMenu({
     },
   );
   const privileges = useEffectivePrivileges();
+  // On a phone, the menu is a sheet of steps (`ActionsSheet`), its button at the
+  // foot of the panel of a record, or in the selection bar of a list.
+  const narrow = useNarrow();
+  const inTitle = useContext(InPanelTitleContext);
+  const slots = usePanelSlots();
+  const selectionSlot = useSelectionSlot();
+  const navigate = useNavigate();
+  const [sheetOpen, setSheetOpen] = useState(false);
+  // What the last action was: an agent action is followed in the queue.
+  const [lastKind, setLastKind] = useState<"queue" | "data">("queue");
 
   const failureText = (target: ActionTarget, message: string | null) =>
     t(`${prefix}.failure`, { name: target.name, message });
@@ -415,7 +439,10 @@ export function ActionsMenu({
       label: t("actionsMenu.compare"),
       separatorBefore: true,
       disabled: busy,
-      onSelect: onCompare,
+      onSelect: () => {
+        setSheetOpen(false);
+        onCompare();
+      },
       icon: <ColumnsIcon className={MENU_ICON} />,
     });
   if (onTopology !== undefined && targets.length >= 1)
@@ -424,7 +451,10 @@ export function ActionsMenu({
       label: t("actionsMenu.topology"),
       separatorBefore: !(onCompare !== undefined && targets.length >= 2),
       disabled: busy,
-      onSelect: onTopology,
+      onSelect: () => {
+        setSheetOpen(false);
+        onTopology();
+      },
       icon: <TopologyIcon className={MENU_ICON} />,
     });
 
@@ -468,6 +498,239 @@ export function ActionsMenu({
   const label =
     pending === null || pending.kind !== "queue" ? "" : t(`${prefix}.items.${pending.action}`);
 
+  if (narrow) {
+    const openSheet = (action?: string) => {
+      setOutcome(null);
+      setPending(action === undefined ? null : { kind: "queue", action });
+      setSheetOpen(true);
+    };
+    const closeSheet = () => {
+      setSheetOpen(false);
+      if (!busy) setPending(null);
+      setOutcome(null);
+    };
+    const quick = QUICK_ACTIONS.flatMap((action) => {
+      const entry = offered.find((candidate) => candidate.action === action);
+      return entry === undefined ? [] : [itemOf(entry)];
+    }).slice(0, 4);
+    const suggested =
+      suggest === undefined ? undefined : offered.find((entry) => entry.action === suggest);
+    const suggestedItem = suggested === undefined ? undefined : itemOf(suggested);
+    const button = (wide: boolean) =>
+      targets.length > 0 &&
+      items.length > 0 && (
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => {
+            openSheet();
+          }}
+          className={`flex h-11 items-center justify-center gap-2 rounded-(--radius-control) bg-accent px-4 font-medium text-accent-ink disabled:opacity-60 ${
+            wide ? "min-w-0 flex-1" : "shrink-0"
+          }`}
+        >
+          <GearIcon className="h-4 w-4" />
+          {t(`${prefix}.open`)}
+        </button>
+      );
+    const suggestion = suggestedItem !== undefined && targets.length > 0 && (
+      <button
+        type="button"
+        disabled={busy}
+        onClick={() => {
+          openSheet(suggestedItem.key);
+        }}
+        className={`flex h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-(--radius-control) border px-3 font-medium disabled:opacity-60 ${
+          suggestedItem.danger === true
+            ? "border-state-down text-state-down"
+            : "border-line text-ink"
+        }`}
+      >
+        {suggestedItem.icon}
+        <span className="truncate">{suggestedItem.label}</span>
+      </button>
+    );
+    const trigger =
+      inTitle && slots?.footer != null
+        ? createPortal(
+            <>
+              {suggestion}
+              {button(true)}
+            </>,
+            slots.footer,
+          )
+        : slots === null && selectionSlot !== null
+          ? createPortal(button(false), selectionSlot)
+          : button(false);
+
+    let confirm: ReactNode = null;
+    if (pending !== null && pending.kind === "data") {
+      confirm = (
+        <div className="p-3 [&_button]:min-h-11">
+          <DataConfirm
+            entry={pending.entry}
+            prefix={prefix}
+            targets={targets}
+            question={t(`${prefix}.data.${pending.entry.key}.question`, {
+              count: targets.length,
+            })}
+            confirmLabel={
+              data.isPending
+                ? t(`${prefix}.data.${pending.entry.key}.running`)
+                : t(`${prefix}.data.${pending.entry.key}.confirm`, { count: targets.length })
+            }
+            busy={data.isPending}
+            onConfirm={(choice, values, comment) => {
+              setLastKind("data");
+              data.mutate(
+                { entry: pending.entry, choice, values, comment },
+                {
+                  onSettled: () => {
+                    setPending(null);
+                  },
+                },
+              );
+            }}
+            onCancel={() => {
+              setPending(null);
+            }}
+          />
+        </div>
+      );
+    } else if (pending !== null) {
+      const entry = offered.find((candidate) => candidate.action === pending.action);
+      const item = entry === undefined ? undefined : itemOf(entry);
+      const names = targets.map((target) => target.name);
+      const more = names.length - NAMES_SHOWN;
+      confirm = (
+        <div className="flex flex-col gap-3 p-3">
+          <p className="font-medium">
+            {t(`${prefix}.question`, { action: label, count: targets.length })}
+          </p>
+          {item?.description !== undefined && <p className="text-ink-muted">{item.description}</p>}
+          {(item?.badges ?? []).length > 0 && (
+            <p className="flex flex-wrap items-center gap-1.5">
+              {(item?.badges ?? []).map((badge) => (
+                <ImpactBadge key={badge.key} badge={badge} />
+              ))}
+            </p>
+          )}
+          <ul className="flex flex-wrap gap-1">
+            {names.slice(0, NAMES_SHOWN).map((name, index) => (
+              <li
+                key={`${name}-${String(index)}`}
+                className="rounded-(--radius-control) border border-line bg-surface px-1.5 text-data"
+              >
+                {name}
+              </li>
+            ))}
+            {more > 0 && (
+              <li className="text-ink-muted">{t("actionsMenu.more", { count: more })}</li>
+            )}
+          </ul>
+          <button
+            type="button"
+            disabled={queue.isPending}
+            onClick={() => {
+              setLastKind("queue");
+              queue.mutate(pending.action, {
+                onSettled: () => {
+                  setPending(null);
+                },
+              });
+            }}
+            className={`flex h-12 w-full items-center justify-center gap-2 rounded-(--radius-control) font-medium disabled:opacity-60 ${
+              item?.danger === true
+                ? "bg-state-down text-surface-raised"
+                : "bg-accent text-accent-ink"
+            }`}
+          >
+            {queue.isPending
+              ? t(`${prefix}.queueing`)
+              : targets.length > 1
+                ? t("actionsMenu.mobile.runOn", { action: label, count: targets.length })
+                : label}
+          </button>
+          <button
+            type="button"
+            disabled={queue.isPending}
+            onClick={() => {
+              setPending(null);
+            }}
+            className="h-11 w-full rounded-(--radius-control) border border-line"
+          >
+            {t("detail.cancel")}
+          </button>
+          <p className="text-data text-ink-muted">{t("actionsMenu.mobile.queueHint")}</p>
+        </div>
+      );
+    }
+
+    const result =
+      outcome === null ? null : (
+        <div className="flex flex-col gap-3 p-3">
+          {outcome.done !== null && (
+            <p role="status" className="font-medium">
+              <span aria-hidden="true" className={NOTICE_TONES.success.markClass}>
+                {NOTICE_TONES.success.mark}{" "}
+              </span>
+              {outcome.done}
+            </p>
+          )}
+          {outcome.failures.length > 0 && (
+            <ul role="alert" className="flex flex-col gap-1">
+              {outcome.failures.map((failure) => (
+                <li key={failure}>
+                  <span aria-hidden="true" className={NOTICE_TONES.error.markClass}>
+                    {NOTICE_TONES.error.mark}{" "}
+                  </span>
+                  {failure}
+                </li>
+              ))}
+            </ul>
+          )}
+          {lastKind === "queue" && outcome.done !== null && (
+            <button
+              type="button"
+              onClick={() => {
+                closeSheet();
+                void navigate({ to: "/actions" });
+              }}
+              className="h-12 w-full rounded-(--radius-control) bg-accent font-medium text-accent-ink"
+            >
+              {t("actionsMenu.mobile.follow")}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={closeSheet}
+            className="h-11 w-full rounded-(--radius-control) border border-line"
+          >
+            {t("mobile.close")}
+          </button>
+        </div>
+      );
+
+    return (
+      <>
+        {trigger}
+        <ActionsSheet
+          open={sheetOpen}
+          onClose={closeSheet}
+          names={targets.map((target) => target.name)}
+          heading={t(`${prefix}.open`)}
+          items={items}
+          quick={quick}
+          confirm={confirm}
+          result={result}
+          onBackFromConfirm={() => {
+            if (!busy) setPending(null);
+          }}
+        />
+      </>
+    );
+  }
+
   return (
     <div className={"relative flex items-center"}>
       {targets.length > 0 && (
@@ -502,6 +765,7 @@ export function ActionsMenu({
               }
               busy={data.isPending}
               onConfirm={(choice, values, comment) => {
+                setLastKind("data");
                 data.mutate(
                   { entry: pending.entry, choice, values, comment },
                   {
@@ -535,6 +799,7 @@ export function ActionsMenu({
                 autoFocus
                 disabled={queue.isPending}
                 onClick={() => {
+                  setLastKind("queue");
                   queue.mutate(pending.action, {
                     onSettled: () => {
                       setPending(null);
