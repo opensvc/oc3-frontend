@@ -6,20 +6,20 @@ import { OpenRow } from "@/components/opensvc/OpenRow";
 import { useHasPrivilege } from "@/lib/api/effective-privileges";
 import { DateTime } from "@/components/ui/DateTime";
 import { DeclarationPanel } from "./DeclarationPanel";
-import { useClusterDeclarations } from "./provisioning-api";
+import { useClusterDeclarations } from "./onboarding-api";
 
 /**
- * The clusters the collector provisions: a NodeManager declares a cluster (its
+ * The clusters the collector onboards nodes into: a NodeManager declares a cluster (its
  * name, the app of its nodes, its heartbeats) and its nodes, then issues a
- * bootstrap token per node. A node provisioned with `om node bootstrap` gets its
+ * bootstrap token per node. A node onboarded with `om node bootstrap` gets its
  * collector credentials; the first one creates the cluster, the others are
  * enrolled by a member. The selected cluster lives in the URL; a click on its
  * row opens it in a panel.
  */
-export function ProvisioningPage() {
+export function OnboardingPage() {
   const { t } = useTranslation();
-  const search = useSearch({ from: "/provisioning" });
-  const navigate = useNavigate({ from: "/provisioning" });
+  const search = useSearch({ from: "/onboarding" });
+  const navigate = useNavigate({ from: "/onboarding" });
   const declarations = useClusterDeclarations();
   const [creating, setCreating] = useState(false);
   // Declaring requires NodeManager, as the API checks: it also lists only the
@@ -35,8 +35,8 @@ export function ProvisioningPage() {
     <section>
       <div className="mb-3 flex items-center gap-3">
         <h1 className="flex items-center gap-2 text-title font-semibold">
-          <ObjectIcon kind="provisioning" className="h-5 w-5" />
-          {t("provisioning.title")}
+          <ObjectIcon kind="onboarding" className="h-5 w-5" />
+          {t("onboarding.title")}
         </h1>
         {canDeclare ? (
           <button
@@ -47,11 +47,11 @@ export function ProvisioningPage() {
             }}
             className="h-7 rounded-(--radius-control) bg-accent px-3 font-medium text-accent-ink"
           >
-            {t("provisioning.new")}
+            {t("onboarding.new")}
           </button>
         ) : null}
       </div>
-      <p className="mb-3 max-w-3xl text-ink-muted">{t("provisioning.intro")}</p>
+      <p className="mb-3 max-w-3xl text-ink-muted">{t("onboarding.intro")}</p>
 
       {declarations.isPending ? (
         <p className="text-ink-muted">{t("list.loading")}</p>
@@ -60,17 +60,17 @@ export function ProvisioningPage() {
           ■ {declarations.error.message}
         </p>
       ) : declarations.data.length === 0 ? (
-        <p className="text-ink-muted">{t("provisioning.empty")}</p>
+        <p className="text-ink-muted">{t("onboarding.empty")}</p>
       ) : (
         <div className="overflow-x-auto rounded-(--radius-panel) border border-line bg-surface-raised">
           <table className="w-full border-collapse text-data">
-            <caption className="sr-only">{t("provisioning.title")}</caption>
+            <caption className="sr-only">{t("onboarding.title")}</caption>
             <thead>
               <tr className="border-b border-line text-left text-ink-muted">
                 {["name", "app", "heartbeats", "seed", "nodes", "enrollments", "created"].map(
                   (key) => (
                     <th key={key} scope="col" className="px-2 py-1.5 font-medium whitespace-nowrap">
-                      {t(`provisioning.fields.${key}`)}
+                      {t(`onboarding.fields.${key}`)}
                     </th>
                   ),
                 )}
@@ -94,7 +94,7 @@ export function ProvisioningPage() {
                   <td className="px-2 py-1.5 font-mono">
                     {d.heartbeats.length === 0 ? (
                       <span className="font-sans text-ink-muted">
-                        {t("provisioning.defaultHeartbeats")}
+                        {t("onboarding.defaultHeartbeats")}
                       </span>
                     ) : (
                       d.heartbeats.map((hb) => hb.type).join(", ")
@@ -102,11 +102,11 @@ export function ProvisioningPage() {
                   </td>
                   <td className="px-2 py-1.5 font-mono">
                     {d.seed_nodename ?? (
-                      <span className="font-sans text-ink-muted">{t("provisioning.noSeed")}</span>
+                      <span className="font-sans text-ink-muted">{t("onboarding.noSeed")}</span>
                     )}
                   </td>
                   <td className="px-2 py-1.5 whitespace-nowrap">
-                    {t("provisioning.reportingOf", {
+                    {t("onboarding.reportingOf", {
                       reporting: d.reporting_count,
                       count: d.node_count,
                     })}
@@ -114,7 +114,7 @@ export function ProvisioningPage() {
                   <td className="px-2 py-1.5 whitespace-nowrap">
                     {d.pending_enrollments > 0 ? (
                       <span className="text-state-warn">
-                        {t("provisioning.pending", { count: d.pending_enrollments })}
+                        {t("onboarding.pending", { count: d.pending_enrollments })}
                       </span>
                     ) : (
                       <span className="text-ink-muted">—</span>

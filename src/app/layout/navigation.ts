@@ -77,7 +77,7 @@ export interface NavEntry {
     | "/"
     | "/nodes"
     | "/clusters"
-    | "/provisioning"
+    | "/onboarding"
     | "/bmc"
     | "/hardware"
     | "/services"
@@ -205,12 +205,14 @@ export const NAV_CATEGORIES: NavCategory[] = [
     entries: [
       { to: "/nodes", menuId: "view-nodes", labelKey: "nav.nodes", icon: "node" },
       { to: "/clusters", menuId: "view-clusters", labelKey: "nav.clusters", icon: "cluster" },
-      // NodeManager, as the api: it declares the clusters and nodes to provision.
+      // NodeManager, as the api: it declares the clusters and nodes to onboard.
       {
-        to: "/provisioning",
+        to: "/onboarding",
+        // The id the page had as Provisioning: the menu entries a user hid
+        // are saved by it.
         menuId: "adm-provisioning",
-        labelKey: "nav.provisioning",
-        icon: "provisioning",
+        labelKey: "nav.onboarding",
+        icon: "onboarding",
         privileges: ["NodeManager"],
       },
       { to: "/services", menuId: "view-services", labelKey: "nav.services", icon: "service" },

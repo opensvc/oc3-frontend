@@ -90,7 +90,7 @@ export type ObjectKind =
   | "om3Grant"
   | "sysreportAccess"
   | "schedulerTask"
-  | "provisioning"
+  | "onboarding"
   | "bmc"
   | "fieldConstraint"
   | "compAttachment"
@@ -195,8 +195,8 @@ const KINDS: Record<ObjectKind, { Icon: typeof ServerIcon; className: string }> 
   sysreportAccess: { Icon: FileLockIcon, className: "text-icon-node" },
   // The tasks of the scheduler, run by the period.
   schedulerTask: { Icon: ClockIcon, className: "text-icon-dashboard" },
-  // The clusters to provision: the honeycomb with a plus, in the tint of the nodes.
-  provisioning: { Icon: HoneycombPlusIcon, className: "text-icon-node" },
+  // The clusters to onboard nodes into: the honeycomb with a plus, in the tint of the nodes.
+  onboarding: { Icon: HoneycombPlusIcon, className: "text-icon-node" },
   // The management controller of a server: a rack unit and its management port,
   // in the tint of the nodes.
   bmc: { Icon: BmcIcon, className: "text-icon-node" },

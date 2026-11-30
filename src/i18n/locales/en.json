@@ -54,7 +54,7 @@
     "designer": "Designer",
     "statReports": "Reports",
     "clusters": "Clusters",
-    "provisioning": "Provisioning",
+    "onboarding": "Onboarding",
     "bmc": "BMC",
     "resources": "Resources",
     "serviceActions": "Actions",
@@ -5472,10 +5472,10 @@
     "noMatch": "No line matches.",
     "showInContext": "Show this line among the others"
   },
-  "provisioning": {
-    "title": "Provisioning",
+  "onboarding": {
+    "title": "Onboarding",
     "new": "Declare a cluster",
-    "intro": "The clusters the collector provisions. Declare a cluster and its nodes, then issue a bootstrap token per node: provisioned with om node bootstrap, a node gets its collector credentials and the configuration of its cluster. The first one creates the cluster, the others are enrolled by a member of it. The collector holds no secret of the clusters.",
+    "intro": "The clusters the collector onboards nodes into. Declare a cluster and its nodes, then issue a bootstrap token per node: onboarded with om node bootstrap, a node gets its collector credentials and the configuration of its cluster. The first one creates the cluster, the others are enrolled by a member of it. The collector holds no secret of the clusters.",
     "empty": "No cluster declared yet.",
     "defaultHeartbeats": "om3 default",
     "noSeed": "none yet: the first node bootstrapped creates the cluster",
@@ -5484,7 +5484,7 @@
     "pending_one": "1 pending",
     "pending_other": "{{count}} pending",
     "createTitle": "Declare a cluster",
-    "editTitle": "Provisioning of {{name}}",
+    "editTitle": "Onboarding of {{name}}",
     "createIntro": "Without id, a new cluster is declared: its first bootstrapped node creates it. With the id of a cluster reporting already, every node bootstrapped joins it.",
     "appHint": "The app of the nodes declared here, unless a node names its own.",
     "existingIdHint": "Optional: the cluster.id of a cluster reporting already.",

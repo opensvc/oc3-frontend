@@ -54,7 +54,7 @@
     "designer": "Concepteur",
     "statReports": "Rapports",
     "clusters": "Clusters",
-    "provisioning": "Provisioning",
+    "onboarding": "Onboarding",
     "bmc": "BMC",
     "resources": "Ressources",
     "serviceActions": "Actions",
@@ -5472,10 +5472,10 @@
     "noMatch": "Aucune ligne ne correspond.",
     "showInContext": "Montrer cette ligne parmi les autres"
   },
-  "provisioning": {
-    "title": "Provisioning",
+  "onboarding": {
+    "title": "Onboarding",
     "new": "Déclarer un cluster",
-    "intro": "Les clusters que le collecteur provisionne. Déclarez un cluster et ses nœuds, puis émettez un jeton d'amorçage par nœud : provisionné avec om node bootstrap, un nœud reçoit ses identifiants collecteur et la configuration de son cluster. Le premier crée le cluster, les autres sont enrôlés par un de ses membres. Le collecteur ne détient aucun secret des clusters.",
+    "intro": "Les clusters dans lesquels le collecteur intègre des nœuds. Déclarez un cluster et ses nœuds, puis émettez un jeton d'amorçage par nœud : intégré avec om node bootstrap, un nœud reçoit ses identifiants collecteur et la configuration de son cluster. Le premier crée le cluster, les autres sont enrôlés par un de ses membres. Le collecteur ne détient aucun secret des clusters.",
     "empty": "Aucun cluster déclaré pour l'instant.",
     "defaultHeartbeats": "défaut om3",
     "noSeed": "pas encore : le premier nœud amorcé crée le cluster",
@@ -5484,7 +5484,7 @@
     "pending_one": "1 en attente",
     "pending_other": "{{count}} en attente",
     "createTitle": "Déclarer un cluster",
-    "editTitle": "Provisioning de {{name}}",
+    "editTitle": "Onboarding de {{name}}",
     "createIntro": "Sans id, un nouveau cluster est déclaré : son premier nœud amorcé le crée. Avec l'id d'un cluster qui remonte déjà, chaque nœud amorcé le rejoint.",
     "appHint": "L'app des nœuds déclarés ici, sauf si un nœud a la sienne.",
     "existingIdHint": "Facultatif : le cluster.id d'un cluster qui remonte déjà.",

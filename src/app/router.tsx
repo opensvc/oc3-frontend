@@ -38,7 +38,7 @@ import { FormConnectorsPage } from "@/features/form-connectors/FormConnectorsPag
 import { FormScriptsPage } from "@/features/form-scripts/FormScriptsPage";
 import { FormScriptPage } from "@/features/form-scripts/FormScriptPage";
 import { AIResourcesPage, AISkillsPage } from "@/features/ai-content/AIContentPage";
-import { ProvisioningPage } from "@/features/provisioning/ProvisioningPage";
+import { OnboardingPage } from "@/features/onboarding/OnboardingPage";
 import { BmcPage } from "@/features/bmc/BmcPage";
 import { parseBmcSearch } from "@/features/bmc/bmc-api";
 import { NotificationsPage } from "@/features/notifications/NotificationsPage";
@@ -365,12 +365,22 @@ const formScriptRoute = createRoute({
   }),
 });
 
-// The clusters and nodes the collector provisions: NodeManager, as the api.
-const provisioningRoute = createRoute({
+// The clusters the collector onboards nodes into: NodeManager, as the api.
+const onboardingRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/onboarding",
+  component: OnboardingPage,
+  validateSearch: parseListSearch,
+});
+
+// The page was named Provisioning: its old address keeps working.
+const provisioningRedirectRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/provisioning",
-  component: ProvisioningPage,
   validateSearch: parseListSearch,
+  beforeLoad: ({ search }) => {
+    throw redirect({ to: "/onboarding", search });
+  },
 });
 
 // The BMC of the servers, their pollers, credentials and rules: the page says so
@@ -672,7 +682,8 @@ const routeTree = rootRoute.addChildren([
   formScriptRoute,
   aiResourcesRoute,
   aiSkillsRoute,
-  provisioningRoute,
+  onboardingRoute,
+  provisioningRedirectRoute,
   bmcRoute,
   notificationsRoute,
   fieldConstraintsRoute,

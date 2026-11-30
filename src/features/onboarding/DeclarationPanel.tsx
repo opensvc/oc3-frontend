@@ -28,7 +28,7 @@ import {
   type ClusterHeartbeat,
   type NodeBootstrapToken,
   type NodeStage,
-} from "./provisioning-api";
+} from "./onboarding-api";
 
 const INPUT = "h-8 w-full rounded-(--radius-control) border border-line bg-surface px-2";
 const AREA = "w-full rounded-(--radius-control) border border-line bg-surface px-2 py-1 font-mono";
@@ -42,6 +42,7 @@ const PRIMARY =
 const TOKEN_TTLS = [60, 240, 1440] as const;
 
 /** Where the collector URL the commands name is remembered, per browser. */
+// Kept from when the page was named Provisioning, not to lose the value saved.
 const COLLECTOR_URL_KEY = "oc3.provisioning.collectorUrl";
 
 function rememberedCollectorUrl(): string {
@@ -110,19 +111,19 @@ function HeartbeatsEditor({
   const id = useId();
   return (
     <div className="flex flex-col gap-2">
-      {drafts.length === 0 && <p className="text-ink-muted">{t("provisioning.hbNone")}</p>}
+      {drafts.length === 0 && <p className="text-ink-muted">{t("onboarding.hbNone")}</p>}
       {drafts.map((d, i) => (
         <div key={i} className="rounded-(--radius-control) border border-line/70 p-2">
           <div className="mb-1 flex items-center gap-2">
             <span className="font-mono font-medium">hb#{i + 1}</span>
             <label className="sr-only" htmlFor={`${id}-${String(i)}-type`}>
-              {t("provisioning.hbType")}
+              {t("onboarding.hbType")}
             </label>
             <input
               id={`${id}-${String(i)}-type`}
               list={`${id}-types`}
               value={d.type}
-              placeholder={t("provisioning.hbType")}
+              placeholder={t("onboarding.hbType")}
               onChange={(event) => {
                 onChange(drafts.map((x, j) => (j === i ? { ...x, type: event.target.value } : x)));
               }}
@@ -130,7 +131,7 @@ function HeartbeatsEditor({
             />
             <button
               type="button"
-              aria-label={t("provisioning.hbRemove", { n: i + 1 })}
+              aria-label={t("onboarding.hbRemove", { n: i + 1 })}
               onClick={() => {
                 onChange(drafts.filter((_, j) => j !== i));
               }}
@@ -140,7 +141,7 @@ function HeartbeatsEditor({
             </button>
           </div>
           <label className="sr-only" htmlFor={`${id}-${String(i)}-kw`}>
-            {t("provisioning.hbKeywords")}
+            {t("onboarding.hbKeywords")}
           </label>
           <textarea
             id={`${id}-${String(i)}-kw`}
@@ -168,15 +169,15 @@ function HeartbeatsEditor({
         }}
         className="self-start text-accent hover:underline"
       >
-        ＋ {t("provisioning.hbAdd")}
+        ＋ {t("onboarding.hbAdd")}
       </button>
-      <p className="text-ink-muted">{t("provisioning.hbHint")}</p>
+      <p className="text-ink-muted">{t("onboarding.hbHint")}</p>
     </div>
   );
 }
 
 /**
- * Declaring a cluster, or the provisioning of a declared one: its configuration,
+ * Declaring a cluster, or the onboarding of a declared one: its configuration,
  * its nodes and their bootstrap tokens, its enrollments. A click beside the panel
  * closes it, as the other panels, unless a form holds an entry not saved yet
  * (`useReportDirty`).
@@ -198,10 +199,10 @@ export function DeclarationPanel({
       open={open}
       title={
         declaration === undefined
-          ? t("provisioning.createTitle")
-          : t("provisioning.editTitle", { name: declaration.cluster_name })
+          ? t("onboarding.createTitle")
+          : t("onboarding.editTitle", { name: declaration.cluster_name })
       }
-      leading={<ObjectIcon kind="provisioning" className="h-5 w-5" />}
+      leading={<ObjectIcon kind="onboarding" className="h-5 w-5" />}
       onClose={onClose}
       closeLabel={t("detail.close")}
       resizeLabel={t("detail.resize")}
@@ -255,7 +256,7 @@ function CreateForm({ onCreated }: { onCreated: (clusterId: string) => void }) {
     event.preventDefault();
     const hbs = heartbeatsOf(drafts);
     if ("error" in hbs) {
-      setInvalid(t("provisioning.hbInvalid", { line: hbs.error }));
+      setInvalid(t("onboarding.hbInvalid", { line: hbs.error }));
       return;
     }
     setInvalid("");
@@ -264,8 +265,8 @@ function CreateForm({ onCreated }: { onCreated: (clusterId: string) => void }) {
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
-      <p className="text-ink-muted">{t("provisioning.createIntro")}</p>
-      <Field id={`${id}-name`} label={t("provisioning.fields.name")}>
+      <p className="text-ink-muted">{t("onboarding.createIntro")}</p>
+      <Field id={`${id}-name`} label={t("onboarding.fields.name")}>
         <input
           id={`${id}-name`}
           required
@@ -276,7 +277,7 @@ function CreateForm({ onCreated }: { onCreated: (clusterId: string) => void }) {
           className={`${INPUT} font-mono`}
         />
       </Field>
-      <Field id={`${id}-app`} label={t("provisioning.fields.app")} hint={t("provisioning.appHint")}>
+      <Field id={`${id}-app`} label={t("onboarding.fields.app")} hint={t("onboarding.appHint")}>
         <input
           id={`${id}-app`}
           value={app}
@@ -288,8 +289,8 @@ function CreateForm({ onCreated }: { onCreated: (clusterId: string) => void }) {
       </Field>
       <Field
         id={`${id}-cid`}
-        label={t("provisioning.fields.existingId")}
-        hint={t("provisioning.existingIdHint")}
+        label={t("onboarding.fields.existingId")}
+        hint={t("onboarding.existingIdHint")}
       >
         <input
           id={`${id}-cid`}
@@ -301,7 +302,7 @@ function CreateForm({ onCreated }: { onCreated: (clusterId: string) => void }) {
         />
       </Field>
       <fieldset className={FIELDSET}>
-        <legend className="px-1 font-medium">{t("provisioning.fields.heartbeats")}</legend>
+        <legend className="px-1 font-medium">{t("onboarding.fields.heartbeats")}</legend>
         <HeartbeatsEditor drafts={drafts} onChange={setDrafts} />
       </fieldset>
       {invalid !== "" && (
@@ -316,7 +317,7 @@ function CreateForm({ onCreated }: { onCreated: (clusterId: string) => void }) {
       )}
       <div>
         <button type="submit" disabled={create.isPending || name.trim() === ""} className={PRIMARY}>
-          {create.isPending ? t("provisioning.declaring") : t("provisioning.declare")}
+          {create.isPending ? t("onboarding.declaring") : t("onboarding.declare")}
         </button>
       </div>
     </form>
@@ -342,15 +343,15 @@ function DeclarationDetail({
   return (
     <div className="flex flex-col gap-5">
       <dl className="grid grid-cols-[9rem_1fr] gap-x-3 gap-y-1">
-        <dt className="text-ink-muted">{t("provisioning.fields.clusterId")}</dt>
+        <dt className="text-ink-muted">{t("onboarding.fields.clusterId")}</dt>
         <dd className="font-mono break-all">{declaration.cluster_id}</dd>
-        <dt className="text-ink-muted">{t("provisioning.fields.seed")}</dt>
+        <dt className="text-ink-muted">{t("onboarding.fields.seed")}</dt>
         <dd className="font-mono">
           {declaration.seed_nodename ?? (
-            <span className="font-sans text-ink-muted">{t("provisioning.noSeed")}</span>
+            <span className="font-sans text-ink-muted">{t("onboarding.noSeed")}</span>
           )}
         </dd>
-        <dt className="text-ink-muted">{t("provisioning.fields.created")}</dt>
+        <dt className="text-ink-muted">{t("onboarding.fields.created")}</dt>
         <dd>
           <DateTime value={declaration.created} />
           {declaration.created_by !== "" && (
@@ -368,8 +369,8 @@ function DeclarationDetail({
       )}
       <div className="border-t border-line pt-3">
         <ConfirmButton
-          label={t("provisioning.delete")}
-          question={t("provisioning.deleteQuestion", { name: declaration.cluster_name })}
+          label={t("onboarding.delete")}
+          question={t("onboarding.deleteQuestion", { name: declaration.cluster_name })}
           confirmLabel={t("detail.deleteConfirm")}
           cancelLabel={t("detail.cancel")}
           pendingLabel={t("detail.deleting")}
@@ -383,7 +384,7 @@ function DeclarationDetail({
   );
 }
 
-/** The app and the heartbeats a declared cluster provisions its nodes with. */
+/** The app and the heartbeats a declared cluster onboards its nodes with. */
 function ConfigurationForm({ declaration }: { declaration: ClusterDeclarationSummary }) {
   const { t } = useTranslation();
   const id = useId();
@@ -410,7 +411,7 @@ function ConfigurationForm({ declaration }: { declaration: ClusterDeclarationSum
     event.preventDefault();
     const hbs = heartbeatsOf(drafts);
     if ("error" in hbs) {
-      setInvalid(t("provisioning.hbInvalid", { line: hbs.error }));
+      setInvalid(t("onboarding.hbInvalid", { line: hbs.error }));
       return;
     }
     setInvalid("");
@@ -419,9 +420,9 @@ function ConfigurationForm({ declaration }: { declaration: ClusterDeclarationSum
 
   return (
     <form onSubmit={submit} className={FIELDSET}>
-      <h2 className="font-semibold">{t("provisioning.configuration")}</h2>
-      <p className="text-ink-muted">{t("provisioning.configurationHint")}</p>
-      <Field id={`${id}-app`} label={t("provisioning.fields.app")} hint={t("provisioning.appHint")}>
+      <h2 className="font-semibold">{t("onboarding.configuration")}</h2>
+      <p className="text-ink-muted">{t("onboarding.configurationHint")}</p>
+      <Field id={`${id}-app`} label={t("onboarding.fields.app")} hint={t("onboarding.appHint")}>
         <input
           id={`${id}-app`}
           value={app}
@@ -432,7 +433,7 @@ function ConfigurationForm({ declaration }: { declaration: ClusterDeclarationSum
         />
       </Field>
       <div>
-        <p className="mb-1 font-medium">{t("provisioning.fields.heartbeats")}</p>
+        <p className="mb-1 font-medium">{t("onboarding.fields.heartbeats")}</p>
         <HeartbeatsEditor drafts={drafts} onChange={setDrafts} />
       </div>
       {invalid !== "" && (
@@ -451,7 +452,7 @@ function ConfigurationForm({ declaration }: { declaration: ClusterDeclarationSum
           disabled={!dirty || save.isPending}
           className={dirty ? PRIMARY : BUTTON}
         >
-          {save.isPending ? t("provisioning.saving") : t("provisioning.save")}
+          {save.isPending ? t("onboarding.saving") : t("onboarding.save")}
         </button>
       </div>
     </form>
@@ -517,7 +518,7 @@ function NodesSection({ declaration }: { declaration: ClusterDeclarationSummary 
   return (
     <section className={FIELDSET} aria-labelledby={`${id}-h`}>
       <h2 id={`${id}-h`} className="font-semibold">
-        {t("provisioning.nodes")}
+        {t("onboarding.nodes")}
       </h2>
       {nodes.isPending ? (
         <p className="text-ink-muted">{t("list.loading")}</p>
@@ -526,22 +527,22 @@ function NodesSection({ declaration }: { declaration: ClusterDeclarationSummary 
           ■ {nodes.error.message}
         </p>
       ) : nodes.data.length === 0 ? (
-        <p className="text-ink-muted">{t("provisioning.noNode")}</p>
+        <p className="text-ink-muted">{t("onboarding.noNode")}</p>
       ) : (
         <table className="w-full border-collapse text-data">
           <thead>
             <tr className="border-b border-line text-left text-ink-muted">
               <th scope="col" className="py-1 pr-2 font-medium">
-                {t("provisioning.fields.nodename")}
+                {t("onboarding.fields.nodename")}
               </th>
               <th scope="col" className="py-1 pr-2 font-medium">
-                {t("provisioning.fields.stage")}
+                {t("onboarding.fields.stage")}
               </th>
               <th scope="col" className="py-1 pr-2 font-medium">
-                {t("provisioning.fields.token")}
+                {t("onboarding.fields.token")}
               </th>
               <th scope="col" className="py-1 font-medium">
-                <span className="sr-only">{t("provisioning.fields.actions")}</span>
+                <span className="sr-only">{t("onboarding.fields.actions")}</span>
               </th>
             </tr>
           </thead>
@@ -557,29 +558,29 @@ function NodesSection({ declaration }: { declaration: ClusterDeclarationSummary 
                     <span className="font-mono">{node.nodename}</span>
                     {node.seed && (
                       <span className="ml-2 rounded-full bg-accent-soft px-2 text-accent">
-                        {t("provisioning.seedBadge")}
+                        {t("onboarding.seedBadge")}
                       </span>
                     )}
                     <span className="block font-mono text-ink-muted">{node.app}</span>
                   </th>
                   <td className="py-1 pr-2">
                     <span className={`rounded-full px-2 whitespace-nowrap ${STAGE_CLASS[stage]}`}>
-                      {t(`provisioning.stage.${stage}`)}
+                      {t(`onboarding.stage.${stage}`)}
                     </span>
                     {node.cluster_id !== declaration.cluster_id && (
                       <span className="block text-state-warn">
-                        {t("provisioning.otherCluster")}
+                        {t("onboarding.otherCluster")}
                       </span>
                     )}
                   </td>
                   <td className="py-1 pr-2 whitespace-nowrap">
                     {node.token_used !== null && node.token_used !== undefined ? (
                       <>
-                        {t("provisioning.tokenUsed")} <DateTime value={node.token_used} />
+                        {t("onboarding.tokenUsed")} <DateTime value={node.token_used} />
                       </>
                     ) : node.token_expires !== null && node.token_expires !== undefined ? (
                       <>
-                        {t("provisioning.tokenExpires")} <DateTime value={node.token_expires} />
+                        {t("onboarding.tokenExpires")} <DateTime value={node.token_expires} />
                       </>
                     ) : (
                       <span className="text-ink-muted">—</span>
@@ -595,8 +596,8 @@ function NodesSection({ declaration }: { declaration: ClusterDeclarationSummary 
                       className={BUTTON}
                     >
                       {stage === "token" || stage === "expired"
-                        ? t("provisioning.reissue")
-                        : t("provisioning.issue")}
+                        ? t("onboarding.reissue")
+                        : t("onboarding.issue")}
                     </button>
                   </td>
                 </tr>
@@ -607,7 +608,7 @@ function NodesSection({ declaration }: { declaration: ClusterDeclarationSummary 
       )}
       <div className="flex items-center gap-2">
         <label htmlFor={`${id}-ttl`} className="text-ink-muted">
-          {t("provisioning.tokenTtl")}
+          {t("onboarding.tokenTtl")}
         </label>
         <select
           id={`${id}-ttl`}
@@ -619,7 +620,7 @@ function NodesSection({ declaration }: { declaration: ClusterDeclarationSummary 
         >
           {TOKEN_TTLS.map((minutes) => (
             <option key={minutes} value={minutes}>
-              {t("provisioning.ttlHours", { count: minutes / 60 })}
+              {t("onboarding.ttlHours", { count: minutes / 60 })}
             </option>
           ))}
         </select>
@@ -647,12 +648,12 @@ function NodesSection({ declaration }: { declaration: ClusterDeclarationSummary 
       >
         <div className="flex-1">
           <label htmlFor={`${id}-node`} className="mb-1 block font-medium">
-            {t("provisioning.addNode")}
+            {t("onboarding.addNode")}
           </label>
           <input
             id={`${id}-node`}
             value={nodename}
-            placeholder={t("provisioning.nodenamePlaceholder")}
+            placeholder={t("onboarding.nodenamePlaceholder")}
             onChange={(event) => {
               setNodename(event.target.value);
             }}
@@ -660,7 +661,7 @@ function NodesSection({ declaration }: { declaration: ClusterDeclarationSummary 
           />
         </div>
         <button type="submit" disabled={add.isPending || nodename.trim() === ""} className={BUTTON}>
-          {t("provisioning.add")}
+          {t("onboarding.add")}
         </button>
       </form>
       {add.isError && (
@@ -673,7 +674,7 @@ function NodesSection({ declaration }: { declaration: ClusterDeclarationSummary 
 }
 
 /**
- * A bootstrap token just issued, shown once, and the command that provisions
+ * A bootstrap token just issued, shown once, and the command that onboards
  * the node with it. The collector URL is the one the nodes reach, which may not
  * be the one of this page: it is editable, remembered by the browser.
  */
@@ -710,12 +711,12 @@ function TokenReveal({
       className="flex flex-col gap-2 rounded-(--radius-control) border border-accent p-3"
     >
       <p className="font-medium">
-        {t("provisioning.tokenFor", { node: nodename })}{" "}
+        {t("onboarding.tokenFor", { node: nodename })}{" "}
         <span className="font-normal text-ink-muted">
-          ({t("provisioning.tokenExpires")} <DateTime value={token.expires} />)
+          ({t("onboarding.tokenExpires")} <DateTime value={token.expires} />)
         </span>
       </p>
-      <p className="text-state-warn">▲ {t("provisioning.tokenOnce")}</p>
+      <p className="text-state-warn">▲ {t("onboarding.tokenOnce")}</p>
       <div className="flex items-center gap-2">
         <code className="min-w-0 flex-1 rounded-(--radius-control) bg-surface-sunken px-2 py-1 break-all">
           {token.token}
@@ -727,13 +728,13 @@ function TokenReveal({
           }}
           className={BUTTON}
         >
-          {copied === "token" ? t("provisioning.copied") : t("provisioning.copy")}
+          {copied === "token" ? t("onboarding.copied") : t("onboarding.copy")}
         </button>
       </div>
       <Field
         id={`${id}-url`}
-        label={t("provisioning.collectorUrl")}
-        hint={t("provisioning.collectorUrlHint")}
+        label={t("onboarding.collectorUrl")}
+        hint={t("onboarding.collectorUrlHint")}
       >
         <input
           id={`${id}-url`}
@@ -751,7 +752,7 @@ function TokenReveal({
       </Field>
       <div>
         <div className="mb-1 flex items-center gap-2">
-          <span className="font-medium">{t("provisioning.command")}</span>
+          <span className="font-medium">{t("onboarding.command")}</span>
           <button
             type="button"
             onClick={() => {
@@ -759,17 +760,17 @@ function TokenReveal({
             }}
             className={`${BUTTON} ml-auto`}
           >
-            {copied === "command" ? t("provisioning.copied") : t("provisioning.copy")}
+            {copied === "command" ? t("onboarding.copied") : t("onboarding.copy")}
           </button>
         </div>
         <pre className="overflow-x-auto rounded-(--radius-control) bg-surface-sunken px-2 py-1 text-data">
           {command}
         </pre>
-        <p className="mt-1 text-ink-muted">{t("provisioning.commandHint")}</p>
+        <p className="mt-1 text-ink-muted">{t("onboarding.commandHint")}</p>
       </div>
       <div>
         <button type="button" onClick={onDismiss} className={BUTTON}>
-          {t("provisioning.dismiss")}
+          {t("onboarding.dismiss")}
         </button>
       </div>
     </div>
@@ -792,9 +793,9 @@ function EnrollmentsSection({ clusterId }: { clusterId: string }) {
   return (
     <section className={FIELDSET} aria-labelledby={`${id}-h`}>
       <h2 id={`${id}-h`} className="font-semibold">
-        {t("provisioning.enrollments")}
+        {t("onboarding.enrollments")}
       </h2>
-      <p className="text-ink-muted">{t("provisioning.enrollmentsHint")}</p>
+      <p className="text-ink-muted">{t("onboarding.enrollmentsHint")}</p>
       {enrollments.isPending ? (
         <p className="text-ink-muted">{t("list.loading")}</p>
       ) : enrollments.isError ? (
@@ -802,14 +803,14 @@ function EnrollmentsSection({ clusterId }: { clusterId: string }) {
           ■ {enrollments.error.message}
         </p>
       ) : enrollments.data.length === 0 ? (
-        <p className="text-ink-muted">{t("provisioning.noEnrollment")}</p>
+        <p className="text-ink-muted">{t("onboarding.noEnrollment")}</p>
       ) : (
         <ul className="flex flex-col">
           {enrollments.data.map((e) => (
             <li key={e.id} className="border-b border-line/60 py-1 last:border-b-0">
               <div className="flex flex-wrap items-center gap-2">
                 <span className={`rounded-full px-2 ${ENROLLMENT_CLASS[e.state]}`}>
-                  {t(`provisioning.enrollmentState.${e.state}`)}
+                  {t(`onboarding.enrollmentState.${e.state}`)}
                 </span>
                 <span className="font-mono">{e.nodename}</span>
                 {e.node_addr !== e.nodename && (
@@ -817,7 +818,7 @@ function EnrollmentsSection({ clusterId }: { clusterId: string }) {
                 )}
                 {e.claimed_by !== null && e.claimed_by !== undefined && (
                   <span className="text-ink-muted">
-                    {t("provisioning.claimedBy", { node: e.claimed_by })}
+                    {t("onboarding.claimedBy", { node: e.claimed_by })}
                   </span>
                 )}
                 <span className="ml-auto text-ink-muted">
