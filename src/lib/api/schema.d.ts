@@ -2472,8 +2472,8 @@ export interface paths {
     get: operations["GetClusters"];
     put?: never;
     /**
-     * @description Declare a cluster the collector provisions: its name, the app of its
-     *     nodes and its heartbeats. Without cluster_id a new cluster is declared,
+     * @description Declare a cluster the collector onboards nodes into: its name and the
+     *     app of its nodes. Without cluster_id a new cluster is declared,
      *     its id generated, its first bootstrapped node creating it; with the id
      *     of a cluster reporting already, its nodes are the seed and every node
      *     bootstrapped joins it. Declare its nodes with POST /nodes (cluster_id),
@@ -10249,14 +10249,14 @@ export interface paths {
       cookie?: never;
     };
     /**
-     * @description The declaration of a cluster: what the collector provisions its nodes
-     *     with (name, app, heartbeats) and the node elected to create it, the
-     *     seed. Manager or NodeManager.
+     * @description The declaration of a cluster: what the collector onboards its nodes
+     *     with (name, app) and the node elected to create it, the seed.
+     *     Manager or NodeManager.
      */
     get: operations["GetClusterDeclaration"];
     /**
-     * @description Change the app and the heartbeats of a declared cluster. The nodes
-     *     already bootstrapped keep the configuration they were given.
+     * @description Change the app of a declared cluster. The nodes already bootstrapped
+     *     keep the app they were given.
      *     Manager or NodeManager.
      */
     put: operations["PutClusterDeclaration"];
@@ -15493,7 +15493,6 @@ export interface components {
       /** Format: date-time */
       created: string;
       created_by: string;
-      heartbeats: components["schemas"]["ClusterHeartbeat"][];
       seed_node_id?: string | null;
       seed_nodename?: string | null;
       /** Format: date-time */
@@ -15505,7 +15504,6 @@ export interface components {
       /** @description The id of a cluster reporting already. Omitted, a new id. */
       cluster_id?: string;
       cluster_name: string;
-      heartbeats?: components["schemas"]["ClusterHeartbeat"][];
     };
     ClusterDeclarationList: {
       data: components["schemas"]["ClusterDeclarationSummary"][];
@@ -15545,7 +15543,6 @@ export interface components {
     };
     ClusterDeclarationUpdate: {
       app?: string;
-      heartbeats?: components["schemas"]["ClusterHeartbeat"][];
     };
     ClusterEnrollment: {
       claimed_by?: string | null;
@@ -15583,15 +15580,6 @@ export interface components {
     };
     /** @enum {string} */
     ClusterEnrollmentState: "pending" | "claimed" | "done" | "failed" | "expired";
-    /**
-     * @description A hb#<n> section of the om3 cluster configuration, n its rank from 1:
-     *     its keywords and their values. type is required.
-     */
-    ClusterHeartbeat: {
-      type: string;
-    } & {
-      [key: string]: string;
-    };
     NodeBootstrap: {
       app: string;
       cluster: components["schemas"]["NodeBootstrapCluster"];
@@ -15601,7 +15589,6 @@ export interface components {
       uuid: string;
     };
     NodeBootstrapCluster: {
-      heartbeats: components["schemas"]["ClusterHeartbeat"][];
       id: string;
       name: string;
       /** @enum {string} */

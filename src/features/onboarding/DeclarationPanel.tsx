@@ -6,18 +6,14 @@ import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { DateTime } from "@/components/ui/DateTime";
 import { SlideOver } from "@/components/ui/SlideOver";
 import { useReportDirty } from "@/components/ui/use-report-dirty";
-import { TrashIcon } from "@/components/ui/icons";
 import { copyText } from "@/lib/clipboard";
 import {
   DECLARATIONS_KEY,
-  HEARTBEAT_TYPES,
   declarationKey,
   declareCluster,
   declareNode,
   deleteDeclaration,
-  heartbeatOf,
   issueBootstrapToken,
-  keywordsText,
   nodeStage,
   updateDeclaration,
   useDeclarationNodes,
@@ -25,13 +21,11 @@ import {
   type ClusterDeclarationNode,
   type ClusterDeclarationSummary,
   type ClusterEnrollment,
-  type ClusterHeartbeat,
   type NodeBootstrapToken,
   type NodeStage,
 } from "./onboarding-api";
 
 const INPUT = "h-8 w-full rounded-(--radius-control) border border-line bg-surface px-2";
-const AREA = "w-full rounded-(--radius-control) border border-line bg-surface px-2 py-1 font-mono";
 const FIELDSET = "flex flex-col gap-3 rounded-(--radius-panel) border border-line p-3";
 const BUTTON =
   "inline-flex h-7 items-center gap-1.5 rounded-(--radius-control) border border-line bg-surface px-2.5 hover:border-line-strong disabled:opacity-40";
@@ -72,106 +66,6 @@ function Field({
       </label>
       {children}
       {hint !== undefined && <p className="mt-1 text-ink-muted">{hint}</p>}
-    </div>
-  );
-}
-
-/** A heartbeat as the editor holds it: its type and its keyword lines. */
-interface HeartbeatDraft {
-  type: string;
-  keywords: string;
-}
-
-function draftsOf(hbs: ClusterHeartbeat[]): HeartbeatDraft[] {
-  return hbs.map((hb) => ({ type: hb.type, keywords: keywordsText(hb) }));
-}
-
-/** The heartbeats of the drafts, or the first error. */
-function heartbeatsOf(drafts: HeartbeatDraft[]): { hbs: ClusterHeartbeat[] } | { error: string } {
-  const hbs: ClusterHeartbeat[] = [];
-  for (const [i, d] of drafts.entries()) {
-    const section = `hb#${String(i + 1)}`;
-    if (d.type.trim() === "") return { error: `${section}: type` };
-    const parsed = heartbeatOf(d.type, d.keywords);
-    if (!parsed.ok) return { error: `${section}: ${parsed.line}` };
-    hbs.push(parsed.hb);
-  }
-  return { hbs };
-}
-
-/** The hb#<n> sections of the cluster configuration, edited as keyword lines. */
-function HeartbeatsEditor({
-  drafts,
-  onChange,
-}: {
-  drafts: HeartbeatDraft[];
-  onChange: (drafts: HeartbeatDraft[]) => void;
-}) {
-  const { t } = useTranslation();
-  const id = useId();
-  return (
-    <div className="flex flex-col gap-2">
-      {drafts.length === 0 && <p className="text-ink-muted">{t("onboarding.hbNone")}</p>}
-      {drafts.map((d, i) => (
-        <div key={i} className="rounded-(--radius-control) border border-line/70 p-2">
-          <div className="mb-1 flex items-center gap-2">
-            <span className="font-mono font-medium">hb#{i + 1}</span>
-            <label className="sr-only" htmlFor={`${id}-${String(i)}-type`}>
-              {t("onboarding.hbType")}
-            </label>
-            <input
-              id={`${id}-${String(i)}-type`}
-              list={`${id}-types`}
-              value={d.type}
-              placeholder={t("onboarding.hbType")}
-              onChange={(event) => {
-                onChange(drafts.map((x, j) => (j === i ? { ...x, type: event.target.value } : x)));
-              }}
-              className="h-7 w-40 rounded-(--radius-control) border border-line bg-surface px-2 font-mono"
-            />
-            <button
-              type="button"
-              aria-label={t("onboarding.hbRemove", { n: i + 1 })}
-              onClick={() => {
-                onChange(drafts.filter((_, j) => j !== i));
-              }}
-              className="ml-auto text-ink-muted hover:text-state-down"
-            >
-              <TrashIcon className="h-4 w-4" />
-            </button>
-          </div>
-          <label className="sr-only" htmlFor={`${id}-${String(i)}-kw`}>
-            {t("onboarding.hbKeywords")}
-          </label>
-          <textarea
-            id={`${id}-${String(i)}-kw`}
-            rows={2}
-            value={d.keywords}
-            placeholder="port=10000"
-            onChange={(event) => {
-              onChange(
-                drafts.map((x, j) => (j === i ? { ...x, keywords: event.target.value } : x)),
-              );
-            }}
-            className={AREA}
-          />
-        </div>
-      ))}
-      <datalist id={`${id}-types`}>
-        {HEARTBEAT_TYPES.map((type) => (
-          <option key={type} value={type} />
-        ))}
-      </datalist>
-      <button
-        type="button"
-        onClick={() => {
-          onChange([...drafts, { type: "unicast", keywords: "" }]);
-        }}
-        className="self-start text-accent hover:underline"
-      >
-        ＋ {t("onboarding.hbAdd")}
-      </button>
-      <p className="text-ink-muted">{t("onboarding.hbHint")}</p>
     </div>
   );
 }
@@ -221,8 +115,6 @@ export function DeclarationPanel({
   );
 }
 
-const NEW_HEARTBEATS: HeartbeatDraft[] = [{ type: "unicast", keywords: "" }];
-
 function CreateForm({ onCreated }: { onCreated: (clusterId: string) => void }) {
   const { t } = useTranslation();
   const id = useId();
@@ -230,21 +122,13 @@ function CreateForm({ onCreated }: { onCreated: (clusterId: string) => void }) {
   const [name, setName] = useState("");
   const [clusterId, setClusterId] = useState("");
   const [app, setApp] = useState("");
-  const [drafts, setDrafts] = useState<HeartbeatDraft[]>(NEW_HEARTBEATS);
-  const [invalid, setInvalid] = useState("");
-  useReportDirty(
-    name.trim() !== "" ||
-      clusterId.trim() !== "" ||
-      app.trim() !== "" ||
-      JSON.stringify(drafts) !== JSON.stringify(NEW_HEARTBEATS),
-  );
+  useReportDirty(name.trim() !== "" || clusterId.trim() !== "" || app.trim() !== "");
   const create = useMutation({
-    mutationFn: (heartbeats: ClusterHeartbeat[]) =>
+    mutationFn: () =>
       declareCluster({
         cluster_name: name.trim(),
         ...(clusterId.trim() === "" ? {} : { cluster_id: clusterId.trim() }),
         ...(app.trim() === "" ? {} : { app: app.trim() }),
-        heartbeats,
       }),
     onSuccess: async (saved) => {
       await queryClient.invalidateQueries({ queryKey: DECLARATIONS_KEY });
@@ -254,13 +138,7 @@ function CreateForm({ onCreated }: { onCreated: (clusterId: string) => void }) {
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    const hbs = heartbeatsOf(drafts);
-    if ("error" in hbs) {
-      setInvalid(t("onboarding.hbInvalid", { line: hbs.error }));
-      return;
-    }
-    setInvalid("");
-    create.mutate(hbs.hbs);
+    create.mutate();
   }
 
   return (
@@ -301,15 +179,6 @@ function CreateForm({ onCreated }: { onCreated: (clusterId: string) => void }) {
           className={`${INPUT} font-mono`}
         />
       </Field>
-      <fieldset className={FIELDSET}>
-        <legend className="px-1 font-medium">{t("onboarding.fields.heartbeats")}</legend>
-        <HeartbeatsEditor drafts={drafts} onChange={setDrafts} />
-      </fieldset>
-      {invalid !== "" && (
-        <p role="alert" className="text-state-down">
-          ■ {invalid}
-        </p>
-      )}
       {create.isError && (
         <p role="alert" className="text-state-down">
           ■ {create.error.message}
@@ -384,38 +253,25 @@ function DeclarationDetail({
   );
 }
 
-/** The app and the heartbeats a declared cluster onboards its nodes with. */
+/** The app a declared cluster onboards its nodes with. */
 function ConfigurationForm({ declaration }: { declaration: ClusterDeclarationSummary }) {
   const { t } = useTranslation();
   const id = useId();
   const queryClient = useQueryClient();
   const [app, setApp] = useState(declaration.app);
-  const [drafts, setDrafts] = useState(() => draftsOf(declaration.heartbeats));
-  const [invalid, setInvalid] = useState("");
-  const saved = JSON.stringify({ app: declaration.app, hb: draftsOf(declaration.heartbeats) });
-  const dirty = JSON.stringify({ app, hb: drafts }) !== saved;
+  const dirty = app !== declaration.app;
   useReportDirty(dirty);
   const save = useMutation({
-    mutationFn: (heartbeats: ClusterHeartbeat[]) =>
-      updateDeclaration(declaration.cluster_id, { app: app.trim(), heartbeats }),
+    mutationFn: () => updateDeclaration(declaration.cluster_id, { app: app.trim() }),
     onSuccess: async (result) => {
-      // The declaration as saved becomes the draft: the server orders the
-      // keywords its own way.
       setApp(result.app);
-      setDrafts(draftsOf(result.heartbeats));
       await queryClient.invalidateQueries({ queryKey: DECLARATIONS_KEY });
     },
   });
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    const hbs = heartbeatsOf(drafts);
-    if ("error" in hbs) {
-      setInvalid(t("onboarding.hbInvalid", { line: hbs.error }));
-      return;
-    }
-    setInvalid("");
-    save.mutate(hbs.hbs);
+    save.mutate();
   }
 
   return (
@@ -432,15 +288,6 @@ function ConfigurationForm({ declaration }: { declaration: ClusterDeclarationSum
           className={`${INPUT} font-mono`}
         />
       </Field>
-      <div>
-        <p className="mb-1 font-medium">{t("onboarding.fields.heartbeats")}</p>
-        <HeartbeatsEditor drafts={drafts} onChange={setDrafts} />
-      </div>
-      {invalid !== "" && (
-        <p role="alert" className="text-state-down">
-          ■ {invalid}
-        </p>
-      )}
       {save.isError && (
         <p role="alert" className="text-state-down">
           ■ {save.error.message}
@@ -568,9 +415,7 @@ function NodesSection({ declaration }: { declaration: ClusterDeclarationSummary 
                       {t(`onboarding.stage.${stage}`)}
                     </span>
                     {node.cluster_id !== declaration.cluster_id && (
-                      <span className="block text-state-warn">
-                        {t("onboarding.otherCluster")}
-                      </span>
+                      <span className="block text-state-warn">{t("onboarding.otherCluster")}</span>
                     )}
                   </td>
                   <td className="py-1 pr-2 whitespace-nowrap">

@@ -6,12 +6,8 @@ import { problemText } from "@/lib/api/problem";
 export type ClusterDeclaration = components["schemas"]["ClusterDeclaration"];
 export type ClusterDeclarationSummary = components["schemas"]["ClusterDeclarationSummary"];
 export type ClusterDeclarationNode = components["schemas"]["ClusterDeclarationNode"];
-export type ClusterHeartbeat = components["schemas"]["ClusterHeartbeat"];
 export type ClusterEnrollment = components["schemas"]["ClusterEnrollment"];
 export type NodeBootstrapToken = components["schemas"]["NodeBootstrapToken"];
-
-/** The heartbeat drivers of om3, offered first in the type field. */
-export const HEARTBEAT_TYPES = ["unicast", "multicast", "disk", "relay"] as const;
 
 export const DECLARATIONS_KEY = ["cluster-declarations"] as const;
 
@@ -71,7 +67,6 @@ export async function declareCluster(body: {
   cluster_name: string;
   cluster_id?: string;
   app?: string;
-  heartbeats: ClusterHeartbeat[];
 }): Promise<ClusterDeclaration> {
   const { data, error } = await api.POST("/clusters", { body });
   if (error !== undefined) throw new Error(problemText(error));
@@ -80,7 +75,7 @@ export async function declareCluster(body: {
 
 export async function updateDeclaration(
   clusterId: string,
-  body: { app: string; heartbeats: ClusterHeartbeat[] },
+  body: { app: string },
 ): Promise<ClusterDeclaration> {
   const { data, error } = await api.PUT("/clusters/{cluster_id}/declaration", {
     params: { path: { cluster_id: clusterId } },
@@ -119,36 +114,6 @@ export async function issueBootstrapToken(
   });
   if (error !== undefined) throw new Error(problemText(error));
   return data;
-}
-
-/**
- * The heartbeats as the editor writes them: one `keyword=value` per line, the
- * type apart.
- */
-export function keywordsText(hb: ClusterHeartbeat): string {
-  return Object.entries(hb)
-    .filter(([key]) => key !== "type")
-    .map(([key, value]) => `${key}=${String(value)}`)
-    .join("\n");
-}
-
-/**
- * The heartbeat of a type and its `keyword=value` lines, blank lines ignored;
- * the first line without `=` otherwise.
- */
-export function heartbeatOf(
-  type: string,
-  text: string,
-): { ok: true; hb: ClusterHeartbeat } | { ok: false; line: string } {
-  const hb: ClusterHeartbeat = { type: type.trim() };
-  for (const raw of text.split("\n")) {
-    const line = raw.trim();
-    if (line === "") continue;
-    const at = line.indexOf("=");
-    if (at <= 0) return { ok: false, line };
-    hb[line.slice(0, at).trim()] = line.slice(at + 1).trim();
-  }
-  return { ok: true, hb };
 }
 
 /** How far a node of a declared cluster went. */

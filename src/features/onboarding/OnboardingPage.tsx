@@ -10,7 +10,7 @@ import { useClusterDeclarations } from "./onboarding-api";
 
 /**
  * The clusters the collector onboards nodes into: a NodeManager declares a cluster (its
- * name, the app of its nodes, its heartbeats) and its nodes, then issues a
+ * name, the app of its nodes) and its nodes, then issues a
  * bootstrap token per node. A node onboarded with `om node bootstrap` gets its
  * collector credentials; the first one creates the cluster, the others are
  * enrolled by a member. The selected cluster lives in the URL; a click on its
@@ -67,13 +67,11 @@ export function OnboardingPage() {
             <caption className="sr-only">{t("onboarding.title")}</caption>
             <thead>
               <tr className="border-b border-line text-left text-ink-muted">
-                {["name", "app", "heartbeats", "seed", "nodes", "enrollments", "created"].map(
-                  (key) => (
-                    <th key={key} scope="col" className="px-2 py-1.5 font-medium whitespace-nowrap">
-                      {t(`onboarding.fields.${key}`)}
-                    </th>
-                  ),
-                )}
+                {["name", "app", "seed", "nodes", "enrollments", "created"].map((key) => (
+                  <th key={key} scope="col" className="px-2 py-1.5 font-medium whitespace-nowrap">
+                    {t(`onboarding.fields.${key}`)}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
@@ -91,15 +89,6 @@ export function OnboardingPage() {
                     <span className="block font-mono text-ink-muted">{d.cluster_id}</span>
                   </th>
                   <td className="px-2 py-1.5 font-mono">{d.app}</td>
-                  <td className="px-2 py-1.5 font-mono">
-                    {d.heartbeats.length === 0 ? (
-                      <span className="font-sans text-ink-muted">
-                        {t("onboarding.defaultHeartbeats")}
-                      </span>
-                    ) : (
-                      d.heartbeats.map((hb) => hb.type).join(", ")
-                    )}
-                  </td>
                   <td className="px-2 py-1.5 font-mono">
                     {d.seed_nodename ?? (
                       <span className="font-sans text-ink-muted">{t("onboarding.noSeed")}</span>
