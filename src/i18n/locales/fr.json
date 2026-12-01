@@ -4308,6 +4308,16 @@
     }
   },
   "actionsMenu": {
+    "timeout": {
+      "label": "Délai de prise en charge",
+      "hint": "L'action est annulée si l'agent du nœud ne la prend pas dans ce délai : un nœud éteint ne l'exécute pas à son retour.",
+      "options": {
+        "default": "2 minutes (par défaut)",
+        "5m": "5 minutes",
+        "15m": "15 minutes",
+        "1h": "1 heure"
+      }
+    },
     "dataActions": "Actions sur les données",
     "more_one": "et 1 autre",
     "more_other": "et {{count}} autres",

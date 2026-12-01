@@ -42,8 +42,10 @@ const ACTIONS: readonly ActionEntry[] = [
   { action: "scanscsi", group: "maintenance" },
   { action: "schedule_reboot", group: "power", separatorBefore: true },
   { action: "unschedule_reboot", group: "power" },
-  { action: "reboot", group: "power", separatorBefore: true },
-  { action: "shutdown", group: "power" },
+  // Queued with a time for the agent to take them: a node that is off would
+  // otherwise reboot or shut down when it comes back.
+  { action: "reboot", group: "power", separatorBefore: true, timeout: true },
+  { action: "shutdown", group: "power", timeout: true },
 ];
 
 /**

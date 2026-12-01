@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "@tanstack/react-router";
 import { useNarrow } from "@/lib/use-narrow";
@@ -49,6 +49,48 @@ export interface ActionEntry {
   danger?: boolean;
   /** What it costs, badged (`actionsMenu.impacts.<impact>`); by default as `actionLook` says. */
   impacts?: readonly ActionImpact[];
+  /**
+   * An action queued with a time for the agent to take it, past which the
+   * collector cancels it, as the reboot and the shutdown of a node: its
+   * confirmation offers that time (`ActionTimeout`), the default one being the
+   * collector's.
+   */
+  timeout?: boolean;
+}
+
+/** The times offered for an agent to take an action, the first the collector's default. */
+const TIMEOUTS = ["", "5m", "15m", "1h"] as const;
+
+/**
+ * The time the agent is given to take the action about to be queued: past it the
+ * collector cancels the action, so that a node that is off does not run it when it
+ * comes back.
+ */
+function ActionTimeout({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const { t } = useTranslation();
+  const id = useId();
+  return (
+    <div className="flex flex-col gap-1">
+      <label htmlFor={id} className="flex flex-wrap items-center gap-2">
+        <span className="font-medium">{t("actionsMenu.timeout.label")}</span>
+        <select
+          id={id}
+          value={value}
+          onChange={(event) => {
+            onChange(event.target.value);
+          }}
+          className="h-7 rounded-(--radius-control) border border-line bg-surface px-1.5"
+        >
+          {TIMEOUTS.map((timeout) => (
+            <option key={timeout} value={timeout}>
+              {t(`actionsMenu.timeout.options.${timeout === "" ? "default" : timeout}`)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <p className="text-data text-ink-muted">{t("actionsMenu.timeout.hint")}</p>
+    </div>
+  );
 }
 
 /** The tint of the badge of each impact. */
@@ -266,6 +308,13 @@ export function ActionsMenu({
 }) {
   const { t, i18n } = useTranslation();
   const [pending, setPending] = useState<Pending | null>(null);
+  // The time given to the agent to take the action awaiting confirmation, the
+  // collector's default when empty: chosen again for each action.
+  const [timeout, setTimeoutChoice] = useState("");
+  const pendingAction = pending?.kind === "queue" ? pending.action : null;
+  useEffect(() => {
+    setTimeoutChoice("");
+  }, [pendingAction]);
   // Each report numbered, never twice: a new one starts its time again.
   const [outcome, setOutcomeState] = useState<(Outcome & { id: number }) | null>(null);
   function setOutcome(next: Outcome | null) {
@@ -303,9 +352,17 @@ export function ActionsMenu({
           ? await Promise.all(
               targets.map(async (target) => ({ target, message: await queueOne(target, action) })),
             )
-          : (await queueActionList(targets.map((target) => enqueue(target, action)))).map(
-              (message, index) => ({ target: targets[index] as ActionTarget, message }),
-            );
+          : (
+              await queueActionList(
+                targets.map((target) => {
+                  const entry = enqueue(target, action);
+                  // The time chosen in the confirmation, for the actions offering one.
+                  return timeout !== "" && typeof entry !== "string"
+                    ? { ...entry, timeout }
+                    : entry;
+                }),
+              )
+            ).map((message, index) => ({ target: targets[index] as ActionTarget, message }));
       const failures = results
         .filter((result) => result.message !== null)
         .map((result) => failureText(result.target, result.message));
@@ -608,6 +665,7 @@ export function ActionsMenu({
             {t(`${prefix}.question`, { action: label, count: targets.length })}
           </p>
           {item?.description !== undefined && <p className="text-ink-muted">{item.description}</p>}
+          {entry?.timeout === true && <ActionTimeout value={timeout} onChange={setTimeoutChoice} />}
           {(item?.badges ?? []).length > 0 && (
             <p className="flex flex-wrap items-center gap-1.5">
               {(item?.badges ?? []).map((badge) => (
@@ -794,6 +852,8 @@ export function ActionsMenu({
               }}
             >
               <p>{t(`${prefix}.question`, { action: label, count: targets.length })}</p>
+              {offered.find((candidate) => candidate.action === pending.action)?.timeout ===
+                true && <ActionTimeout value={timeout} onChange={setTimeoutChoice} />}
               <button
                 type="button"
                 autoFocus

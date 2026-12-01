@@ -4308,6 +4308,16 @@
     }
   },
   "actionsMenu": {
+    "timeout": {
+      "label": "Time to take it",
+      "hint": "The action is cancelled if the agent of the node does not take it in that time: a node that is off does not run it when it comes back.",
+      "options": {
+        "default": "2 minutes (default)",
+        "5m": "5 minutes",
+        "15m": "15 minutes",
+        "1h": "1 hour"
+      }
+    },
     "dataActions": "Data actions",
     "more_one": "and 1 more",
     "more_other": "and {{count}} more",
