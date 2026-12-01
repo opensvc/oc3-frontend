@@ -94,6 +94,7 @@
     "or": "ou",
     "search": "Chercher dans le collector",
     "panel": "Ouvrir le panneau de détail sur la dernière fiche affichée, ou le fermer",
+    "panelExpand": "Étendre le panneau ouvert à toute la fenêtre, ou le remettre sur le côté",
     "menu": "Aller au menu de gauche",
     "assistant": "Ouvrir l'assistant par-dessus la page, ou le réduire",
     "menuMove": "Dans le menu : passer d'une entrée à l'autre, Entrée ouvre",
@@ -2020,14 +2021,6 @@
       "hint": "Votre nom et votre e-mail sont modifiables ; les autres propriétés sont gérées par un administrateur.",
       "editHint": "Survolez un champ pour le modifier. L'e-mail est aussi votre identifiant : vous vous connectez désormais avec le nouveau.",
       "managedHint": "Votre nom et votre e-mail viennent de votre fournisseur d'identité : changez-les là-bas. Le collector les reprend à chaque connexion."
-    },
-    "panelSide": {
-      "title": "Panneaux de détail",
-      "options": {
-        "right": "À droite",
-        "left": "À gauche"
-      },
-      "hint": "Le bord de la fenêtre contre lequel s'ouvrent les panneaux de détail. Le bouton de l'en-tête d'un panneau le change aussi."
     },
     "language": {
       "title": "Langue",
@@ -4057,9 +4050,10 @@
       "noneOfKind": "Rien de ce type ouvert récemment."
     }
   },
-  "panelSide": {
-    "toLeft": "Déplacer les panneaux à gauche",
-    "toRight": "Déplacer les panneaux à droite"
+  "panelExpand": {
+    "expand": "Étendre le panneau à toute la fenêtre",
+    "collapse": "Remettre le panneau sur le côté",
+    "newTab": "Ouvrir dans un nouvel onglet"
   },
   "panelHistory": {
     "sections": {

@@ -14,9 +14,7 @@ import {
   useResetViewPrefs,
   useThemePref,
   useLanguagePref,
-  usePanelSidePref,
   useDateFormatPref,
-  PANEL_SIDES,
   useUserPrefs,
 } from "@/lib/user-prefs";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
@@ -201,7 +199,6 @@ function AppearanceCard() {
   const theme = useThemePref();
   const palette = usePalettePref();
   const language = useLanguagePref();
-  const panelSide = usePanelSidePref();
   const dates = useDateFormatPref();
   return (
     <ProfileCard
@@ -271,17 +268,6 @@ function AppearanceCard() {
             choice={dates.hourCycle}
           />
           <p className="mt-1 text-ink-muted">{t("profile.dateFormat.hint")}</p>
-        </div>
-        <div>
-          <p className="mb-1 font-medium">{t("profile.panelSide.title")}</p>
-          <ChoiceGroup
-            name="panelSide"
-            label={t("profile.panelSide.title")}
-            options={PANEL_SIDES}
-            optionLabel={(value) => t(`profile.panelSide.options.${value}`)}
-            choice={panelSide}
-          />
-          <p className="mt-1 text-ink-muted">{t("profile.panelSide.hint")}</p>
         </div>
       </div>
     </ProfileCard>

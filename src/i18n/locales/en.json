@@ -94,6 +94,7 @@
     "or": "or",
     "search": "Search the collector",
     "panel": "Open the detail panel on the record shown last, or close it",
+    "panelExpand": "Spread the open panel over the window, or give it its side back",
     "menu": "Move to the left-hand menu",
     "assistant": "Open the assistant over the page, or fold it",
     "menuMove": "In the menu: move between entries, Enter opens",
@@ -2020,14 +2021,6 @@
       "hint": "Your name and email are yours to change; the other properties are managed by an administrator.",
       "editHint": "Hover a field to change it. The email is also your sign-in name: you sign in with the new one from now on.",
       "managedHint": "Your name and email come from your identity provider: change them there. The collector takes them again at each sign-in."
-    },
-    "panelSide": {
-      "title": "Detail panels",
-      "options": {
-        "right": "On the right",
-        "left": "On the left"
-      },
-      "hint": "The edge of the window the detail panels open against. The button in the header of a panel switches it too."
     },
     "language": {
       "title": "Language",
@@ -4057,9 +4050,10 @@
       "noneOfKind": "Nothing of this kind opened recently."
     }
   },
-  "panelSide": {
-    "toLeft": "Move the panels to the left",
-    "toRight": "Move the panels to the right"
+  "panelExpand": {
+    "expand": "Spread the panel over the window",
+    "collapse": "Give the panel its side back",
+    "newTab": "Open in a new tab"
   },
   "panelHistory": {
     "sections": {

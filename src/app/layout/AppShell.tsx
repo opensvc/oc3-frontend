@@ -10,7 +10,7 @@ import { Sidebar } from "./Sidebar";
 import { useAppTop } from "./app-top";
 import { PeekPanel } from "./PeekPanel";
 import { PanelAnchor } from "./PanelAnchor";
-import { PanelSideProvider } from "./PanelSideProvider";
+import { PanelExpandUrl } from "./PanelExpandUrl";
 import { SessionExpiredBanner, SessionProbe } from "./SessionState";
 import { ShortcutsHelp } from "./ShortcutsHelp";
 import { useShortcut } from "@/lib/shortcuts";
@@ -18,7 +18,6 @@ import { ActionQueueLink } from "@/features/actions/ActionQueueLink";
 import { UserMenu } from "./UserMenu";
 import { ImpersonationBanner } from "./ImpersonationBanner";
 import { NoticeRegion } from "@/components/ui/NoticeRegion";
-import { usePanelSide } from "@/components/ui/panel-side";
 import { LiveIndicator } from "./LiveIndicator";
 import { SessionFilter } from "./SessionFilter";
 import { MenuIcon, SidebarIcon } from "@/components/ui/icons";
@@ -141,7 +140,8 @@ export function AppShell() {
 
   return (
     <BookmarksProvider>
-      <PanelSideProvider>
+      <>
+        <PanelExpandUrl />
         <div className="grid min-h-dvh grid-rows-[auto_1fr_auto] bg-surface text-ink">
           <AccountAppearance />
           {/* The chat of the assistant, held for every page: a turn goes on while
@@ -239,7 +239,7 @@ export function AppShell() {
               the tab bar takes the foot. */}
           {!narrow && <BookmarksBar />}
         </div>
-      </PanelSideProvider>
+      </>
     </BookmarksProvider>
   );
 }
@@ -254,20 +254,11 @@ function AccountAppearance() {
   return null;
 }
 
-/**
- * The area of the views. With the panels on the left, its gutter on that side is
- * as wide as the anchor that brings them back, which stands there (`PanelAnchor`)
- * without covering the start of the view.
- */
+/** The area of the views. */
 function MainArea({ children }: { children: ReactNode }) {
-  const { side } = usePanelSide();
   // On a phone, the foot clears the tab bar and the home indicator.
   return (
-    <main
-      className={`min-w-0 p-4 max-md:p-3 max-md:pb-[calc(4.5rem+env(safe-area-inset-bottom))] ${
-        side === "left" ? "md:pl-12" : ""
-      }`}
-    >
+    <main className="min-w-0 p-4 max-md:p-3 max-md:pb-[calc(4.5rem+env(safe-area-inset-bottom))]">
       {children}
     </main>
   );

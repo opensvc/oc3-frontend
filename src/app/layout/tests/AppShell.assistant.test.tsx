@@ -31,7 +31,6 @@ vi.mock("@/lib/user-prefs", async (importOriginal) => ({
 const passThrough = ({ children }: { children: ReactNode }) => children;
 const nothing = () => null;
 vi.mock("../BookmarksProvider", () => ({ BookmarksProvider: passThrough }));
-vi.mock("../PanelSideProvider", () => ({ PanelSideProvider: passThrough }));
 vi.mock("../BookmarksBar", () => ({ BookmarksBar: nothing }));
 vi.mock("../Sidebar", () => ({ Sidebar: nothing }));
 vi.mock("../PeekPanel", () => ({ PeekPanel: nothing }));

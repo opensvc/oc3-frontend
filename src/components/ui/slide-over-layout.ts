@@ -5,13 +5,6 @@
  */
 export type SlideOverSize = "default" | "wide" | "wider";
 
-/** Shown only where the panel leaves room beside it: the button moving it to the other edge. */
-export const ROOM_BESIDE: Record<SlideOverSize, string> = {
-  default: "hidden md:flex",
-  wide: "hidden lg:flex",
-  wider: "hidden xl:flex",
-};
-
 /**
  * Where a panel can be resized by its left edge: the same windows, a narrower one
  * being filled by the panel anyway. The handle shows there only.

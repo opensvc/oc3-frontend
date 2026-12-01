@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { panelsOpen } from "./slide-over-expand";
 
 /**
  * How many side panels are open, for what must only show when none is: a panel may
@@ -11,6 +12,8 @@ const listeners = new Set<() => void>();
 
 function change(by: number) {
   count += by;
+  // The last panel closed, the panels are no longer spread over the window.
+  panelsOpen(count);
   for (const listener of listeners) listener();
 }
 
