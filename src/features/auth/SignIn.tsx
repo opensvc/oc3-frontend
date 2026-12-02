@@ -83,7 +83,7 @@ export function SignIn() {
   const basic = info.data?.basic ?? true;
 
   return (
-    <div className="mx-auto mt-16 w-full max-w-sm">
+    <div className="mx-auto w-full max-w-sm pt-16">
       {/* Same mark as the top bar, which the sign-in screen replaces. */}
       <div className="mb-6 flex flex-col items-center gap-2">
         <img src={opensvcLogo} alt="" width={56} height={56} className="h-14 w-14" />
