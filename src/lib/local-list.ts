@@ -22,16 +22,17 @@ import { STATS_LIMIT, type ValueStats } from "./api/value-stats";
  */
 
 /** A value of a row for a prop: what the cells show, before formatting. */
-export type ReadProp<T> = (row: T, prop: string) => string | number | boolean | undefined;
+export type ReadProp<T> = (row: T, prop: string) => string | number | boolean | null | undefined;
 
-type Value = string | number | boolean | undefined;
+/** A value; null is a datum never reported, empty as an undefined one. */
+type Value = string | number | boolean | null | undefined;
 
 function isEmpty(value: Value): boolean {
-  return value === undefined || value === "";
+  return value === undefined || value === null || value === "";
 }
 
 function text(value: Value): string {
-  return value === undefined ? "" : String(value).toLowerCase();
+  return value === undefined || value === null ? "" : String(value).toLowerCase();
 }
 
 const RELATIVE = /^-(?:(\d+)w)?(?:(\d+)d)?(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/;

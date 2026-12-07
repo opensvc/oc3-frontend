@@ -32,7 +32,7 @@ type ModulesetRow = components["schemas"]["ModulesetRow"];
 
 const text = (prop: keyof ModulesetRow) => (row: ModulesetRow) => {
   const value = row[prop];
-  return value === undefined || value === "" ? undefined : String(value);
+  return value === undefined || value === null || value === "" ? undefined : String(value);
 };
 
 const GROUPS: DetailGroup<ModulesetRow>[] = [

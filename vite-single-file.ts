@@ -66,6 +66,8 @@ export function singleFile(publicDir: string): { config: UserConfig; plugin: Plu
       // The favicon, from public/, which this build does not copy.
       const icon = readFileSync(`${publicDir}/favicon.ico`).toString("base64");
       page = page.replace(/href="\/favicon\.ico"/, `href="data:image/x-icon;base64,${icon}"`);
+      // The manifest and its icons are files the single file does not have.
+      page = page.replace(/\s*<link rel="(manifest|apple-touch-icon)"[^>]*>/g, "");
 
       const csp = [
         "default-src 'self'",

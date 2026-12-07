@@ -18,6 +18,7 @@ export type MenuId =
   | "view-nodes"
   | "view-clusters"
   | "adm-provisioning"
+  | "view-bmc"
   | "view-services"
   | "view-service-instances"
   | "view-resources"
@@ -46,6 +47,7 @@ export type MenuId =
   | "adm-sysreport"
   | "adm-scheduler"
   | "adm-form-connectors"
+  | "adm-form-scripts"
   | "adm-ai-resources"
   | "adm-ai-skills"
   | "adm-notifications"
@@ -57,6 +59,7 @@ export type MenuId =
   | "adm-chk-ctx"
   | "comp-modsets"
   | "comp-modules"
+  | "comp-classes"
   | "comp-rsets"
   | "comp-designer"
   | "comp-attachments"
@@ -74,7 +77,8 @@ export interface NavEntry {
     | "/"
     | "/nodes"
     | "/clusters"
-    | "/provisioning"
+    | "/onboarding"
+    | "/bmc"
     | "/hardware"
     | "/services"
     | "/instances"
@@ -103,6 +107,7 @@ export interface NavEntry {
     | "/sysreport-access"
     | "/scheduler"
     | "/form-connectors"
+    | "/form-scripts"
     | "/ai-resources"
     | "/ai-skills"
     | "/notifications"
@@ -124,6 +129,7 @@ export interface NavEntry {
     | "/compliance/rulesets"
     | "/compliance/status"
     | "/compliance/logs"
+    | "/compliance/classes"
     | "/compliance/designer"
     | "/compliance/attachments"
     | "/orchestrations"
@@ -150,6 +156,11 @@ export interface NavEntry {
    * configured (`/assistant/status`, enabled), whoever the user.
    */
   assistant?: true;
+  /**
+   * True for the entries of the BMC integration: shown only when the collector
+   * enables it (`/bmc/status`, enabled), whoever the user.
+   */
+  bmc?: true;
 }
 
 /**
@@ -194,12 +205,14 @@ export const NAV_CATEGORIES: NavCategory[] = [
     entries: [
       { to: "/nodes", menuId: "view-nodes", labelKey: "nav.nodes", icon: "node" },
       { to: "/clusters", menuId: "view-clusters", labelKey: "nav.clusters", icon: "cluster" },
-      // NodeManager, as the api: it declares the clusters and nodes to provision.
+      // NodeManager, as the api: it declares the clusters and nodes to onboard.
       {
-        to: "/provisioning",
+        to: "/onboarding",
+        // The id the page had as Provisioning: the menu entries a user hid
+        // are saved by it.
         menuId: "adm-provisioning",
-        labelKey: "nav.provisioning",
-        icon: "provisioning",
+        labelKey: "nav.onboarding",
+        icon: "onboarding",
         privileges: ["NodeManager"],
       },
       { to: "/services", menuId: "view-services", labelKey: "nav.services", icon: "service" },
@@ -379,6 +392,10 @@ export const NAV_CATEGORIES: NavCategory[] = [
     entries: [
       { to: "/apps", menuId: "view-app", labelKey: "nav.apps", icon: "app" },
       { to: "/tags", menuId: "adm-tags", labelKey: "nav.tags", icon: "tags" },
+      // The management controllers of the servers, which complete the
+      // inventory of the nodes, when the collector enables them: every user
+      // reads those of their nodes.
+      { to: "/bmc", menuId: "view-bmc", labelKey: "nav.bmc", icon: "bmc", bmc: true },
       {
         to: "/field-constraints",
         menuId: "adm-field-constraints",
@@ -434,6 +451,12 @@ export const NAV_CATEGORIES: NavCategory[] = [
         icon: "compModule",
       },
       {
+        to: "/compliance/classes",
+        menuId: "comp-classes",
+        labelKey: "nav.compClasses",
+        icon: "compClass",
+      },
+      {
         to: "/compliance/rulesets",
         menuId: "comp-rsets",
         labelKey: "nav.rulesets",
@@ -467,6 +490,15 @@ export const NAV_CATEGORIES: NavCategory[] = [
         to: "/forms",
         menuId: "adm-forms",
         labelKey: "nav.forms",
+        icon: "form",
+        privileges: ["FormsManager"],
+      },
+      // The scripts the form outputs run on the collector: the FormsManagers
+      // read them to pick one, the Managers write them, as the api.
+      {
+        to: "/form-scripts",
+        menuId: "adm-form-scripts",
+        labelKey: "nav.formScripts",
         icon: "form",
         privileges: ["FormsManager"],
       },

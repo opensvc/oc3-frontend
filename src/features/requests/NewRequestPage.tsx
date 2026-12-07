@@ -138,6 +138,9 @@ export function NewRequestPage() {
     [groups],
   );
   const byId = useMemo(() => new Map(placed.map((p) => [p.entry.form.id, p])), [placed]);
+  // "All forms" lists the forms filing a request: the editors of the compliance
+  // variables, of type obj, stay in their folder.
+  const requestable = useMemo(() => placed.filter((p) => p.entry.form.type !== "obj"), [placed]);
   // The number of matches of the search in each folder, its subfolders included.
   const matchCounts = useMemo(() => {
     const counts = new Map<string, number>();
@@ -276,7 +279,7 @@ export function NewRequestPage() {
               current={!searching && view === "all" && search.form === undefined}
               icon={<ColumnsIcon className="h-4 w-4 shrink-0 text-ink-muted" />}
               label={t("requests.views.all")}
-              count={placed.length}
+              count={requestable.length}
               onClick={() => {
                 openView("all");
               }}
@@ -347,7 +350,7 @@ export function NewRequestPage() {
                           ? folderNode.entries.map((entry) => ({ entry, folder: folderNode.path }))
                           : search.folder !== undefined
                             ? []
-                            : placed
+                            : requestable
                 }
                 // The folder is said when the list mixes them.
                 showFolder={searching || view !== undefined || search.folder === undefined}

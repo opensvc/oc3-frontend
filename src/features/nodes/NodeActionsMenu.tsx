@@ -42,8 +42,10 @@ const ACTIONS: readonly ActionEntry[] = [
   { action: "scanscsi", group: "maintenance" },
   { action: "schedule_reboot", group: "power", separatorBefore: true },
   { action: "unschedule_reboot", group: "power" },
-  { action: "reboot", group: "power", separatorBefore: true },
-  { action: "shutdown", group: "power" },
+  // Queued with a time for the agent to take them: a node that is off would
+  // otherwise reboot or shut down when it comes back.
+  { action: "reboot", group: "power", separatorBefore: true, timeout: true },
+  { action: "shutdown", group: "power", timeout: true },
 ];
 
 /**
@@ -56,6 +58,7 @@ const ACTIONS: readonly ActionEntry[] = [
 export function NodeActionsMenu({
   nodes,
   onDeleted,
+  suggest,
   onCompare,
   onTopology,
 }: {
@@ -65,6 +68,8 @@ export function NodeActionsMenu({
   /** Opens the topology of the selection, see ActionsMenu. */
   onTopology?: () => void;
   onDeleted?: (ids: string[]) => void;
+  /** The action offered beside the menu on a phone, see ActionsMenu. */
+  suggest?: string;
 }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -99,6 +104,7 @@ export function NodeActionsMenu({
   ];
   return (
     <ActionsMenu
+      suggest={suggest}
       targets={nodes}
       actions={ACTIONS}
       dataActions={dataActions}

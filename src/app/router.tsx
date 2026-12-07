@@ -35,8 +35,12 @@ import { SysreportAccessPage } from "@/features/sysreport-access/SysreportAccess
 import { SchedulerTasksPage } from "@/features/scheduler/SchedulerTasksPage";
 import { OidcAuthorizePage } from "@/features/om3-grants/OidcAuthorizePage";
 import { FormConnectorsPage } from "@/features/form-connectors/FormConnectorsPage";
+import { FormScriptsPage } from "@/features/form-scripts/FormScriptsPage";
+import { FormScriptPage } from "@/features/form-scripts/FormScriptPage";
 import { AIResourcesPage, AISkillsPage } from "@/features/ai-content/AIContentPage";
-import { ProvisioningPage } from "@/features/provisioning/ProvisioningPage";
+import { OnboardingPage } from "@/features/onboarding/OnboardingPage";
+import { BmcPage } from "@/features/bmc/BmcPage";
+import { parseBmcSearch } from "@/features/bmc/bmc-api";
 import { NotificationsPage } from "@/features/notifications/NotificationsPage";
 import { FieldConstraintsPage } from "@/features/field-constraints/FieldConstraintsPage";
 import { FiltersetsPage } from "@/features/filtersets/FiltersetsPage";
@@ -58,6 +62,8 @@ import { InstancesPage } from "@/features/instances/InstancesPage";
 import { LogsPage } from "@/features/logs/LogsPage";
 import { ModulesetsPage } from "@/features/modulesets/ModulesetsPage";
 import { CompModulesPage } from "@/features/comp-modules/CompModulesPage";
+import { CompClassesPage } from "@/features/comp-classes/CompClassesPage";
+import { CompClassPage } from "@/features/comp-classes/CompClassPage";
 import { NetworksPage } from "@/features/networks/NetworksPage";
 import { DeclaredNetworksPage } from "@/features/networks/DeclaredNetworksPage";
 import { NodesPage } from "@/features/nodes/NodesPage";
@@ -340,12 +346,50 @@ const formConnectorsRoute = createRoute({
   validateSearch: parseListSearch,
 });
 
-// The clusters and nodes the collector provisions: NodeManager, as the api.
-const provisioningRoute = createRoute({
+// The catalog of the scripts the form outputs run on the collector: the
+// FormsManagers read, the Managers write, as the api.
+const formScriptsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/form-scripts",
+  component: FormScriptsPage,
+  validateSearch: parseListSearch,
+});
+
+// A script, its content in a code editor: new-script writes one, rev= reads it as it was.
+const formScriptRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/form-scripts/$name",
+  component: FormScriptPage,
+  validateSearch: (search: Record<string, unknown>): { rev?: string } => ({
+    rev: typeof search.rev === "string" && search.rev !== "" ? search.rev : undefined,
+  }),
+});
+
+// The clusters the collector onboards nodes into: NodeManager, as the api.
+const onboardingRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/onboarding",
+  component: OnboardingPage,
+  validateSearch: parseListSearch,
+});
+
+// The page was named Provisioning: its old address keeps working.
+const provisioningRedirectRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/provisioning",
-  component: ProvisioningPage,
   validateSearch: parseListSearch,
+  beforeLoad: ({ search }) => {
+    throw redirect({ to: "/onboarding", search });
+  },
+});
+
+// The BMC of the servers, their pollers, credentials and rules: the page says so
+// when the collector does not enable the integration (bmc.enable).
+const bmcRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/bmc",
+  component: BmcPage,
+  validateSearch: parseBmcSearch,
 });
 
 // The channels and subscriptions of the alert notifications: AlertsManager, as the api.
@@ -498,6 +542,25 @@ const compModulesRoute = createRoute({
   validateSearch: parseListSearch,
 });
 
+// The classes of the compliance objects, builtin or written in the collector:
+// everyone reads, a CompManager writes, as the api.
+const compClassesRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/compliance/classes",
+  component: CompClassesPage,
+  validateSearch: parseListSearch,
+});
+
+// A class, its source in a code editor: new-class writes one, from= copies a class.
+const compClassRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/compliance/classes/$name",
+  component: CompClassPage,
+  validateSearch: (search: Record<string, unknown>): { from?: string } => ({
+    from: typeof search.from === "string" && search.from !== "" ? search.from : undefined,
+  }),
+});
+
 const designerRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/compliance/designer",
@@ -615,9 +678,13 @@ const routeTree = rootRoute.addChildren([
   schedulerRoute,
   oidcAuthorizeRoute,
   formConnectorsRoute,
+  formScriptsRoute,
+  formScriptRoute,
   aiResourcesRoute,
   aiSkillsRoute,
-  provisioningRoute,
+  onboardingRoute,
+  provisioningRedirectRoute,
+  bmcRoute,
   notificationsRoute,
   fieldConstraintsRoute,
   filtersetsRoute,
@@ -630,6 +697,8 @@ const routeTree = rootRoute.addChildren([
   tiersRequestsRoute,
   modulesetsRoute,
   compModulesRoute,
+  compClassesRoute,
+  compClassRoute,
   rulesetsRoute,
   complianceStatusRoute,
   complianceLogsRoute,

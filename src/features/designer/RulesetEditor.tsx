@@ -20,6 +20,7 @@ import {
   type Variable,
 } from "./model";
 import { AddByName, InlineName, ObjectLink, ObjectPicker, Section, TeamsEditor } from "./parts";
+import { TryRule } from "./TryRule";
 import { BUTTON, SelectContext } from "./ui";
 import { useDesignerFiltersets, useVariableClasses } from "./use-designer-data";
 
@@ -285,6 +286,9 @@ function VariableCard({
   const designer = useDesigner();
   const classes = useVariableClasses();
   const [mode, setMode] = useState<"class" | "copy" | "move" | null>(null);
+  // The try of the variable on a node, apart from the modes: it stays open while the
+  // variable is edited, to try each value applied to the draft.
+  const [trying, setTrying] = useState(false);
   const drag = useDraggable(
     { type: "variable", rulesetId: ruleset.id, variableId: variable.id },
     variable.name,
@@ -354,6 +358,17 @@ function VariableCard({
                   setMode("move");
                 },
               },
+              ...(variable.varClass === "raw"
+                ? []
+                : [
+                    {
+                      key: "try",
+                      label: t("designer.try.open"),
+                      onSelect: () => {
+                        setTrying(true);
+                      },
+                    },
+                  ]),
               {
                 key: "delete",
                 label: t("designer.delete"),
@@ -418,6 +433,14 @@ function VariableCard({
             {t("designer.cancel")}
           </button>
         </div>
+      )}
+      {trying && variable.varClass !== "raw" && (
+        <TryRule
+          variable={variable}
+          onClose={() => {
+            setTrying(false);
+          }}
+        />
       )}
       <div className="mt-1">
         {editing ? (

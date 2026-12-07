@@ -23,6 +23,9 @@ import {
 import { RelatedTabsPanel } from "@/components/opensvc/RelatedTabsPanel";
 import { useNodeTags } from "./related/queries";
 import { problemText } from "@/lib/api/problem";
+import { NodeBmcSection } from "@/features/bmc/NodeBmcSection";
+import { FieldSourceBadge } from "@/features/bmc/BmcParts";
+import { useBmcEnabled, useNodeFieldSources } from "@/features/bmc/bmc-api";
 
 /**
  * Attributes a user may set, because the agent's inventory push does not write them.
@@ -341,6 +344,11 @@ export function NodeDetailPanel({
     hasPrivilege(privileges.data, ["NodeManager"]);
   // The values a Manager configured for some attributes, offered when editing them.
   const constraints = useFieldConstraints("node");
+  // Who wrote last the properties a BMC may set, a mark after their value, and
+  // those a BMC owns, locked; the BMC of the node under its hardware, when the
+  // collector enables them.
+  const sources = useNodeFieldSources(nodeId);
+  const bmcEnabled = useBmcEnabled();
 
   return (
     <RelatedTabsPanel
@@ -363,6 +371,12 @@ export function NodeDetailPanel({
             <NodeActionsMenu
               nodes={[{ id: nodeId, name: node?.nodename ?? nodeId }]}
               onDeleted={onClose}
+              // A node frozen is thawed; otherwise its compliance is what is run most.
+              suggest={
+                ["1", "true", "t", "y"].includes(String(node?.node_frozen ?? "").toLowerCase())
+                  ? "thaw"
+                  : "compliance_check"
+              }
             />
           )}
           <NodeWebappLink node={node} />
@@ -379,6 +393,24 @@ export function NodeDetailPanel({
         groups={GROUPS}
         options={{ teams: teams.data ?? [], apps: appCodes.data ?? [], actionTypes: ACTION_TYPES }}
         valueLists={valueLists(constraints.data?.data)}
+        valueMarks={Object.fromEntries(
+          (sources.data?.data ?? []).map((source) => [
+            source.field,
+            <FieldSourceBadge key={source.field} source={source} />,
+          ]),
+        )}
+        // The BMC sets them back at its next collect: not edited here.
+        lockedFields={Object.fromEntries(
+          (sources.data?.owned ?? []).map((owner) => [
+            owner.field,
+            t("bmc.owned.hint", { address: owner.address }),
+          ]),
+        )}
+        groupFooters={
+          bmcEnabled && nodeId !== undefined
+            ? { hardware: <NodeBmcSection nodeId={nodeId} editable={editable} /> }
+            : undefined
+        }
         row={node}
         onSave={editable ? (changes) => save.mutateAsync(changes) : undefined}
         labelPrefix="nodes.fields"

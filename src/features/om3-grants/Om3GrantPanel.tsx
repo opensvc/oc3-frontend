@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { ObjectIcon } from "@/components/opensvc/ObjectIcon";
 import { Combobox } from "@/components/ui/Combobox";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
+import { DateTime } from "@/components/ui/DateTime";
 import { SlideOver } from "@/components/ui/SlideOver";
 import { TrashIcon } from "@/components/ui/icons";
 import {
@@ -51,7 +52,11 @@ function Field({
   );
 }
 
-/** Creating or editing a rule giving om3 grants to a team, on a cluster or every cluster. */
+/**
+ * A rule giving om3 grants to a team, on a cluster or every cluster: shown,
+ * with its change and its deletion, or its form, to create one or to change
+ * it.
+ */
 export function Om3GrantPanel({
   open,
   rule,
@@ -78,9 +83,15 @@ export function Om3GrantPanel({
     [editing, rule],
   );
   const [draft, setDraft] = useState<Draft>(EMPTY);
+  // A rule opens shown, its form on Edit; a new one opens on its form.
+  const [changing, setChanging] = useState(false);
   useEffect(() => {
     if (open) setDraft(saved);
   }, [open, saved]);
+  useEffect(() => {
+    setChanging(false);
+  }, [open, rule?.id]);
+  const showForm = !editing || changing;
   const unsaved = JSON.stringify(draft) !== JSON.stringify(saved);
 
   const save = useMutation({
@@ -92,6 +103,7 @@ export function Om3GrantPanel({
       }),
     onSuccess: async (saved) => {
       await queryClient.invalidateQueries({ queryKey: ["om3-grants"] });
+      setChanging(false);
       onSaved(saved.id);
     },
   });
@@ -113,7 +125,7 @@ export function Om3GrantPanel({
 
   return (
     <SlideOver
-      closeOnOutsideClick={!unsaved}
+      closeOnOutsideClick={!(showForm && unsaved)}
       open={open}
       title={
         editing
@@ -125,113 +137,160 @@ export function Om3GrantPanel({
       resizeLabel={t("detail.resize")}
       leading={<ObjectIcon kind="cluster" />}
     >
-      <form onSubmit={onSubmit} className="flex flex-col gap-4">
-        <fieldset className={FIELDSET}>
-          <legend className="px-1 font-medium">{t("om3Grants.form.rule")}</legend>
-          <Field
-            id={`${id}-team`}
-            label={t("om3Grants.fields.team")}
-            hint={t("om3Grants.form.teamHint")}
-          >
-            <Combobox
-              id={`${id}-team`}
-              options={(teams.data ?? []).map((g) => ({ value: String(g.id), label: g.role }))}
-              value={draft.groupId}
-              onChange={(value) => {
-                setDraft({ ...draft, groupId: value });
+      {!showForm && editing && (
+        <div className="flex flex-col gap-5">
+          <dl className="grid grid-cols-[10rem_1fr] gap-x-3 gap-y-1">
+            <dt className="text-ink-muted">{t("om3Grants.fields.team")}</dt>
+            <dd>{teamName !== "" ? teamName : `#${String(rule.group_id)}`}</dd>
+            <dt className="text-ink-muted">{t("om3Grants.fields.cluster")}</dt>
+            <dd>
+              {rule.cluster_id === "" ? (
+                <span className="text-ink-muted">{everyCluster}</span>
+              ) : (
+                <span title={rule.cluster_id}>
+                  {rule.cluster_name !== "" ? rule.cluster_name : rule.cluster_id}
+                </span>
+              )}
+            </dd>
+            <dt className="text-ink-muted">{t("om3Grants.fields.grants")}</dt>
+            <dd className="font-mono">{rule.grants}</dd>
+            <dt className="text-ink-muted">{t("om3Grants.fields.updated")}</dt>
+            <dd>
+              <DateTime value={rule.updated} />
+              {rule.author !== "" && <span className="text-ink-muted"> · {rule.author}</span>}
+            </dd>
+          </dl>
+          <div>
+            <button
+              type="button"
+              onClick={() => {
+                setDraft(saved);
+                setChanging(true);
               }}
-              label={t("om3Grants.fields.team")}
-              placeholder={t("om3Grants.form.pickTeam")}
-              emptyText={t("compEditor.noMatch")}
-              className="w-full"
-            />
-          </Field>
-          <Field
-            id={`${id}-cluster`}
-            label={t("om3Grants.fields.cluster")}
-            hint={t("om3Grants.form.clusterHint")}
-          >
-            <Combobox
-              id={`${id}-cluster`}
-              options={[
-                { value: "", label: everyCluster },
-                ...(clusters.data ?? []).map((c) => ({ value: c.id, label: c.name })),
-              ]}
-              value={draft.clusterId}
-              onChange={(value) => {
-                setDraft({ ...draft, clusterId: value });
-              }}
-              label={t("om3Grants.fields.cluster")}
-              placeholder={everyCluster}
-              emptyText={t("compEditor.noMatch")}
-              className="w-full"
-            />
-          </Field>
-          <Field
-            id={`${id}-grants`}
-            label={t("om3Grants.fields.grants")}
-            hint={
-              <>
-                <p>{t("om3Grants.form.grantsHint")}</p>
-                <p className="mt-1 flex flex-wrap gap-1.5">
-                  {EXAMPLES.map((g) => (
-                    <button
-                      key={g}
-                      type="button"
-                      onClick={() => {
-                        const current = draft.grants.split(/[\s,]+/).filter((s) => s !== "");
-                        if (!current.includes(g))
-                          setDraft({ ...draft, grants: [...current, g].join(" ") });
-                      }}
-                      className="rounded-(--radius-control) border border-line px-1.5 font-mono hover:bg-surface-sunken"
-                    >
-                      + {g}
-                    </button>
-                  ))}
-                </p>
-              </>
-            }
-          >
-            <input
-              id={`${id}-grants`}
-              value={draft.grants}
-              onChange={(event) => {
-                setDraft({ ...draft, grants: event.target.value });
-              }}
-              placeholder="admin:prod guest:*"
-              className={INPUT}
-              spellCheck={false}
-              autoComplete="off"
-            />
-          </Field>
-        </fieldset>
-
-        {save.isError && (
-          <p role="alert" className="text-state-down">
-            ■ {save.error.message}
-          </p>
-        )}
-        <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="submit"
-            disabled={save.isPending || draft.groupId === "" || draft.grants.trim() === ""}
-            className="h-8 rounded-(--radius-control) bg-accent px-3 font-medium text-accent-ink disabled:opacity-60"
-          >
-            {save.isPending
-              ? t("om3Grants.form.saving")
-              : editing
-                ? t("om3Grants.form.saveEdit")
-                : t("om3Grants.form.saveCreate")}
-          </button>
-          {save.isSuccess && !save.isPending && (
-            <span role="status" className="text-ink-muted">
-              ✓ {t("om3Grants.form.saved")}
-            </span>
-          )}
+              className="h-7 rounded-(--radius-control) border border-line bg-surface px-2.5 hover:border-line-strong"
+            >
+              {t("om3Grants.form.edit")}
+            </button>
+          </div>
         </div>
-      </form>
+      )}
 
-      {editing && (
+      {showForm && (
+        <form onSubmit={onSubmit} className="flex flex-col gap-4">
+          <fieldset className={FIELDSET}>
+            <legend className="px-1 font-medium">{t("om3Grants.form.rule")}</legend>
+            <Field
+              id={`${id}-team`}
+              label={t("om3Grants.fields.team")}
+              hint={t("om3Grants.form.teamHint")}
+            >
+              <Combobox
+                id={`${id}-team`}
+                options={(teams.data ?? []).map((g) => ({ value: String(g.id), label: g.role }))}
+                value={draft.groupId}
+                onChange={(value) => {
+                  setDraft({ ...draft, groupId: value });
+                }}
+                label={t("om3Grants.fields.team")}
+                placeholder={t("om3Grants.form.pickTeam")}
+                emptyText={t("compEditor.noMatch")}
+                className="w-full"
+              />
+            </Field>
+            <Field
+              id={`${id}-cluster`}
+              label={t("om3Grants.fields.cluster")}
+              hint={t("om3Grants.form.clusterHint")}
+            >
+              <Combobox
+                id={`${id}-cluster`}
+                options={[
+                  { value: "", label: everyCluster },
+                  ...(clusters.data ?? []).map((c) => ({ value: c.id, label: c.name })),
+                ]}
+                value={draft.clusterId}
+                onChange={(value) => {
+                  setDraft({ ...draft, clusterId: value });
+                }}
+                label={t("om3Grants.fields.cluster")}
+                placeholder={everyCluster}
+                emptyText={t("compEditor.noMatch")}
+                className="w-full"
+              />
+            </Field>
+            <Field
+              id={`${id}-grants`}
+              label={t("om3Grants.fields.grants")}
+              hint={
+                <>
+                  <p>{t("om3Grants.form.grantsHint")}</p>
+                  <p className="mt-1 flex flex-wrap gap-1.5">
+                    {EXAMPLES.map((g) => (
+                      <button
+                        key={g}
+                        type="button"
+                        onClick={() => {
+                          const current = draft.grants.split(/[\s,]+/).filter((s) => s !== "");
+                          if (!current.includes(g))
+                            setDraft({ ...draft, grants: [...current, g].join(" ") });
+                        }}
+                        className="rounded-(--radius-control) border border-line px-1.5 font-mono hover:bg-surface-sunken"
+                      >
+                        + {g}
+                      </button>
+                    ))}
+                  </p>
+                </>
+              }
+            >
+              <input
+                id={`${id}-grants`}
+                value={draft.grants}
+                onChange={(event) => {
+                  setDraft({ ...draft, grants: event.target.value });
+                }}
+                placeholder="admin:prod guest:*"
+                className={INPUT}
+                spellCheck={false}
+                autoComplete="off"
+              />
+            </Field>
+          </fieldset>
+
+          {save.isError && (
+            <p role="alert" className="text-state-down">
+              ■ {save.error.message}
+            </p>
+          )}
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="submit"
+              disabled={save.isPending || draft.groupId === "" || draft.grants.trim() === ""}
+              className="h-8 rounded-(--radius-control) bg-accent px-3 font-medium text-accent-ink disabled:opacity-60"
+            >
+              {save.isPending
+                ? t("om3Grants.form.saving")
+                : editing
+                  ? t("om3Grants.form.saveEdit")
+                  : t("om3Grants.form.saveCreate")}
+            </button>
+            {editing && (
+              <button
+                type="button"
+                onClick={() => {
+                  setDraft(saved);
+                  setChanging(false);
+                }}
+                className="h-8 rounded-(--radius-control) border border-line bg-surface px-3 hover:border-line-strong"
+              >
+                {t("designer.cancel")}
+              </button>
+            )}
+          </div>
+        </form>
+      )}
+
+      {editing && !showForm && (
         <div className="mt-6 border-t border-line pt-4">
           {remove.isError && (
             <p role="alert" className="mb-2 text-state-down">

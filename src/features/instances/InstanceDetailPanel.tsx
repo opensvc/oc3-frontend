@@ -10,6 +10,7 @@ import { StatusTimeline } from "@/components/opensvc/StatusTimeline";
 import { linkedField } from "@/components/opensvc/linked-field";
 import { ObjectTags } from "@/components/opensvc/ObjectTags";
 import { InstanceActionsMenu } from "./InstanceActionsMenu";
+import { suggestedAction } from "@/components/opensvc/action-suggest";
 import { InstanceWebappLink } from "@/components/opensvc/AgentWebappLink";
 import { useServiceTags } from "@/features/services/related/queries";
 import { useTagEdit } from "@/features/tags/use-tag-edit";
@@ -194,6 +195,7 @@ export function InstanceDetailPanel({
             <InstanceActionsMenu
               instances={[{ id: instanceId, name: title }]}
               onDeleted={onClose}
+              suggest={suggestedAction(instance?.mon_availstatus, instance?.mon_frozen)}
             />
           )}
           <InstanceWebappLink

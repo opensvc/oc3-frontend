@@ -388,6 +388,18 @@ export function HoneycombPlusIcon(props: IconProps) {
   );
 }
 
+/**
+ * BMC: a rack unit and, under it, its management port, the controller one reaches
+ * apart from the system.
+ */
+export function BmcIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M3.5 4h17c.8 0 1.5.7 1.5 1.5v3c0 .8-.7 1.5-1.5 1.5h-17C2.7 10 2 9.3 2 8.5v-3C2 4.7 2.7 4 3.5 4Zm2 1.9a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2Zm3.2 0a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2ZM11 10h2v4h-2ZM8.5 14h7c.8 0 1.5.7 1.5 1.5v3c0 .8-.7 1.5-1.5 1.5h-7c-.8 0-1.5-.7-1.5-1.5v-3c0-.8.7-1.5 1.5-1.5Zm1.5 2.2v1.6h4v-1.6Z" />
+    </Svg>
+  );
+}
+
 /* --- Column families, taken from the classes of the historical collector. --- */
 
 /** Cluster (fa-circle-notch). */
@@ -471,15 +483,50 @@ export function ClockIcon(props: IconProps) {
   );
 }
 
-/** A window with a side panel against its left or right edge. */
-export function PanelSideIcon({ side, ...props }: IconProps & { side: "left" | "right" }) {
+/** A panel spread over the window: corners pointing out. */
+export function ExpandIcon(props: IconProps) {
   return (
     <Svg {...props}>
       <path
-        fillRule="evenodd"
-        d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6c0-1.1.9-2 2-2Zm0 2v12h16V6H4Z"
+        d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
-      <path d={side === "left" ? "M5 7h6v10H5z" : "M13 7h6v10h-6z"} />
+    </Svg>
+  );
+}
+
+/** A panel back to its side: corners pointing in. */
+export function CollapseIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path
+        d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+/** Opened in a new tab: a box, an arrow leaving it. */
+export function NewTabIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path
+        d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </Svg>
   );
 }
@@ -1126,6 +1173,24 @@ export function TopologyIcon(props: IconProps) {
       <circle cx="5" cy="5" r="3" />
       <circle cx="19" cy="5" r="3" />
       <circle cx="12" cy="18.5" r="3.2" />
+    </Svg>
+  );
+}
+
+/** Three lines: the menu of a phone, folded in a drawer. */
+export function MenuIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M3 6h18v2H3V6Zm0 5h18v2H3v-2Zm0 5h18v2H3v-2Z" />
+    </Svg>
+  );
+}
+
+/** Three dots: the other buttons of a header, on a phone. */
+export function MoreIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M5 10.2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6Zm7 0a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6Zm7 0a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6Z" />
     </Svg>
   );
 }

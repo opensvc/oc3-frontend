@@ -47,6 +47,9 @@ import {
 } from "@/lib/list-search";
 import type { ViewPrefsControl } from "@/lib/user-prefs";
 import { readProp } from "@/lib/row";
+import { useNarrow } from "@/lib/use-narrow";
+import { usePanelSlots } from "@/components/ui/panel-context";
+import { setSelectionSlot } from "./selection-slot";
 import { labelMatches, normalizeSearch } from "@/lib/label-search";
 import { FlashCell, FlashScope } from "./Flash";
 import { useFitColumns, useFitColumnsEnabled } from "@/components/ui/use-fit-columns";
@@ -78,8 +81,18 @@ export interface ListColumn<T> {
    * a size in MiB as "1 GiB", say. The filter keeps the value itself.
    */
   formatValue?: (value: string, locale: string) => string;
+  /**
+   * The place of the column on the card of a row, on a phone: its title (the
+   * first column shown by default), its state, at the right of the title (the
+   * first column shown whose prop names a status by default), or left out.
+   * The others shown fill the line under the title, three at most.
+   */
+  card?: "title" | "status" | "hidden";
   render: (row: T, locale: string) => ReactNode;
 }
+
+/** The props naming a state, which a card shows at the right of its title by default. */
+const STATUS_PROP = /(^|_)(status|avail|availability|severity|state|level)(_|$)/;
 
 export type ColumnFilterSpec =
   { kind: "text" } | { kind: "enum"; options: ColumnFilterOption[] } | { kind: "none" };
@@ -249,6 +262,13 @@ export function CollectorList<T>({
 }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
+  // A phone: the rows as cards, the toolbar reduced to the range, the pages and
+  // a sheet of the sort and the filters.
+  const narrow = useNarrow();
+  // A list of a page, not one in a panel: its selection gets the bar at the foot
+  // of the screen.
+  const inPanel = usePanelSlots() !== null;
+  const [sheetOpen, setSheetOpen] = useState(false);
   const [columnFilter, setColumnFilter] = useState("");
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
   // The criterion the selection covers every page of, its filters and the
@@ -749,333 +769,560 @@ export function CollectorList<T>({
     }
   }
 
+  // The card of a row, on a phone: its title, its state, and the other columns
+  // shown under them.
+  const cardColumns = shown
+    .map((prop) => columns.find((column) => column.prop === prop))
+    .filter((column): column is ListColumn<T> => column !== undefined && column.card !== "hidden");
+  // A state is no title: an alert list led by its severity is titled by the
+  // next column, the severity at its right.
+  const cardTitle =
+    cardColumns.find((column) => column.card === "title") ??
+    cardColumns.find((column) => column.card !== "status" && !STATUS_PROP.test(column.prop)) ??
+    cardColumns[0];
+  const cardStatus =
+    cardColumns.find((column) => column.card === "status") ??
+    cardColumns.find((column) => column !== cardTitle && STATUS_PROP.test(column.prop));
+  const cardOthers = cardColumns
+    .filter((column) => column !== cardTitle && column !== cardStatus)
+    .slice(0, 3);
+  const sortable = columns.filter((column) => column.sortable !== false);
+  const sortKey = search.sort[0];
+  const sortProp = sortKey?.replace(/^-/, "");
+  const sortDesc = sortKey?.startsWith("-") === true;
+
   return (
     <>
-      <div className="mb-3 flex flex-wrap items-center gap-3">
-        <label className="flex items-center gap-1 text-ink-muted" htmlFor="list-page-size">
-          {t("list.perPage")}
-          <select
-            id="list-page-size"
-            value={search.limit}
-            onChange={(event) => {
-              table.setPageSize(Number(event.target.value));
+      {narrow && (
+        <div className="mb-2 flex items-center gap-2">
+          <button
+            type="button"
+            aria-expanded={sheetOpen}
+            onClick={() => {
+              setSheetOpen(true);
             }}
-            className="h-7 rounded-(--radius-control) border border-line bg-surface px-1 text-ink"
+            className="flex h-9 items-center gap-1.5 rounded-(--radius-control) border border-line px-3 text-ink-muted hover:text-ink"
           >
-            {PAGE_SIZES.map((size) => (
-              <option key={size} value={size}>
-                {size}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <details
-          ref={picker}
-          onKeyDown={onPickerKeyDown}
-          // Opened, the menu is for finding a column: the search field takes the focus.
-          onToggle={(event) => {
-            if (event.currentTarget.open) pickerSearch.current?.focus();
-          }}
-          className="relative"
+            <FilterIcon className="h-4 w-4" />
+            {t("list.mobile.sheet")}
+            {activeFilters.length > 0 && (
+              <span className="rounded-full bg-accent-soft px-1.5 text-data text-ink">
+                {activeFilters.length}
+              </span>
+            )}
+          </button>
+          <span aria-live="polite" className="ml-auto text-data text-ink-muted">
+            {isFetching
+              ? t("list.loading")
+              : total === undefined
+                ? t("list.range", { from: format(from), to: format(to) })
+                : t("list.rangeOf", { from: format(from), to: format(to), total: format(total) })}
+          </span>
+          <nav aria-label={t("list.pagination")} className="flex items-center gap-1">
+            <button
+              type="button"
+              disabled={!table.getCanPreviousPage()}
+              onClick={() => {
+                table.previousPage();
+              }}
+              aria-label={t("list.previous")}
+              className="h-9 w-9 rounded-(--radius-control) border border-line disabled:opacity-40"
+            >
+              ‹
+            </button>
+            <button
+              type="button"
+              disabled={onLastPage}
+              onClick={() => {
+                table.nextPage();
+              }}
+              aria-label={t("list.next")}
+              className="h-9 w-9 rounded-(--radius-control) border border-line disabled:opacity-40"
+            >
+              ›
+            </button>
+          </nav>
+        </div>
+      )}
+      {narrow && !inPanel && selectedCount > 0 && (
+        // The selection, at the reach of the thumb whatever the scroll, over the
+        // tab bar: what is ticked, ticking more, unticking, and the actions of the
+        // page, whose menu puts its button in the slot.
+        <div
+          role="region"
+          aria-label={t("list.mobile.selection")}
+          className="fixed inset-x-0 bottom-0 z-40 flex min-h-[calc(3.5rem+1px)] items-center gap-1 border-t border-line bg-surface-raised px-1 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_12px_rgb(0_0_0/0.08)]"
         >
-          <summary className="flex h-7 cursor-pointer list-none items-center gap-1.5 rounded-(--radius-control) border border-line px-2 text-ink-muted hover:text-ink">
-            <ColumnsIcon />
-            {t("list.columns", { shown: shown.length, total: columns.length })}
-          </summary>
-          <div className="absolute z-20 mt-1 w-72 rounded-(--radius-panel) border border-line bg-surface-raised p-2 shadow-lg">
-            {/* A view may offer dozens of columns: without a filter, the list
-                becomes impractical. */}
-            <div className="mb-2 flex h-7 items-center gap-1.5 rounded-(--radius-control) border border-line bg-surface px-2 text-ink-muted">
-              <SearchIcon />
-              <input
-                ref={pickerSearch}
-                type="search"
-                value={columnFilter}
-                onChange={(event) => {
-                  setColumnFilter(event.target.value);
+          <button
+            type="button"
+            onClick={() => {
+              table.resetRowSelection();
+            }}
+            className="flex h-11 w-11 shrink-0 items-center justify-center text-ink-muted hover:text-ink"
+          >
+            <CloseIcon className="h-5 w-5" />
+            <span className="sr-only">{t("list.clearSelection")}</span>
+          </button>
+          <span className="min-w-0 shrink font-medium text-state-down">
+            {allMatching
+              ? t("list.selectedEverywhere", { count: selectedCount })
+              : t("list.selected", { count: selectedCount })}
+          </span>
+          {(!pageFullySelected || canSelectEverything) && (
+            <button
+              type="button"
+              disabled={selectingAll}
+              onClick={() => {
+                if (!pageFullySelected) table.toggleAllPageRowsSelected(true);
+                else void selectEverything();
+              }}
+              className="h-11 shrink-0 px-2 text-accent hover:underline disabled:opacity-60"
+            >
+              {!pageFullySelected
+                ? t("list.mobile.selectPage")
+                : selectingAll
+                  ? t("list.selectingEverything")
+                  : t("list.selectEverything")}
+            </button>
+          )}
+          <div ref={setSelectionSlot} className="ml-auto flex shrink-0 items-center gap-1 pr-1" />
+        </div>
+      )}
+      {narrow && sheetOpen && (
+        <>
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-hidden="true"
+            onClick={() => {
+              setSheetOpen(false);
+            }}
+            className="fixed inset-0 z-40 h-full w-full bg-ink/30"
+          />
+          <div
+            role="dialog"
+            aria-label={t("list.mobile.sheet")}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                event.stopPropagation();
+                setSheetOpen(false);
+              }
+            }}
+            className="fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] flex-col rounded-t-(--radius-panel) border-t border-line bg-surface-raised pb-[env(safe-area-inset-bottom)] shadow-xl"
+          >
+            <div className="flex items-center gap-2 border-b border-line px-3 py-2">
+              <h2 className="font-semibold">{t("list.mobile.sheet")}</h2>
+              <button
+                type="button"
+                onClick={() => {
+                  setSheetOpen(false);
                 }}
-                placeholder={t("list.filterColumns")}
-                aria-label={t("list.filterColumns")}
-                className="w-full bg-transparent text-ink outline-none placeholder:text-ink-muted"
-              />
+                className="ml-auto flex h-9 w-9 items-center justify-center text-ink-muted hover:text-ink"
+              >
+                <CloseIcon />
+                <span className="sr-only">{t("list.mobile.close")}</span>
+              </button>
             </div>
-            <ul className="max-h-80 overflow-y-auto">
-              {pickerColumns.map((column) => {
-                const meta = getMeta(column.columnDef).column;
-                const checked = column.getIsVisible();
-                // A visible column moves by dragging, or by Alt+Up/Down on its box.
-                return (
-                  <li
-                    key={column.id}
-                    {...(checked ? columnDrag.handlers(meta.prop, "y") : {})}
-                    className={`flex items-center gap-1 rounded-(--radius-control) select-none ${checked ? dragLook(meta.prop, "y") : ""}`}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={`w-3 shrink-0 ${checked ? "cursor-grab text-ink-muted" : "invisible"}`}
+            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-3">
+              {sortable.length > 0 && (
+                <section className="space-y-2">
+                  <h3 className="font-medium">{t("list.mobile.sort")}</h3>
+                  <div className="flex gap-2">
+                    <select
+                      aria-label={t("list.mobile.sortBy")}
+                      value={sortProp ?? ""}
+                      onChange={(event) => {
+                        const prop = event.target.value;
+                        onChange({
+                          sort: prop === "" ? [] : [sortDesc ? `-${prop}` : prop],
+                          offset: 0,
+                        });
+                      }}
+                      className="h-10 min-w-0 flex-1 rounded-(--radius-control) border border-line bg-surface px-2"
                     >
-                      <GripIcon className="h-3 w-3" />
-                    </span>
-                    <label className="flex min-w-0 grow items-center gap-2 py-0.5">
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        // The last visible column cannot be unticked.
-                        disabled={checked && shown.length === 1}
-                        onChange={column.getToggleVisibilityHandler()}
-                        aria-keyshortcuts={checked ? "Alt+ArrowUp Alt+ArrowDown" : undefined}
-                        onKeyDown={(event) => {
-                          if (!checked || !event.altKey) return;
-                          if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
-                          event.preventDefault();
-                          refocus.current = event.currentTarget;
-                          moveColumn(meta.prop, { step: event.key === "ArrowUp" ? -1 : 1 });
-                        }}
-                      />
-                      <ColumnFamilyIcon family={meta.family} />
-                      {t(meta.labelKey)}
-                      {checked && !fitted.has(meta.prop) && (
-                        <span className="text-ink-muted">{t("list.fit.hiddenMark")}</span>
-                      )}
-                      {search.filters[meta.prop] !== undefined && (
-                        <span title={t("list.filters.active")} className="ml-auto text-accent">
-                          <FilterIcon className="h-3 w-3" />
-                          <span className="sr-only">{t("list.filters.active")}</span>
-                        </span>
-                      )}
-                    </label>
-                  </li>
-                );
-              })}
-            </ul>
-            <p className="mt-2 text-ink-muted">{t("list.reorderHint")}</p>
+                      <option value="">{t("list.mobile.noSort")}</option>
+                      {sortable.map((column) => (
+                        <option key={column.prop} value={column.prop}>
+                          {t(column.labelKey)}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      disabled={sortProp === undefined}
+                      onClick={() => {
+                        if (sortProp !== undefined)
+                          onChange({ sort: [sortDesc ? sortProp : `-${sortProp}`], offset: 0 });
+                      }}
+                      className="h-10 rounded-(--radius-control) border border-line px-3 disabled:opacity-40"
+                    >
+                      {sortDesc ? t("list.mobile.descending") : t("list.mobile.ascending")}
+                    </button>
+                  </div>
+                </section>
+              )}
+              {filterable && (
+                <section className="space-y-1">
+                  <h3 className="font-medium">{t("list.filters.title")}</h3>
+                  <ul className="divide-y divide-line">
+                    {columns.filter(isFilterable).map((column) => {
+                      const expr = search.filters[column.prop];
+                      return (
+                        <li key={column.prop} className="flex min-h-11 items-center gap-2 py-1">
+                          <span className="min-w-0 flex-1">
+                            <span className="block">{t(column.labelKey)}</span>
+                            {expr !== undefined && (
+                              <span className="block truncate font-mono text-data text-accent">
+                                {expr}
+                              </span>
+                            )}
+                          </span>
+                          <ColumnFilterPopover
+                            column={column}
+                            filters={search.filters}
+                            onChange={(next) => {
+                              setFilter(column.prop, next);
+                            }}
+                            valueStats={valueStats}
+                            scope={[pathname]}
+                          />
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              )}
+            </div>
+          </div>
+        </>
+      )}
+      {!narrow && (
+        <div className="mb-3 flex flex-wrap items-center gap-3">
+          <label className="flex items-center gap-1 text-ink-muted" htmlFor="list-page-size">
+            {t("list.perPage")}
+            <select
+              id="list-page-size"
+              value={search.limit}
+              onChange={(event) => {
+                table.setPageSize(Number(event.target.value));
+              }}
+              className="h-7 rounded-(--radius-control) border border-line bg-surface px-1 text-ink"
+            >
+              {PAGE_SIZES.map((size) => (
+                <option key={size} value={size}>
+                  {size}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <details
+            ref={picker}
+            onKeyDown={onPickerKeyDown}
+            // Opened, the menu is for finding a column: the search field takes the focus.
+            onToggle={(event) => {
+              if (event.currentTarget.open) pickerSearch.current?.focus();
+            }}
+            className="relative"
+          >
+            <summary className="flex h-7 cursor-pointer list-none items-center gap-1.5 rounded-(--radius-control) border border-line px-2 text-ink-muted hover:text-ink">
+              <ColumnsIcon />
+              {t("list.columns", { shown: shown.length, total: columns.length })}
+            </summary>
+            <div className="absolute z-20 mt-1 w-72 rounded-(--radius-panel) border border-line bg-surface-raised p-2 shadow-lg">
+              {/* A view may offer dozens of columns: without a filter, the list
+                becomes impractical. */}
+              <div className="mb-2 flex h-7 items-center gap-1.5 rounded-(--radius-control) border border-line bg-surface px-2 text-ink-muted">
+                <SearchIcon />
+                <input
+                  ref={pickerSearch}
+                  type="search"
+                  value={columnFilter}
+                  onChange={(event) => {
+                    setColumnFilter(event.target.value);
+                  }}
+                  placeholder={t("list.filterColumns")}
+                  aria-label={t("list.filterColumns")}
+                  className="w-full bg-transparent text-ink outline-none placeholder:text-ink-muted"
+                />
+              </div>
+              <ul className="max-h-80 overflow-y-auto">
+                {pickerColumns.map((column) => {
+                  const meta = getMeta(column.columnDef).column;
+                  const checked = column.getIsVisible();
+                  // A visible column moves by dragging, or by Alt+Up/Down on its box.
+                  return (
+                    <li
+                      key={column.id}
+                      {...(checked ? columnDrag.handlers(meta.prop, "y") : {})}
+                      className={`flex items-center gap-1 rounded-(--radius-control) select-none ${checked ? dragLook(meta.prop, "y") : ""}`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`w-3 shrink-0 ${checked ? "cursor-grab text-ink-muted" : "invisible"}`}
+                      >
+                        <GripIcon className="h-3 w-3" />
+                      </span>
+                      <label className="flex min-w-0 grow items-center gap-2 py-0.5">
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          // The last visible column cannot be unticked.
+                          disabled={checked && shown.length === 1}
+                          onChange={column.getToggleVisibilityHandler()}
+                          aria-keyshortcuts={checked ? "Alt+ArrowUp Alt+ArrowDown" : undefined}
+                          onKeyDown={(event) => {
+                            if (!checked || !event.altKey) return;
+                            if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+                            event.preventDefault();
+                            refocus.current = event.currentTarget;
+                            moveColumn(meta.prop, { step: event.key === "ArrowUp" ? -1 : 1 });
+                          }}
+                        />
+                        <ColumnFamilyIcon family={meta.family} />
+                        {t(meta.labelKey)}
+                        {checked && !fitted.has(meta.prop) && (
+                          <span className="text-ink-muted">{t("list.fit.hiddenMark")}</span>
+                        )}
+                        {search.filters[meta.prop] !== undefined && (
+                          <span title={t("list.filters.active")} className="ml-auto text-accent">
+                            <FilterIcon className="h-3 w-3" />
+                            <span className="sr-only">{t("list.filters.active")}</span>
+                          </span>
+                        )}
+                      </label>
+                    </li>
+                  );
+                })}
+              </ul>
+              <p className="mt-2 text-ink-muted">{t("list.reorderHint")}</p>
+              <button
+                type="button"
+                onClick={() => {
+                  onChange({ cols: undefined });
+                }}
+                className="mt-2 flex h-7 w-full items-center justify-center gap-1.5 rounded-(--radius-control) border border-line px-2 text-ink-muted hover:text-ink"
+              >
+                <ResetIcon />
+                {t("list.resetColumns")}
+              </button>
+            </div>
+          </details>
+
+          {hiddenForWidth.length > 0 && (
             <button
               type="button"
               onClick={() => {
-                onChange({ cols: undefined });
+                setFitEnabled(false);
               }}
-              className="mt-2 flex h-7 w-full items-center justify-center gap-1.5 rounded-(--radius-control) border border-line px-2 text-ink-muted hover:text-ink"
+              title={t("list.fit.hiddenTitle", {
+                columns: hiddenForWidth
+                  .map((prop) => {
+                    const column = columns.find((entry) => entry.prop === prop);
+                    return column === undefined ? prop : t(column.labelKey);
+                  })
+                  .join(", "),
+              })}
+              className="flex h-7 items-center gap-1.5 rounded-(--radius-control) border border-line px-2 text-ink-muted hover:text-ink"
             >
-              <ResetIcon />
-              {t("list.resetColumns")}
+              <ColumnsIcon />
+              {t("list.fit.hidden", { count: hiddenForWidth.length })}
             </button>
-          </div>
-        </details>
-
-        {hiddenForWidth.length > 0 && (
-          <button
-            type="button"
-            onClick={() => {
-              setFitEnabled(false);
-            }}
-            title={t("list.fit.hiddenTitle", {
-              columns: hiddenForWidth
-                .map((prop) => {
-                  const column = columns.find((entry) => entry.prop === prop);
-                  return column === undefined ? prop : t(column.labelKey);
-                })
-                .join(", "),
-            })}
-            className="flex h-7 items-center gap-1.5 rounded-(--radius-control) border border-line px-2 text-ink-muted hover:text-ink"
-          >
-            <ColumnsIcon />
-            {t("list.fit.hidden", { count: hiddenForWidth.length })}
-          </button>
-        )}
-        {fit.wouldHide && (
-          <button
-            type="button"
-            onClick={() => {
-              setFitEnabled(true);
-            }}
-            className="flex h-7 items-center gap-1.5 rounded-(--radius-control) border border-line px-2 text-ink-muted hover:text-ink"
-          >
-            <ColumnsIcon />
-            {t("list.fit.enable")}
-          </button>
-        )}
-
-        {exportPage !== undefined && (
-          <details ref={exportMenu} onKeyDown={onPickerKeyDown} className="relative">
-            <summary
-              aria-busy={exported !== null}
-              className="flex h-7 cursor-pointer list-none items-center gap-1.5 rounded-(--radius-control) border border-line px-2 text-ink-muted hover:text-ink"
+          )}
+          {fit.wouldHide && (
+            <button
+              type="button"
+              onClick={() => {
+                setFitEnabled(true);
+              }}
+              className="flex h-7 items-center gap-1.5 rounded-(--radius-control) border border-line px-2 text-ink-muted hover:text-ink"
             >
-              <DownloadIcon />
-              {exported === null
-                ? t("list.export.label")
-                : t("list.export.running", { count: exported })}
-            </summary>
-            <div className="absolute z-20 mt-1 w-64 rounded-(--radius-panel) border border-line bg-surface-raised p-1 shadow-lg">
-              <label
-                className={`mb-1 flex items-center gap-2 border-b border-line px-2 py-1.5 ${
-                  allProps.length === shown.length ? "text-ink-muted" : "cursor-pointer"
-                }`}
+              <ColumnsIcon />
+              {t("list.fit.enable")}
+            </button>
+          )}
+
+          {exportPage !== undefined && (
+            <details ref={exportMenu} onKeyDown={onPickerKeyDown} className="relative">
+              <summary
+                aria-busy={exported !== null}
+                className="flex h-7 cursor-pointer list-none items-center gap-1.5 rounded-(--radius-control) border border-line px-2 text-ink-muted hover:text-ink"
               >
-                <input
-                  type="checkbox"
-                  checked={exportHidden && allProps.length > shown.length}
-                  disabled={exported !== null || allProps.length === shown.length}
-                  onChange={(event) => {
-                    setExportHidden(event.target.checked);
-                  }}
-                />
-                {t("list.export.withHidden", { count: allProps.length - shown.length })}
-              </label>
-              {(["xlsx", "csv"] as const).map((format) => (
+                <DownloadIcon />
+                {exported === null
+                  ? t("list.export.label")
+                  : t("list.export.running", { count: exported })}
+              </summary>
+              <div className="absolute z-20 mt-1 w-64 rounded-(--radius-panel) border border-line bg-surface-raised p-1 shadow-lg">
+                <label
+                  className={`mb-1 flex items-center gap-2 border-b border-line px-2 py-1.5 ${
+                    allProps.length === shown.length ? "text-ink-muted" : "cursor-pointer"
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={exportHidden && allProps.length > shown.length}
+                    disabled={exported !== null || allProps.length === shown.length}
+                    onChange={(event) => {
+                      setExportHidden(event.target.checked);
+                    }}
+                  />
+                  {t("list.export.withHidden", { count: allProps.length - shown.length })}
+                </label>
+                {(["xlsx", "csv"] as const).map((format) => (
+                  <button
+                    key={format}
+                    type="button"
+                    disabled={exported !== null}
+                    onClick={() => {
+                      void runExport(format);
+                    }}
+                    className="flex w-full items-center rounded-(--radius-control) px-2 py-1 text-left hover:bg-surface-sunken disabled:opacity-40"
+                  >
+                    {t(`list.export.formats.${format}`)}
+                  </button>
+                ))}
+                <p className="border-t border-line px-2 pt-1.5 pb-1 text-data text-ink-muted">
+                  {t("list.export.hint")}
+                </p>
+              </div>
+            </details>
+          )}
+
+          {viewPrefs !== undefined && (
+            <details ref={viewMenu} onKeyDown={onPickerKeyDown} className="relative">
+              <summary className="flex h-7 cursor-pointer list-none items-center gap-1.5 rounded-(--radius-control) border border-line px-2 text-ink-muted hover:text-ink">
+                <SlidersIcon />
+                {t("list.view.label")}
+                {viewPrefs.customized && (
+                  // A mark and a word: the view of this tab is its own.
+                  <span className="text-accent">
+                    <span aria-hidden="true">●</span> {t("list.view.modified")}
+                  </span>
+                )}
+              </summary>
+              <div className="absolute z-20 mt-1 w-80 rounded-(--radius-panel) border border-line bg-surface-raised p-1 shadow-lg">
+                <p className="px-2 py-1.5 text-ink-muted">
+                  {viewPrefs.customized ? t("list.view.customized") : t("list.view.asDefault")}
+                </p>
                 <button
-                  key={format}
                   type="button"
-                  disabled={exported !== null}
+                  disabled={savingDefault}
                   onClick={() => {
-                    void runExport(format);
+                    void saveAsDefault();
                   }}
                   className="flex w-full items-center rounded-(--radius-control) px-2 py-1 text-left hover:bg-surface-sunken disabled:opacity-40"
                 >
-                  {t(`list.export.formats.${format}`)}
+                  {savingDefault ? t("list.view.saving") : t("list.view.save")}
                 </button>
-              ))}
-              <p className="border-t border-line px-2 pt-1.5 pb-1 text-data text-ink-muted">
-                {t("list.export.hint")}
-              </p>
-            </div>
-          </details>
-        )}
+                <button
+                  type="button"
+                  disabled={!viewPrefs.customized}
+                  onClick={restoreDefault}
+                  className="flex w-full items-center rounded-(--radius-control) px-2 py-1 text-left hover:bg-surface-sunken disabled:opacity-40"
+                >
+                  {t("list.view.restore")}
+                </button>
+                <p className="border-t border-line px-2 pt-1.5 pb-1 text-data text-ink-muted">
+                  {t("list.view.hint")}
+                </p>
+              </div>
+            </details>
+          )}
 
-        {viewPrefs !== undefined && (
-          <details ref={viewMenu} onKeyDown={onPickerKeyDown} className="relative">
-            <summary className="flex h-7 cursor-pointer list-none items-center gap-1.5 rounded-(--radius-control) border border-line px-2 text-ink-muted hover:text-ink">
-              <SlidersIcon />
-              {t("list.view.label")}
-              {viewPrefs.customized && (
-                // A mark and a word: the view of this tab is its own.
-                <span className="text-accent">
-                  <span aria-hidden="true">●</span> {t("list.view.modified")}
-                </span>
+          {selectedCount > 0 && (
+            <span className="flex items-center gap-2 text-ink">
+              {/* In red: rows are ticked, and an action would apply to them. */}
+              <span className="font-medium text-state-down">
+                {allMatching
+                  ? t("list.selectedEverywhere", { count: selectedCount })
+                  : t("list.selected", { count: selectedCount })}
+              </span>
+              {canSelectEverything && (
+                // A second click on the header checkbox does the same, but nothing
+                // announces it: this button makes the extension visible.
+                <button
+                  type="button"
+                  disabled={selectingAll}
+                  onClick={() => {
+                    void selectEverything();
+                  }}
+                  className="h-7 rounded-(--radius-control) border border-line px-2 text-ink-muted hover:text-ink disabled:opacity-60"
+                >
+                  {selectingAll ? t("list.selectingEverything") : t("list.selectEverything")}
+                </button>
               )}
-            </summary>
-            <div className="absolute z-20 mt-1 w-80 rounded-(--radius-panel) border border-line bg-surface-raised p-1 shadow-lg">
-              <p className="px-2 py-1.5 text-ink-muted">
-                {viewPrefs.customized ? t("list.view.customized") : t("list.view.asDefault")}
-              </p>
               <button
                 type="button"
-                disabled={savingDefault}
                 onClick={() => {
-                  void saveAsDefault();
+                  table.resetRowSelection();
                 }}
-                className="flex w-full items-center rounded-(--radius-control) px-2 py-1 text-left hover:bg-surface-sunken disabled:opacity-40"
+                className="h-7 rounded-(--radius-control) border border-line px-2 text-ink-muted hover:text-ink"
               >
-                {savingDefault ? t("list.view.saving") : t("list.view.save")}
+                {t("list.clearSelection")}
               </button>
-              <button
-                type="button"
-                disabled={!viewPrefs.customized}
-                onClick={restoreDefault}
-                className="flex w-full items-center rounded-(--radius-control) px-2 py-1 text-left hover:bg-surface-sunken disabled:opacity-40"
-              >
-                {t("list.view.restore")}
-              </button>
-              <p className="border-t border-line px-2 pt-1.5 pb-1 text-data text-ink-muted">
-                {t("list.view.hint")}
-              </p>
-            </div>
-          </details>
-        )}
-
-        {selectedCount > 0 && (
-          <span className="flex items-center gap-2 text-ink">
-            {/* In red: rows are ticked, and an action would apply to them. */}
-            <span className="font-medium text-state-down">
-              {allMatching
-                ? t("list.selectedEverywhere", { count: selectedCount })
-                : t("list.selected", { count: selectedCount })}
             </span>
-            {canSelectEverything && (
-              // A second click on the header checkbox does the same, but nothing
-              // announces it: this button makes the extension visible.
-              <button
-                type="button"
-                disabled={selectingAll}
-                onClick={() => {
-                  void selectEverything();
-                }}
-                className="h-7 rounded-(--radius-control) border border-line px-2 text-ink-muted hover:text-ink disabled:opacity-60"
-              >
-                {selectingAll ? t("list.selectingEverything") : t("list.selectEverything")}
-              </button>
-            )}
+          )}
+
+          <span aria-live="polite" className="ml-auto text-ink-muted">
+            {isFetching
+              ? t("list.loading")
+              : total === undefined
+                ? t("list.range", { from: format(from), to: format(to) })
+                : t("list.rangeOf", { from: format(from), to: format(to), total: format(total) })}
+          </span>
+          <nav aria-label={t("list.pagination")} className="flex items-center gap-1">
             <button
               type="button"
+              disabled={search.offset === 0}
               onClick={() => {
-                table.resetRowSelection();
+                onChange({ offset: 0 });
               }}
-              className="h-7 rounded-(--radius-control) border border-line px-2 text-ink-muted hover:text-ink"
+              className={PAGE_BUTTON}
             >
-              {t("list.clearSelection")}
+              {t("list.first")}
             </button>
-          </span>
-        )}
-
-        <span aria-live="polite" className="ml-auto text-ink-muted">
-          {isFetching
-            ? t("list.loading")
-            : total === undefined
-              ? t("list.range", { from: format(from), to: format(to) })
-              : t("list.rangeOf", { from: format(from), to: format(to), total: format(total) })}
-        </span>
-        <nav aria-label={t("list.pagination")} className="flex items-center gap-1">
-          <button
-            type="button"
-            disabled={search.offset === 0}
-            onClick={() => {
-              onChange({ offset: 0 });
-            }}
-            className={PAGE_BUTTON}
-          >
-            {t("list.first")}
-          </button>
-          <button
-            type="button"
-            disabled={!table.getCanPreviousPage()}
-            onClick={() => {
-              table.previousPage();
-            }}
-            className={PAGE_BUTTON}
-          >
-            {t("list.previous")}
-          </button>
-          <span className="px-1 text-ink-muted" aria-current="page">
-            {pageCount === undefined
-              ? t("list.pageUnknown", { page: format(pageIndex + 1) })
-              : t("list.page", { page: format(pageIndex + 1), pages: format(pageCount) })}
-          </span>
-          <button
-            type="button"
-            // Without a total, it is the extra row asked of the server that says
-            // whether a page remains, not the table.
-            disabled={onLastPage}
-            onClick={() => {
-              table.nextPage();
-            }}
-            className={PAGE_BUTTON}
-          >
-            {t("list.next")}
-          </button>
-          <button
-            type="button"
-            disabled={lastOffset === undefined || onLastPage}
-            title={lastOffset === undefined ? t("list.lastUnknown") : undefined}
-            onClick={() => {
-              if (lastOffset !== undefined) onChange({ offset: lastOffset });
-            }}
-            className={PAGE_BUTTON}
-          >
-            {t("list.last")}
-          </button>
-        </nav>
-      </div>
+            <button
+              type="button"
+              disabled={!table.getCanPreviousPage()}
+              onClick={() => {
+                table.previousPage();
+              }}
+              className={PAGE_BUTTON}
+            >
+              {t("list.previous")}
+            </button>
+            <span className="px-1 text-ink-muted" aria-current="page">
+              {pageCount === undefined
+                ? t("list.pageUnknown", { page: format(pageIndex + 1) })
+                : t("list.page", { page: format(pageIndex + 1), pages: format(pageCount) })}
+            </span>
+            <button
+              type="button"
+              // Without a total, it is the extra row asked of the server that says
+              // whether a page remains, not the table.
+              disabled={onLastPage}
+              onClick={() => {
+                table.nextPage();
+              }}
+              className={PAGE_BUTTON}
+            >
+              {t("list.next")}
+            </button>
+            <button
+              type="button"
+              disabled={lastOffset === undefined || onLastPage}
+              title={lastOffset === undefined ? t("list.lastUnknown") : undefined}
+              onClick={() => {
+                if (lastOffset !== undefined) onChange({ offset: lastOffset });
+              }}
+              className={PAGE_BUTTON}
+            >
+              {t("list.last")}
+            </button>
+          </nav>
+        </div>
+      )}
 
       {activeFilters.length > 0 && (
         <div className="mb-2 flex flex-wrap items-center gap-2">
@@ -1214,7 +1461,7 @@ export function CollectorList<T>({
         </p>
       )}
 
-      {sortableSomewhere && <p className="mb-2 text-ink-muted">{t("list.sortHint")}</p>}
+      {sortableSomewhere && !narrow && <p className="mb-2 text-ink-muted">{t("list.sortHint")}</p>}
 
       {errorMessage !== null && (
         <p role="alert" className="text-state-down">
@@ -1230,7 +1477,99 @@ export function CollectorList<T>({
 
       {/* A filterable list keeps its table when nothing matches: the filter row is
           where the filter that emptied it gets changed. */}
-      {(rows.length > 0 || (filterable && !isPending)) && (
+      {narrow && !isPending && rows.length === 0 && errorMessage === null && filterable && (
+        <p className="text-ink-muted">
+          {activeFilters.length > 0 ? t("list.filters.noMatch") : t("list.empty")}
+        </p>
+      )}
+      {narrow && rows.length > 0 && cardTitle !== undefined && (
+        <FlashScope subject={viewSubject}>
+          <ul className="flex flex-col gap-2">
+            {table.getRowModel().rows.map((row) => {
+              const id = rowId(row.original);
+              const selected = id !== undefined && id === search.sel;
+              const openRow = () => {
+                if (onRowOpen === undefined) onChange({ sel: id });
+                else onRowOpen(row.original);
+              };
+              const filled = (column: ListColumn<T>) => {
+                const value = row.getValue(column.prop);
+                return value !== null && value !== undefined && value !== "";
+              };
+              return (
+                <li
+                  key={row.id}
+                  className={`flex items-start gap-1 rounded-(--radius-panel) border border-line bg-surface-raised ${
+                    selected ? "border-accent bg-accent-soft" : ""
+                  }`}
+                >
+                  <label className="flex h-11 w-10 shrink-0 items-center justify-center">
+                    <input
+                      type="checkbox"
+                      checked={row.getIsSelected()}
+                      disabled={!row.getCanSelect()}
+                      aria-label={t("list.selectRow")}
+                      onChange={(event) => {
+                        tick(row.id, event.target.checked, event.nativeEvent);
+                      }}
+                    />
+                  </label>
+                  {/* The card opens the record, by a tap as by the keyboard; a link
+                      in it keeps its own destination. */}
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    aria-haspopup={onRowOpen === undefined ? "dialog" : undefined}
+                    aria-current={selected ? "true" : undefined}
+                    onClick={(event) => {
+                      if (event.target instanceof Element && event.target.closest("a") !== null)
+                        return;
+                      openRow();
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.target !== event.currentTarget) return;
+                      if (event.key !== "Enter" && event.key !== " ") return;
+                      event.preventDefault();
+                      openRow();
+                    }}
+                    className="min-w-0 flex-1 cursor-pointer py-2 pr-2 focus-visible:outline-none"
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="flex min-w-0 flex-1 items-center gap-1.5 font-medium [overflow-wrap:anywhere]">
+                        {rowLead?.(row.original)}
+                        {/* Three lines at most: a command line would fill the screen. */}
+                        <span className="line-clamp-3 min-w-0">
+                          {cardTitle.render(row.original, locale)}
+                        </span>
+                      </span>
+                      {cardStatus !== undefined && filled(cardStatus) && (
+                        <span className="shrink-0">{cardStatus.render(row.original, locale)}</span>
+                      )}
+                    </div>
+                    {cardOthers.some(filled) && (
+                      <dl className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-data">
+                        {cardOthers.filter(filled).map((column) => (
+                          // A long value goes under its label rather than in a narrow column.
+                          <div
+                            key={column.prop}
+                            className="flex max-w-full min-w-0 flex-wrap items-center gap-x-1"
+                          >
+                            <dt className="text-ink-muted">{t(column.labelKey)}</dt>
+                            <dd className="min-w-0 [overflow-wrap:anywhere]">
+                              {column.render(row.original, locale)}
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </FlashScope>
+      )}
+      {!narrow && (rows.length > 0 || (filterable && !isPending)) && (
         <div
           ref={fit.containerRef}
           className="overflow-x-auto rounded-(--radius-panel) border border-line bg-surface-raised"

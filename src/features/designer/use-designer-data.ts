@@ -96,7 +96,11 @@ export interface DesignerGroup {
   role: string;
 }
 
-/** The variable classes: the names of the forms of type "obj", as comp_admin() lists them. */
+/**
+ * The variable classes: the names of the forms of type "obj", as comp_admin()
+ * lists them, but those whose output writes no compliance variable, as a form
+ * the form of a class embeds.
+ */
 export function useVariableClasses() {
   return useQuery({
     queryKey: ["forms", "variable-classes"],
@@ -105,7 +109,7 @@ export function useVariableClasses() {
       const { data, error } = await api.GET("/forms", {
         params: {
           query: {
-            props: "form_name",
+            props: "form_name,form_definition",
             filter: ["form_type:eq:obj"],
             orderby: "form_name",
             limit: 0,
@@ -113,8 +117,26 @@ export function useVariableClasses() {
         },
       });
       if (error !== undefined) throw new Error(problemText(error));
-      const rows: { form_name?: string }[] = Array.isArray(data.data) ? data.data : [];
-      return rows.flatMap((row) => (row.form_name === undefined ? [] : [row.form_name]));
+      const rows: { form_name?: string; form_definition?: unknown }[] = Array.isArray(data.data)
+        ? data.data
+        : [];
+      return rows.flatMap((row) =>
+        row.form_name === undefined || !writesVariable(row.form_definition) ? [] : [row.form_name],
+      );
     },
   });
+}
+
+/**
+ * Whether a form writes a compliance variable: its first output goes to
+ * "compliance variable". A form without outputs, as the historical ones may
+ * be, is kept.
+ */
+export function writesVariable(definition: unknown): boolean {
+  if (typeof definition !== "object" || definition === null) return true;
+  const outputs = (definition as { Outputs?: unknown }).Outputs;
+  if (!Array.isArray(outputs) || outputs.length === 0) return true;
+  const first: unknown = outputs[0];
+  if (typeof first !== "object" || first === null) return true;
+  return (first as { Dest?: unknown }).Dest === "compliance variable";
 }

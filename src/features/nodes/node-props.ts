@@ -76,6 +76,7 @@ export const NODE_PROPS = [
   "notifications",
   "snooze_till",
   "power_supply_nb",
+  "bmc_health",
   "power_protect",
   "power_protect_breaker",
   "warranty_end",

@@ -164,8 +164,8 @@ export function downloadName(row: SafeFileRow): string {
 }
 
 /** A size in bytes, as the Safe stores it. */
-export function formatBytes(value: number | undefined, locale: string): string {
-  if (value === undefined) return "";
+export function formatBytes(value: number | null | undefined, locale: string): string {
+  if (value === undefined || value === null) return "";
   const units = ["B", "KiB", "MiB", "GiB"];
   let size = value;
   let unit = 0;

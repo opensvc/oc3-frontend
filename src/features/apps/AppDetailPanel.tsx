@@ -28,7 +28,7 @@ type AppRow = components["schemas"]["AppRow"];
 
 const text = (prop: keyof AppRow) => (row: AppRow) => {
   const value = row[prop];
-  return value === undefined ? undefined : String(value);
+  return value === undefined || value === null ? undefined : String(value);
 };
 
 function groups(editable: boolean): DetailGroup<AppRow>[] {

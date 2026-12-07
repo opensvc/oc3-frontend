@@ -36,6 +36,7 @@ export function cachedTheme(): Theme {
 export function applyTheme(theme: Theme): void {
   const dark = theme === "dark" || (theme === "system" && media().matches);
   document.documentElement.classList.toggle("dark", dark);
+  syncThemeColor();
   try {
     localStorage.setItem(STORAGE_KEY, theme);
   } catch {
@@ -78,9 +79,23 @@ export function cachedPalette(): Palette {
   }
 }
 
+/**
+ * The colour of the browser bars, of the status bar of an installed collector:
+ * that of the top bar, which the theme and the palette set.
+ */
+function syncThemeColor(): void {
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  if (meta === null) return;
+  const color = getComputedStyle(document.documentElement)
+    .getPropertyValue("--surface-raised")
+    .trim();
+  if (color !== "") meta.content = color;
+}
+
 export function applyPalette(palette: Palette): void {
   document.documentElement.classList.toggle("contrast", palette === "contrast");
   document.documentElement.classList.toggle("colorblind", palette === "colorblind");
+  syncThemeColor();
   try {
     localStorage.setItem(PALETTE_STORAGE_KEY, palette);
   } catch {

@@ -1,7 +1,14 @@
 import { useState, type KeyboardEvent, type ReactNode } from "react";
+import { useNarrow } from "@/lib/use-narrow";
 import { useTranslation } from "react-i18next";
 import { SlideOver } from "@/components/ui/SlideOver";
-import { AlertTriangleIcon, CheckIcon, CloseIcon, PencilIcon } from "@/components/ui/icons";
+import {
+  AlertTriangleIcon,
+  CheckIcon,
+  CloseIcon,
+  LockIcon,
+  PencilIcon,
+} from "@/components/ui/icons";
 import { Switch } from "@/components/ui/Switch";
 import { Combobox } from "@/components/ui/Combobox";
 import type { ObjectKind } from "./ObjectIcon";
@@ -138,6 +145,17 @@ interface DetailContentProps<T> {
    * of the state: shown even when the group has no attribute to show.
    */
   groupFooters?: Partial<Record<string, ReactNode>>;
+  /**
+   * A mark after the value of some attributes, by attribute name: who wrote it
+   * last, say. Shown with the value, not while editing it.
+   */
+  valueMarks?: Partial<Record<string, ReactNode>>;
+  /**
+   * Editable attributes not editable on this row, by attribute name: why, shown
+   * on a lock in place of the pencil. Another source owns them, say, which would
+   * set them back.
+   */
+  lockedFields?: Partial<Record<string, string>>;
 }
 
 /**
@@ -163,6 +181,8 @@ export function DetailContent<T>({
   groupTitles = true,
   labelWidth,
   groupFooters,
+  valueMarks,
+  lockedFields,
 }: DetailContentProps<T>) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
@@ -171,6 +191,15 @@ export function DetailContent<T>({
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const canEdit = onSave !== undefined && row !== null && row !== undefined;
+  // On a phone, the editable attributes left empty fold behind a button: a
+  // record has dozens, the screen shows a few.
+  const narrow = useNarrow();
+  const [showEmpty, setShowEmpty] = useState(false);
+  const foldEmpty = narrow && !showEmpty;
+  let folded = 0;
+  /** Whether the attribute is editable on this row: declared so, and not locked. */
+  const editableHere = (field: DetailField<T>) =>
+    field.editable === true && lockedFields?.[field.prop] === undefined;
 
   function startEditing(field: DetailField<T>) {
     if (row === null || row === undefined) return;
@@ -274,11 +303,16 @@ export function DetailContent<T>({
             // there would be nothing to hover over to fill it in.
             const entries = group.fields
               .map((field) => ({ field, value: field.format(row, locale) }))
-              .filter(
-                (entry) =>
-                  (canEdit && entry.field.editable === true) ||
-                  (entry.value !== undefined && entry.value !== ""),
-              );
+              .filter((entry) => {
+                const filled = entry.value !== undefined && entry.value !== "";
+                if (filled) return true;
+                if (!(canEdit && editableHere(entry.field))) return false;
+                // A boolean keeps its switch; the attribute being edited, its input.
+                if (!foldEmpty || entry.field.input === "boolean" || editing === entry.field.prop)
+                  return true;
+                folded += 1;
+                return false;
+              });
             const footer = groupFooters?.[group.key];
             if (entries.length === 0 && footer === undefined) return null;
             return (
@@ -330,7 +364,7 @@ export function DetailContent<T>({
                     // An editable boolean keeps its switch even when empty: the absence
                     // of a value means "no", and the switch is what allows setting it.
                     const isBoolean =
-                      field.input === "boolean" && (state !== undefined || field.editable === true);
+                      field.input === "boolean" && (state !== undefined || editableHere(field));
                     const checked = state === true;
                     return (
                       <div key={field.prop} className="group contents">
@@ -341,7 +375,7 @@ export function DetailContent<T>({
                               checked={checked}
                               label={label}
                               stateLabel={checked ? t("detail.yes") : t("detail.no")}
-                              disabled={saving || !canEdit || field.editable !== true}
+                              disabled={saving || !canEdit || !editableHere(field)}
                               onChange={(next) => {
                                 void toggleBoolean(field, next);
                               }}
@@ -456,6 +490,7 @@ export function DetailContent<T>({
                                   shown
                                 )}
                               </FlashValue>
+                              {shown !== undefined && shown !== "" && valueMarks?.[field.prop]}
                               {outside && (
                                 <span
                                   className="flex shrink-0 items-center gap-1 text-ink-muted"
@@ -471,7 +506,19 @@ export function DetailContent<T>({
                                     : t("detail.outsidePattern")}
                                 </span>
                               )}
-                              {canEdit && field.editable === true && (
+                              {canEdit &&
+                                field.editable === true &&
+                                lockedFields?.[field.prop] !== undefined && (
+                                  <span
+                                    className="shrink-0 text-ink-muted"
+                                    title={lockedFields[field.prop]}
+                                    aria-label={lockedFields[field.prop]}
+                                    role="img"
+                                  >
+                                    <LockIcon className="h-3.5 w-3.5" />
+                                  </span>
+                                )}
+                              {canEdit && editableHere(field) && (
                                 // Invisible at rest but present and focusable: the
                                 // pencil stays reachable from the keyboard.
                                 <button
@@ -480,7 +527,8 @@ export function DetailContent<T>({
                                   onClick={() => {
                                     startEditing(field);
                                   }}
-                                  className="shrink-0 text-ink-muted opacity-0 group-hover:opacity-100 hover:text-ink focus-visible:opacity-100"
+                                  // Always shown on a phone: a touch screen has no hover.
+                                  className="shrink-0 text-ink-muted opacity-0 group-hover:opacity-100 hover:text-ink focus-visible:opacity-100 max-md:p-1 max-md:opacity-100"
                                 >
                                   <PencilIcon />
                                   <span className="sr-only">
@@ -499,6 +547,18 @@ export function DetailContent<T>({
               </section>
             );
           })}
+
+          {narrow && (folded > 0 || showEmpty) && (
+            <button
+              type="button"
+              onClick={() => {
+                setShowEmpty(!showEmpty);
+              }}
+              className="flex min-h-11 items-center self-start text-accent hover:underline"
+            >
+              {showEmpty ? t("detail.hideEmpty") : t("detail.showEmpty", { count: folded })}
+            </button>
+          )}
 
           {saveError !== null && (
             <p role="alert" className="text-state-down">

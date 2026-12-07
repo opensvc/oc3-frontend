@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { ObjectIcon } from "@/components/opensvc/ObjectIcon";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
+import { DateTime } from "@/components/ui/DateTime";
 import { SlideOver } from "@/components/ui/SlideOver";
 import { TrashIcon } from "@/components/ui/icons";
 import {
@@ -136,6 +137,12 @@ export function ChannelPanel({
   useEffect(() => {
     if (open) setDraft(saved);
   }, [open, saved]);
+  // A record opens shown, its form on Edit; a new one opens on its form.
+  const [changing, setChanging] = useState(false);
+  useEffect(() => {
+    setChanging(false);
+  }, [open, channel?.id]);
+  const showForm = !editing || changing;
   const unsaved = JSON.stringify(draft) !== JSON.stringify(saved);
   const set = (patch: Partial<Draft>) => {
     setDraft({ ...draft, ...patch });
@@ -146,6 +153,7 @@ export function ChannelPanel({
     onSuccess: async (result) => {
       await queryClient.invalidateQueries({ queryKey: CHANNELS_KEY });
       await queryClient.invalidateQueries({ queryKey: SUBSCRIPTIONS_KEY });
+      setChanging(false);
       onSaved(result.id);
     },
   });
@@ -223,7 +231,7 @@ export function ChannelPanel({
 
   return (
     <SlideOver
-      closeOnOutsideClick={!unsaved}
+      closeOnOutsideClick={!(showForm && unsaved)}
       open={open}
       title={
         editing
@@ -236,161 +244,228 @@ export function ChannelPanel({
       leading={<ObjectIcon kind="notification" />}
       size="wide"
     >
-      <form onSubmit={onSubmit} className="flex flex-col gap-4">
-        <fieldset className={FIELDSET}>
-          <legend className="px-1 font-medium">{t("formConnectors.form.general")}</legend>
-          <Field
-            id={`${id}-name`}
-            label={t("notifications.fields.name")}
-            hint={t("notifications.channel.nameHint")}
-          >
-            <input
-              id={`${id}-name`}
-              value={draft.name}
-              onChange={(event) => {
-                set({ name: event.target.value });
+      {!showForm && editing && (
+        <div className="flex flex-col gap-5">
+          <dl className="grid grid-cols-[10rem_1fr] gap-x-3 gap-y-1">
+            <dt className="text-ink-muted">{t("notifications.fields.name")}</dt>
+            <dd className="font-mono">
+              {channel.name}
+              {!channel.enabled && (
+                <span className="ml-2 font-sans text-ink-muted">
+                  ({t("notifications.disabled")})
+                </span>
+              )}
+            </dd>
+            <dt className="text-ink-muted">{t("notifications.fields.type")}</dt>
+            <dd>{t(`notifications.types.${channel.type}`)}</dd>
+            {channel.description !== "" && (
+              <>
+                <dt className="text-ink-muted">{t("notifications.fields.description")}</dt>
+                <dd>{channel.description}</dd>
+              </>
+            )}
+            <dt className="text-ink-muted">{t("notifications.fields.destination")}</dt>
+            <dd className="break-all">
+              {channel.type === "email" ? (
+                <span className="font-mono">{channel.addresses.join(", ")}</span>
+              ) : channel.secrets.url ? (
+                <span className="text-ink-muted">
+                  <span aria-hidden="true">●</span> {t("notifications.channels.urlSet")}
+                  {channel.secrets.secret && ` · ${t("notifications.channels.signed")}`}
+                </span>
+              ) : (
+                <span className="text-state-warn">
+                  <span aria-hidden="true">▲</span> {t("notifications.channels.noUrl")}
+                </span>
+              )}
+            </dd>
+            <dt className="text-ink-muted">{t("notifications.fields.updated")}</dt>
+            <dd>
+              <DateTime value={channel.updated} />
+              {channel.updated_by !== "" && (
+                <span className="text-ink-muted"> · {channel.updated_by}</span>
+              )}
+            </dd>
+          </dl>
+          <div>
+            <button
+              type="button"
+              onClick={() => {
+                setDraft(saved);
+                setChanging(true);
               }}
-              placeholder="ops-mattermost"
-              className={`${INPUT} font-mono`}
-            />
-          </Field>
-          <Field id={`${id}-type`} label={t("notifications.fields.type")}>
-            <select
-              id={`${id}-type`}
-              value={draft.type}
-              onChange={(event) => {
-                set({ type: event.target.value as ChannelType });
-              }}
-              className={INPUT}
+              className="h-7 rounded-(--radius-control) border border-line bg-surface px-2.5 hover:border-line-strong"
             >
-              {CHANNEL_TYPES.map((type) => (
-                <option key={type} value={type}>
-                  {t(`notifications.types.${type}`)}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field id={`${id}-description`} label={t("notifications.fields.description")}>
-            <input
-              id={`${id}-description`}
-              value={draft.description}
-              onChange={(event) => {
-                set({ description: event.target.value });
-              }}
-              className={INPUT}
-            />
-          </Field>
-          <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={draft.enabled}
-              onChange={(event) => {
-                set({ enabled: event.target.checked });
-              }}
-            />
-            {t("notifications.channel.enabled")}
-          </label>
-        </fieldset>
+              {t("notifications.edit")}
+            </button>
+          </div>
+        </div>
+      )}
 
-        <fieldset className={FIELDSET}>
-          <legend className="px-1 font-medium">{t("notifications.channel.destination")}</legend>
-          {draft.type === "email" ? (
+      {showForm && (
+        <form onSubmit={onSubmit} className="flex flex-col gap-4">
+          <fieldset className={FIELDSET}>
+            <legend className="px-1 font-medium">{t("formConnectors.form.general")}</legend>
             <Field
-              id={`${id}-addresses`}
-              label={t("notifications.fields.addresses")}
-              hint={t("notifications.channel.addressesHint")}
+              id={`${id}-name`}
+              label={t("notifications.fields.name")}
+              hint={t("notifications.channel.nameHint")}
             >
-              <textarea
-                id={`${id}-addresses`}
-                rows={3}
-                value={draft.addresses}
+              <input
+                id={`${id}-name`}
+                value={draft.name}
                 onChange={(event) => {
-                  set({ addresses: event.target.value });
+                  set({ name: event.target.value });
                 }}
-                placeholder="ops@example.com"
-                spellCheck={false}
-                className={AREA}
+                placeholder="ops-mattermost"
+                className={`${INPUT} font-mono`}
               />
             </Field>
-          ) : (
-            <>
-              {secret("url")}
-              {draft.type === "webhook" && secret("secret")}
-              {(draft.type === "slack" || draft.type === "mattermost") && (
-                <>
-                  <Field
-                    id={`${id}-username`}
-                    label={t("notifications.fields.username")}
-                    hint={t("notifications.channel.usernameHint")}
-                  >
-                    <input
-                      id={`${id}-username`}
-                      value={draft.username}
-                      onChange={(event) => {
-                        set({ username: event.target.value });
-                      }}
-                      placeholder="collector"
-                      className={INPUT}
-                    />
-                  </Field>
-                  <Field id={`${id}-icon`} label={t("notifications.fields.icon_url")}>
-                    <input
-                      id={`${id}-icon`}
-                      value={draft.iconUrl}
-                      onChange={(event) => {
-                        set({ iconUrl: event.target.value });
-                      }}
-                      placeholder="https://"
-                      className={`${INPUT} font-mono`}
-                    />
-                  </Field>
-                </>
-              )}
+            <Field id={`${id}-type`} label={t("notifications.fields.type")}>
+              <select
+                id={`${id}-type`}
+                value={draft.type}
+                onChange={(event) => {
+                  set({ type: event.target.value as ChannelType });
+                }}
+                className={INPUT}
+              >
+                {CHANNEL_TYPES.map((type) => (
+                  <option key={type} value={type}>
+                    {t(`notifications.types.${type}`)}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field id={`${id}-description`} label={t("notifications.fields.description")}>
+              <input
+                id={`${id}-description`}
+                value={draft.description}
+                onChange={(event) => {
+                  set({ description: event.target.value });
+                }}
+                className={INPUT}
+              />
+            </Field>
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={draft.enabled}
+                onChange={(event) => {
+                  set({ enabled: event.target.checked });
+                }}
+              />
+              {t("notifications.channel.enabled")}
+            </label>
+          </fieldset>
+
+          <fieldset className={FIELDSET}>
+            <legend className="px-1 font-medium">{t("notifications.channel.destination")}</legend>
+            {draft.type === "email" ? (
               <Field
-                id={`${id}-networks`}
-                label={t("notifications.fields.networks")}
-                hint={t("notifications.channel.networksHint")}
+                id={`${id}-addresses`}
+                label={t("notifications.fields.addresses")}
+                hint={t("notifications.channel.addressesHint")}
               >
                 <textarea
-                  id={`${id}-networks`}
-                  rows={2}
-                  value={draft.networks}
+                  id={`${id}-addresses`}
+                  rows={3}
+                  value={draft.addresses}
                   onChange={(event) => {
-                    set({ networks: event.target.value });
+                    set({ addresses: event.target.value });
                   }}
-                  placeholder="10.0.0.0/8"
+                  placeholder="ops@example.com"
                   spellCheck={false}
                   className={AREA}
                 />
               </Field>
-            </>
+            ) : (
+              <>
+                {secret("url")}
+                {draft.type === "webhook" && secret("secret")}
+                {(draft.type === "slack" || draft.type === "mattermost") && (
+                  <>
+                    <Field
+                      id={`${id}-username`}
+                      label={t("notifications.fields.username")}
+                      hint={t("notifications.channel.usernameHint")}
+                    >
+                      <input
+                        id={`${id}-username`}
+                        value={draft.username}
+                        onChange={(event) => {
+                          set({ username: event.target.value });
+                        }}
+                        placeholder="collector"
+                        className={INPUT}
+                      />
+                    </Field>
+                    <Field id={`${id}-icon`} label={t("notifications.fields.icon_url")}>
+                      <input
+                        id={`${id}-icon`}
+                        value={draft.iconUrl}
+                        onChange={(event) => {
+                          set({ iconUrl: event.target.value });
+                        }}
+                        placeholder="https://"
+                        className={`${INPUT} font-mono`}
+                      />
+                    </Field>
+                  </>
+                )}
+                <Field
+                  id={`${id}-networks`}
+                  label={t("notifications.fields.networks")}
+                  hint={t("notifications.channel.networksHint")}
+                >
+                  <textarea
+                    id={`${id}-networks`}
+                    rows={2}
+                    value={draft.networks}
+                    onChange={(event) => {
+                      set({ networks: event.target.value });
+                    }}
+                    placeholder="10.0.0.0/8"
+                    spellCheck={false}
+                    className={AREA}
+                  />
+                </Field>
+              </>
+            )}
+          </fieldset>
+
+          {save.isError && (
+            <p role="alert" className="text-state-down">
+              ■ {save.error.message}
+            </p>
           )}
-        </fieldset>
+          <div className="flex gap-2">
+            <button
+              type="submit"
+              disabled={save.isPending || !unsaved}
+              className="h-8 rounded-(--radius-control) bg-accent px-3 font-medium text-accent-ink disabled:opacity-60"
+            >
+              {save.isPending ? t("notifications.saving") : t("notifications.save")}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (!editing) {
+                  onClose();
+                  return;
+                }
+                setDraft(saved);
+                setChanging(false);
+              }}
+              className="h-8 rounded-(--radius-control) border border-line bg-surface px-3 hover:border-line-strong"
+            >
+              {t("detail.cancel")}
+            </button>
+          </div>
+        </form>
+      )}
 
-        {save.isError && (
-          <p role="alert" className="text-state-down">
-            ■ {save.error.message}
-          </p>
-        )}
-        <div className="flex gap-2">
-          <button
-            type="submit"
-            disabled={save.isPending || !unsaved}
-            className="h-8 rounded-(--radius-control) bg-accent px-3 font-medium text-accent-ink disabled:opacity-60"
-          >
-            {save.isPending ? t("notifications.saving") : t("notifications.save")}
-          </button>
-          <button
-            type="button"
-            onClick={onClose}
-            className="h-8 rounded-(--radius-control) border border-line bg-surface px-3 hover:border-line-strong"
-          >
-            {t("detail.cancel")}
-          </button>
-        </div>
-      </form>
-
-      {editing && (
+      {editing && !showForm && (
         <>
           <section className="mt-6 border-t border-line pt-4">
             <h3 className="mb-1 font-semibold">{t("notifications.channel.testTitle")}</h3>

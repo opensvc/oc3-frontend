@@ -16,6 +16,16 @@ applyTheme(cachedTheme());
 applyPalette(cachedPalette());
 applyLanguage(cachedLanguage());
 
+// The worker answering with the offline page when the network is down; not in
+// the single-file build, which has no other file to serve it from.
+if ("serviceWorker" in navigator && import.meta.env.MODE !== "single") {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(() => {
+      // Without the worker, the browser shows its own page when offline.
+    });
+  });
+}
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>

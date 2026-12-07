@@ -1,4 +1,6 @@
 import { useEffect, useRef, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { InPanelTitleContext, usePanelSlots } from "@/components/ui/panel-context";
 import type { PeekStep } from "@/lib/peek-trail";
 import { useRecordHistory } from "@/lib/record-history";
 import { ObjectIcon, type ObjectKind } from "./ObjectIcon";
@@ -30,6 +32,7 @@ export function PanelTitle({
   actions?: ReactNode;
 }) {
   const history = useRecordHistory();
+  const slots = usePanelSlots();
   const currentKey = recordKey(kind, recordId);
   const current: PeekStep | null =
     recordId === undefined || recordId === "" ? null : { kind, id: recordId };
@@ -49,10 +52,23 @@ export function PanelTitle({
   }, [open, currentKey]);
 
   return (
-    <div className="flex min-w-0 flex-1 items-center gap-2">
+    // On a phone, its parts join the header of the panel, beside back, and its
+    // actions go to the sheet of the other buttons of the panel, its actions
+    // menu from there to the foot of the panel (`SlideOver`, `ActionsMenu`).
+    <div className="flex min-w-0 flex-1 items-center gap-2 max-md:contents">
       <ObjectIcon kind={kind} />
-      <h2 className="truncate text-title font-semibold">{title}</h2>
-      {actions !== undefined && <div className="shrink-0">{actions}</div>}
+      <h2 className="truncate text-title font-semibold max-md:min-w-0 max-md:flex-1">{title}</h2>
+      {actions !== undefined &&
+        (slots?.more != null ? (
+          createPortal(
+            <InPanelTitleContext.Provider value={true}>{actions}</InPanelTitleContext.Provider>,
+            slots.more,
+          )
+        ) : (
+          <div className="shrink-0">
+            <InPanelTitleContext.Provider value={true}>{actions}</InPanelTitleContext.Provider>
+          </div>
+        ))}
     </div>
   );
 }

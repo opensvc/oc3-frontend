@@ -54,7 +54,8 @@
     "designer": "Designer",
     "statReports": "Reports",
     "clusters": "Clusters",
-    "provisioning": "Provisioning",
+    "onboarding": "Onboarding",
+    "bmc": "BMC",
     "resources": "Resources",
     "serviceActions": "Actions",
     "filter": "Filter the menu",
@@ -75,7 +76,9 @@
     "orchestrations": "Workflows",
     "orchestrationRuns": "Runs",
     "formConnectors": "Form connectors",
+    "formScripts": "Form scripts",
     "compModules": "Modules",
+    "compClasses": "Classes",
     "quotas": "Disk quotas",
     "arrays": "Storage arrays",
     "saves": "Backups",
@@ -91,6 +94,7 @@
     "or": "or",
     "search": "Search the collector",
     "panel": "Open the detail panel on the record shown last, or close it",
+    "panelExpand": "Spread the open panel over the window, or give it its side back",
     "menu": "Move to the left-hand menu",
     "assistant": "Open the assistant over the page, or fold it",
     "menuMove": "In the menu: move between entries, Enter opens",
@@ -214,7 +218,8 @@
       "hw_obs_warn_date": "Hardware obsolescence warning",
       "hw_obs_alert_date": "Hardware obsolescence alert",
       "os_obs_warn_date": "OS obsolescence warning",
-      "os_obs_alert_date": "OS obsolescence alert"
+      "os_obs_alert_date": "OS obsolescence alert",
+      "bmc_health": "Hardware health"
     },
     "detail": {
       "title": "Node details",
@@ -262,8 +267,10 @@
         "checks": "Values against their thresholds",
         "compliance": "Modules checked and fixed",
         "logs": "Collector log of the node",
-        "topology": "Its services, their nodes, and where they are"
-      }
+        "topology": "Its services, their nodes, and where they are",
+        "bmc": "Events logged by the BMC of the node (IML, SEL)"
+      },
+      "bmc": "BMC"
     },
     "actions": {
       "open": "Actions",
@@ -428,8 +435,8 @@
         "drain": "Freeze the node and stop every instance it hosts.",
         "updatepkg": "Update the OpenSVC agent of the node from its repository.",
         "scanscsi": "Look for new disks on the SCSI buses.",
-        "schedule_reboot": "The node reboots at its next reboot schedule.",
-        "unschedule_reboot": "The scheduled reboot does not happen.",
+        "schedule_reboot": "The node reboots at its next reboot schedule. v2 agent only: an om3 node refuses it.",
+        "unschedule_reboot": "The scheduled reboot does not happen. v2 agent only: an om3 node refuses it.",
         "reboot": "Reboot the node now: the instances it hosts stop.",
         "shutdown": "Power the node off: the instances it hosts stop."
       }
@@ -935,6 +942,17 @@
       "hiddenTitle": "Hidden for lack of width: {{columns}}. Click to show every column anyway: narrower, wrapped, or scrolling sideways.",
       "hiddenMark": "(too narrow)",
       "enable": "Fit the columns to the width"
+    },
+    "mobile": {
+      "sheet": "Filters and sort",
+      "close": "Close",
+      "sort": "Sort",
+      "sortBy": "Sort by",
+      "noSort": "Default order",
+      "ascending": "Ascending",
+      "descending": "Descending",
+      "selection": "Selection",
+      "selectPage": "Select all"
     }
   },
   "detail": {
@@ -961,7 +979,10 @@
     "outsidePattern": "does not match the pattern",
     "outsidePatternHint": "This value does not match the pattern {{pattern}} set for this attribute. It stays as it is; changing it means typing a value that matches.",
     "patternHint": "The value must match the pattern {{pattern}}, as a whole.",
-    "patternMismatch": "{{field}}: the value must match the pattern {{pattern}}, as a whole."
+    "patternMismatch": "{{field}}: the value must match the pattern {{pattern}}, as a whole.",
+    "hideEmpty": "Hide the empty fields",
+    "showEmpty_one": "Show the {{count}} empty field",
+    "showEmpty_other": "Show the {{count}} empty fields"
   },
   "services": {
     "title": "Services",
@@ -2001,14 +2022,6 @@
       "editHint": "Hover a field to change it. The email is also your sign-in name: you sign in with the new one from now on.",
       "managedHint": "Your name and email come from your identity provider: change them there. The collector takes them again at each sign-in."
     },
-    "panelSide": {
-      "title": "Detail panels",
-      "options": {
-        "right": "On the right",
-        "left": "On the left"
-      },
-      "hint": "The edge of the window the detail panels open against. The button in the header of a panel switches it too."
-    },
     "language": {
       "title": "Language",
       "system": "System ({{language}})",
@@ -2849,7 +2862,10 @@
       "failed": "completed with errors (code {{code}})",
       "running": "in progress ({{status}})",
       "noLog": "Nothing logged.",
-      "data": "Data returned"
+      "data": "Data returned",
+      "stop": "Stop the scripts",
+      "stopping": "Stopping…",
+      "nothingToStop": "No script of this request runs."
     },
     "empty": "No form is available to you.",
     "folderCount_one": "{{count}} form",
@@ -3630,7 +3646,42 @@
     "sectionModified_one": "{{count}} object with unsaved changes",
     "sectionModified_other": "{{count}} objects with unsaved changes",
     "publicTitle": "Public: listed on its own and attachable.",
-    "privateTitle": "Private: only reachable through the rulesets that include it."
+    "privateTitle": "Private: only reachable through the rulesets that include it.",
+    "try": {
+      "open": "Try on a node…",
+      "help": "Runs the object of the class on this value as the draft holds it, committed or not, on the node chosen: nothing is attached nor changed there. Apply the form to the draft first to try the value being edited.",
+      "node": "Node",
+      "chooseNode": "Choose a node",
+      "action": "Action",
+      "actions": {
+        "check": "Check",
+        "fixable": "Fixable"
+      },
+      "run": "Try",
+      "cancel": "Cancel",
+      "close": "Close",
+      "noValue": "The variable has no value to try yet.",
+      "phase": {
+        "queued": "queued",
+        "running": "running",
+        "cancelled": "cancelled",
+        "stopped": "stopped"
+      },
+      "phaseHelp": {
+        "queued": "Waiting for the node to take the action, a minute at most for an om3 node.",
+        "running": "The node runs the object.",
+        "cancelled": "The action was cancelled.",
+        "stopped": "No longer followed: the result will be in the action queue."
+      },
+      "verdict": {
+        "ok": "ok",
+        "nok": "nok",
+        "na": "n/a"
+      },
+      "exitCode": "Exit code {{code}}",
+      "timedOut": "No answer from the node after 5 minutes: the result will be in the action queue.",
+      "actionId": "action {{id}}"
+    }
   },
   "bookmarks": {
     "title": "Bookmarks",
@@ -3789,7 +3840,8 @@
       "delete": "Delete the rule",
       "deleteQuestion": "Delete the om3 grant rule of {{team}}? Its members lose these grants at their next token renewal.",
       "deleteConfirm": "Delete",
-      "deleting": "Deleting…"
+      "deleting": "Deleting…",
+      "edit": "Edit"
     }
   },
   "sysreportAccess": {
@@ -3810,7 +3862,9 @@
       "title": "Secure patterns",
       "intro": "Regular expressions (RE2 syntax) matched from the start of the file path: .*/etc/shadow marks that file on every node, /etc/ everything under /etc.",
       "empty": "No secure pattern: every file is sensitive.",
-      "deleteQuestion": "Delete the secure pattern {{pattern}}?"
+      "deleteQuestion": "Delete the secure pattern {{pattern}}?",
+      "new": "Add a secure pattern",
+      "one": "Secure pattern"
     },
     "allow": {
       "title": "Authorizations",
@@ -3818,7 +3872,9 @@
       "empty": "No authorization: only the managers and the node responsibles see the sensitive files.",
       "pickTeam": "Pick a team",
       "pickFilterset": "Pick a filterset",
-      "deleteQuestion": "Delete the authorization of {{team}} on {{filterset}} for {{pattern}}?"
+      "deleteQuestion": "Delete the authorization of {{team}} on {{filterset}} for {{pattern}}?",
+      "new": "Add an authorization",
+      "one": "Authorization"
     }
   },
   "schedulerTasks": {
@@ -3994,9 +4050,10 @@
       "noneOfKind": "Nothing of this kind opened recently."
     }
   },
-  "panelSide": {
-    "toLeft": "Move the panels to the left",
-    "toRight": "Move the panels to the right"
+  "panelExpand": {
+    "expand": "Spread the panel over the window",
+    "collapse": "Give the panel its side back",
+    "newTab": "Open in a new tab"
   },
   "panelHistory": {
     "sections": {
@@ -4245,6 +4302,16 @@
     }
   },
   "actionsMenu": {
+    "timeout": {
+      "label": "Time to take it",
+      "hint": "The action is cancelled if the agent of the node does not take it in that time: a node that is off does not run it when it comes back.",
+      "options": {
+        "default": "2 minutes (default)",
+        "5m": "5 minutes",
+        "15m": "15 minutes",
+        "1h": "1 hour"
+      }
+    },
     "dataActions": "Data actions",
     "more_one": "and 1 more",
     "more_other": "and {{count}} more",
@@ -4264,7 +4331,15 @@
     "dataDescriptions": {
       "delete": "Remove the selected items from the collector, for good."
     },
-    "topology": "Show the topology"
+    "topology": "Show the topology",
+    "mobile": {
+      "targets_one": "",
+      "targets_other": "{{count}} objects: ",
+      "runOn_one": "{{action}}",
+      "runOn_other": "{{action}} ({{count}})",
+      "queueHint": "The action is queued: the agent of each node takes it at its next poll.",
+      "follow": "Follow in the action queue"
+    }
   },
   "commonality": {
     "title": "Commonality of {{what}}",
@@ -4498,7 +4573,7 @@
     },
     "secrets": {
       "title": "Secrets stored apart from the files",
-      "intro": "The secrets of the form connectors and of the notification channels are encrypted with the master key of the safe, but stored in their own rows, not as files of the safe: they are listed here, never their values, with the key they depend on. After a new master key is made active, oc3 safe rewrap wraps them with it, as it does the files; an older key can be removed from the keys file once nothing depends on it any more.",
+      "intro": "The secrets of the form connectors, of the notification channels and of the BMC credentials profiles are encrypted with the master key of the safe, but stored in their own rows, not as files of the safe: they are listed here, never their values, with the key they depend on. After a new master key is made active, oc3 safe rewrap wraps them with it, as it does the files; an older key can be removed from the keys file once nothing depends on it any more.",
       "empty": "No secret stored apart from the files.",
       "stale_one": "{{count}} secret still depends on an older master key: run oc3 safe rewrap before removing it.",
       "stale_other": "{{count}} secrets still depend on an older master key: run oc3 safe rewrap before removing it.",
@@ -4510,7 +4585,8 @@
       },
       "kinds": {
         "form_connector": "Form connector",
-        "notification_channel": "Notification channel"
+        "notification_channel": "Notification channel",
+        "bmc_credential": "BMC credentials"
       },
       "keyActive": "active",
       "keyOld": "older key",
@@ -5400,35 +5476,27 @@
     "noMatch": "No line matches.",
     "showInContext": "Show this line among the others"
   },
-  "provisioning": {
-    "title": "Provisioning",
+  "onboarding": {
+    "title": "Onboarding",
     "new": "Declare a cluster",
-    "intro": "The clusters the collector provisions. Declare a cluster and its nodes, then issue a bootstrap token per node: provisioned with om node bootstrap, a node gets its collector credentials and the configuration of its cluster. The first one creates the cluster, the others are enrolled by a member of it. The collector holds no secret of the clusters.",
+    "intro": "The clusters the collector onboards nodes into. Declare a cluster and its nodes, then issue a bootstrap token per node: onboarded with om node bootstrap, a node gets its collector credentials and the configuration of its cluster. The first one creates the cluster, the others are enrolled by a member of it. The collector holds no secret of the clusters.",
     "empty": "No cluster declared yet.",
-    "defaultHeartbeats": "om3 default",
     "noSeed": "none yet: the first node bootstrapped creates the cluster",
     "reportingOf_one": "{{reporting}} reporting of {{count}} node",
     "reportingOf_other": "{{reporting}} reporting of {{count}} nodes",
     "pending_one": "1 pending",
     "pending_other": "{{count}} pending",
     "createTitle": "Declare a cluster",
-    "editTitle": "Provisioning of {{name}}",
+    "editTitle": "Onboarding of {{name}}",
     "createIntro": "Without id, a new cluster is declared: its first bootstrapped node creates it. With the id of a cluster reporting already, every node bootstrapped joins it.",
     "appHint": "The app of the nodes declared here, unless a node names its own.",
     "existingIdHint": "Optional: the cluster.id of a cluster reporting already.",
     "declare": "Declare",
     "declaring": "Declaring…",
     "configuration": "Configuration",
-    "configurationHint": "What the seed writes in the cluster configuration. The nodes bootstrapped already keep what they were given.",
+    "configurationHint": "The app given to the nodes bootstrapped from now on. The nodes bootstrapped already keep theirs.",
     "save": "Save",
     "saving": "Saving…",
-    "hbNone": "No heartbeat: the om3 defaults apply.",
-    "hbType": "Type",
-    "hbKeywords": "Keywords, one keyword=value per line",
-    "hbAdd": "Add a heartbeat",
-    "hbRemove": "Remove hb#{{n}}",
-    "hbHint": "Each heartbeat is a hb#<n> section of the cluster configuration: its type (unicast, multicast, disk, relay) and its keywords, one keyword=value per line, port=10000 for instance.",
-    "hbInvalid": "Invalid heartbeat {{line}}: expected keyword=value",
     "nodes": "Nodes",
     "noNode": "No node declared in this cluster yet.",
     "seedBadge": "seed",
@@ -5475,7 +5543,6 @@
     "fields": {
       "name": "Name",
       "app": "App",
-      "heartbeats": "Heartbeats",
       "seed": "Seed",
       "nodes": "Nodes",
       "enrollments": "Enrollments",
@@ -5574,7 +5641,8 @@
       "delete": "Delete the connector",
       "deleteQuestion": "Delete the connector {{name}}? The forms naming it will fail to call it.",
       "deleteConfirm": "Delete",
-      "deleting": "Deleting…"
+      "deleting": "Deleting…",
+      "edit": "Edit"
     },
     "test": {
       "title": "Test a call",
@@ -5810,6 +5878,72 @@
       "modulesetsFollow_other": "The {{count}} modulesets naming it will name it {{name}}: {{modulesets}}.",
       "messagePlaceholder": "rename {{from}} to {{to}}"
     }
+  },
+  "compClasses": {
+    "title": "Compliance classes",
+    "new": "New class",
+    "intro": "The compliance objects the om3 agents run, written in Lua: the builtin classes ship with the collector, the others are written here. A class is saved when it passes its tests, run on simulated hosts; it is then a commit of the modules repository, and om node compliance update brings it to the nodes. A builtin class is not changed: copy it under another name.",
+    "copy": "Copy as a new class",
+    "delete": "Delete",
+    "deleting": "Deleting…",
+    "deleteQuestion": "Delete the class {{name}}? The next archive no longer brings it: the modules running it fail.",
+    "builtin": "Builtin",
+    "custom": "Collector",
+    "yes": "Yes",
+    "no": "No",
+    "notShipped": "Not shipped to the nodes: {{reason}}",
+    "builtinHint": "Shipped with the collector, read only: copy it under another name to change it.",
+    "history_one": "History ({{count}} version)",
+    "history_other": "History ({{count}} versions)",
+    "reload": "Reload the class",
+    "test": "Run the tests",
+    "testing": "Testing…",
+    "create": "Create the class",
+    "save": "Save",
+    "saving": "Saving…",
+    "saveHint": "Saving runs the tests first: a class failing one is not saved.",
+    "fields": {
+      "name": "Name",
+      "builtin": "Origin",
+      "origin": "Origin",
+      "fixable": "Fixes",
+      "prefix": "Rules prefix",
+      "aliases": "Aliases",
+      "description": "Description",
+      "error": "Not shipped",
+      "changed": "Last change",
+      "changed_date": "Last change",
+      "changed_author": "Author",
+      "changed_subject": "Message",
+      "example": "Example rule",
+      "source": "Source",
+      "message": "Commit message"
+    },
+    "form": {
+      "title": "New compliance class",
+      "copyTitle": "Copy of the class {{name}}",
+      "badName": "A lowercase letter, then lowercase letters, digits and _ (64 at most).",
+      "nameHint": "The modules run it by this name; the class field of the source follows it.",
+      "sourceHint": "A Lua chunk returning the class table: class, prefix, check, fix and tests. The tests run on simulated hosts: files, command answers, the result wanted.",
+      "addMessage": "add the class {{name}}",
+      "updateMessage": "update the class {{name}}",
+      "copyOf": "copy of {{name}}",
+      "new": "new"
+    },
+    "report": {
+      "passed_one": "{{count}} test passed",
+      "passed_other": "{{count}} tests passed",
+      "failed_one": "{{count}} of {{total}} tests failed",
+      "failed_other": "{{count}} of {{total}} tests failed",
+      "refused": "The class is refused",
+      "stale": "(the source changed since)",
+      "noOutput": "No output.",
+      "show": "Show in the source"
+    },
+    "unsaved": "Changes are not saved: leave the page?",
+    "modified": "modified, not saved",
+    "readOnlyHint": "Read only: the CompManager privilege writes the classes.",
+    "editorHint": "Ctrl-S saves (tests first), Ctrl-F searches, Tab indents, Ctrl-Z undoes."
   },
   "quotas": {
     "title": "Disk quotas",
@@ -6091,7 +6225,8 @@
     "present": {
       "yes": "yes",
       "no": "no"
-    }
+    },
+    "edit": "Edit"
   },
   "reportAdmin": {
     "edit": "Edit",
@@ -6281,6 +6416,442 @@
       "monitor": "monitored",
       "standby": "standby",
       "encap": "encap"
+    }
+  },
+  "bmc": {
+    "title": "BMC",
+    "intro": "The management controllers of the servers (HPE iLO, Dell iDRAC…). The pollers read them by Redfish and the collector sets the hardware properties of their node from what they report, by the rules of each property. The first changes of a BMC wait for an operator to approve them; the next ones apply on their own.",
+    "disabled": "The BMC integration is off on this collector: set bmc.enable in its configuration to use it.",
+    "noPoller": "No poller declared yet: the BMC are not read until a poller is declared and assigned to them.",
+    "empty": "No BMC declared yet.",
+    "declareTitle": "Declare a BMC",
+    "detailTitle": "BMC",
+    "declareIntro": "The address of the management controller. Its first collect finds its node, the one node bearing its serial.",
+    "declare": "Declare",
+    "declaring": "Declaring…",
+    "save": "Save",
+    "saving": "Saving…",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleteQuestion": "Delete the BMC {{address}} and its inventory? The node properties stay as they are.",
+    "refresh": "Refresh",
+    "refreshAsked": "Refresh asked",
+    "apply": "Apply",
+    "applying": "Applying…",
+    "never": "never",
+    "noNode": "no node",
+    "noneChosen": "None",
+    "selectRow": "Select {{address}}",
+    "changes": "Changes to the node",
+    "changesIntro": "What the last inventory would change on the node, by the rules.",
+    "pendingIntro": "These changes wait for an approval. Applying them also approves the next ones from this BMC.",
+    "inventory": "Last inventory",
+    "noInventory": "Not read yet.",
+    "insecureYes": "Accepted",
+    "insecureNo": "Checked",
+    "insecureHint": "Accept a certificate not signed by a known authority, as the self-signed certificates of most BMC.",
+    "addressHint": "Host name or address, optionally with a scheme and a port; https by default.",
+    "addressPlaceholder": "ilo-node1.example.com",
+    "tabs": {
+      "endpoints": "BMC",
+      "pollers": "Pollers",
+      "credentials": "Credentials",
+      "rules": "Rules",
+      "discovery": "Discovery",
+      "events": "Events"
+    },
+    "fields": {
+      "address": "Address",
+      "node": "Node",
+      "state": "State",
+      "last_collect": "Last collect",
+      "poller": "Poller",
+      "credentials": "Credentials",
+      "actions": "Actions",
+      "last_error": "Last error",
+      "insecure": "Self-signed certificate",
+      "created": "Declared",
+      "collected": "Read",
+      "host_name": "Host name",
+      "serials": "Serials",
+      "field": "Property",
+      "current": "Current value",
+      "bmcValue": "BMC value",
+      "health": "Health",
+      "last_health": "Health read",
+      "kind": "Kind",
+      "component": "Component"
+    },
+    "state": {
+      "new": "new",
+      "ok": "ok",
+      "pending": "pending",
+      "unreachable": "unreachable",
+      "auth_failed": "auth failed",
+      "error": "error",
+      "unmatched": "unmatched",
+      "mismatch": "mismatch",
+      "ambiguous": "ambiguous"
+    },
+    "stateHint": {
+      "new": "Not read yet.",
+      "ok": "Read, its changes applied.",
+      "pending": "Changes wait for an approval.",
+      "unreachable": "The poller could not reach it.",
+      "auth_failed": "The BMC refused the credentials.",
+      "error": "The read failed.",
+      "unmatched": "No node bears its serial yet: it is matched at a next collect, once the agent of the server reported it.",
+      "mismatch": "Its serial differs from the one of its node.",
+      "ambiguous": "Several nodes bear its serial: choose its node among the candidates."
+    },
+    "node": {
+      "title": "BMC",
+      "none": "No BMC known for this node.",
+      "associate": "Associate a BMC",
+      "openWeb": "Open the web interface of the BMC"
+    },
+    "bulk": {
+      "credentials": "Credentials profile…",
+      "noCredentials": "No credentials",
+      "poller": "Poller…",
+      "noPoller": "No poller",
+      "assign": "Assign",
+      "running": "Working…",
+      "done_one": "Done for the BMC.",
+      "done_other": "Done for the {{count}} BMC.",
+      "delete": "Delete",
+      "deleteQuestion_one": "Delete the {{count}} BMC selected, its inventory and its health?",
+      "deleteQuestion_other": "Delete the {{count}} BMC selected, their inventories and their health?",
+      "applyPending": "Apply the pending changes",
+      "selected_one": "{{count}} selected:",
+      "selected_other": "{{count}} selected:"
+    },
+    "pollers": {
+      "intro": "The oc3-bmc programs that read the BMC. Each signs in as its own collector user, which tells it apart: create a user per poller first.",
+      "new": "Declare a poller",
+      "empty": "No poller declared yet.",
+      "deleteQuestion": "Delete the poller {{name}}? Its BMC are left without poller.",
+      "userPlaceholder": "Type to search a user…",
+      "userHint": "The user the poller signs in as, one poller per user.",
+      "fields": {
+        "name": "Name",
+        "site": "Site",
+        "user": "User",
+        "version": "Version",
+        "last_seen": "Last seen"
+      },
+      "editTitle": "Poller {{name}}"
+    },
+    "credentials": {
+      "intro": "The accounts the pollers sign in to the BMC with. The collector seals the passwords and never shows them again.",
+      "new": "New profile",
+      "empty": "No credentials profile yet.",
+      "deleteQuestion": "Delete the credentials profile {{name}}? Its BMC are left without credentials.",
+      "passwordSet": "set",
+      "passwordNone": "none",
+      "passwordKeep": "Leave empty to keep the current password.",
+      "fields": {
+        "name": "Name",
+        "username": "User name",
+        "password": "Password",
+        "updated": "Updated"
+      },
+      "editTitle": "Credentials {{name}}"
+    },
+    "rules": {
+      "intro": "What a BMC may do with each node property:",
+      "ruleOf": "Rule of {{field}}",
+      "fields": {
+        "field": "Property",
+        "rule": "Rule",
+        "default": "Default"
+      }
+    },
+    "rule": {
+      "owned": "owned",
+      "fill": "fill",
+      "off": "off"
+    },
+    "ruleHint": {
+      "owned": "the BMC is the source of the property: it sets it whenever its value differs, and the agent no longer writes it.",
+      "fill": "the BMC sets the property only when the node has no value, the agent or an operator remaining its source.",
+      "off": "the BMC never sets the property."
+    },
+    "source": {
+      "agent": "agent",
+      "bmc": "BMC",
+      "user": "user",
+      "hint": {
+        "agent": "Written by the agent, {{date}}",
+        "bmc": "Written by a BMC, {{date}}",
+        "user": "Written by a user, {{date}}"
+      },
+      "hintDetail": {
+        "agent": "Written by the agent ({{detail}}), {{date}}",
+        "bmc": "Written by the BMC {{detail}}, {{date}}",
+        "user": "Written by {{detail}}, {{date}}"
+      }
+    },
+    "owned": {
+      "hint": "Set by the BMC {{address}}, which would set it back at its next collect: a Manager can change its rule to fill or off to edit it here."
+    },
+    "health": {
+      "OK": "OK",
+      "Warning": "Warning",
+      "Critical": "Critical",
+      "unknown": "not read"
+    },
+    "kind": {
+      "system": "system",
+      "processor": "processor",
+      "memory": "memory",
+      "storage": "storage",
+      "storage_controller": "storage controller",
+      "drive": "drive",
+      "chassis": "chassis",
+      "power_supply": "power supply",
+      "fan": "fan",
+      "temperature": "temperature"
+    },
+    "healthTitle": "Health of the components",
+    "healthNotRead": "The health of the components is not read yet.",
+    "healthReadAt": "Worst health of the components, read {{date}}",
+    "healthAllOk_one": "The component is OK.",
+    "healthAllOk_other": "All {{count}} components are OK.",
+    "healthShowAll_one": "The component ({{count}})",
+    "healthShowAll_other": "All the components ({{count}})",
+    "declareOne": "One BMC",
+    "declareSeveral": "Several",
+    "several": {
+      "intro": "The addresses of the BMC, one or more a line, separated by spaces, commas or semicolons. Their nodes are found by their serials at their first collect. The credentials, the poller and the certificate setting below apply to all.",
+      "list": "BMC",
+      "hint": "Empty lines and lines starting with # are skipped, an address listed twice is declared once.",
+      "placeholder": "ilo-pa1-db01.mgmt.example.com\n10.10.0.21, 10.10.0.22",
+      "declare_one": "Declare {{count}} BMC",
+      "declare_other": "Declare {{count}} BMC",
+      "done_one": "{{count}} BMC declared",
+      "done_other": "{{count}} BMC declared"
+    },
+    "rematch": "Match again",
+    "rematchHint": "Detach the BMC from its node, and find it again by its serial at an immediate collect.",
+    "candidates": {
+      "title": "Candidate nodes",
+      "intro": "The nodes bearing a serial of the BMC. Its node is chosen by its id: the names of nodes are not unique.",
+      "introAmbiguous": "Several nodes bear a serial of the BMC: choose its node, by its id, the names of nodes not being unique.",
+      "introMismatch": "The BMC reports a serial its node does not bear: the nodes bearing it.",
+      "none": "No node you see bears a serial of the BMC.",
+      "node": "Node",
+      "app": "App",
+      "serial": "Serial",
+      "model": "Model",
+      "choose": "Choose"
+    },
+    "unattached_one": "{{count}} BMC is of no node: no node bears its serial, or several do.",
+    "unattached_other": "{{count}} BMC are of no node: no node bears their serial, or several do.",
+    "unattachedShow": "Show them",
+    "discovery": {
+      "intro": "Ranges of addresses a poller probes for HPE and Dell BMC, by their Redfish service root, without credentials: those found and not declared yet are declared with the credentials, the poller and the certificate setting of the discovery, and their nodes found by their serials. {{max}} addresses at most a discovery.",
+      "new": "New discovery",
+      "empty": "No discovery.",
+      "noPoller": "no poller",
+      "runAsked": "run asked",
+      "run": "Run now",
+      "create": "Create and run",
+      "result": "{{probed}} probed, {{found}} found, {{declared}} declared",
+      "deleteQuestion": "Delete the discovery of {{addresses}}? The BMC it declared are kept.",
+      "addressesHint": "Addresses, CIDR networks and intervals, separated by commas: {{max}} addresses at most.",
+      "every": {
+        "0": "On request",
+        "86400": "Every day",
+        "604800": "Every week"
+      },
+      "everyHours_one": "Every hour",
+      "everyHours_other": "Every {{count}} hours",
+      "fields": {
+        "addresses": "Addresses",
+        "poller": "Poller",
+        "credentials": "Credentials",
+        "every": "Runs",
+        "last_run": "Last run",
+        "result": "Result",
+        "scheme": "Scheme",
+        "port": "Port"
+      },
+      "editTitle": "Discovery of {{name}}"
+    },
+    "createNode": {
+      "title": "Create its node",
+      "intro": "No node bears the serial of this BMC: the server has no agent, or it did not report yet. Create the node of a server without agent: a new node of the name and app given, whatever the other nodes of that name; its properties come from the BMC once approved.",
+      "open": "Create the node",
+      "nodename": "Name",
+      "app": "App",
+      "create": "Create"
+    },
+    "list": {
+      "address": "Address",
+      "nodename": "Node",
+      "app": "App",
+      "state": "State",
+      "health": "Health",
+      "last_collect": "Last collect",
+      "last_health": "Health read",
+      "poller_name": "Poller",
+      "credential_name": "Credentials",
+      "insecure": "Self-signed certificate",
+      "approved": "Approved",
+      "last_error": "Last error",
+      "refresh_requested": "Refresh asked",
+      "created_by": "Declared by",
+      "created": "Declared",
+      "updated": "Updated",
+      "id": "Id",
+      "node_id": "Node id"
+    },
+    "events": {
+      "intro": "The entries of the logs of events of the servers: the Integrated Management Log (IML) of the HPE iLO, the System Event Log (SEL) of the Dell iDRAC. The pollers read them at the events interval; they are kept 365 days by default.",
+      "title": "Events",
+      "repaired": "repaired",
+      "recent": "Latest events",
+      "all": "All the events",
+      "none": "No event read.",
+      "recentCaption_one": "The latest event",
+      "recentCaption_other": "The {{count}} latest events",
+      "logs": {
+        "iml": "IML",
+        "sel": "SEL"
+      },
+      "fields": {
+        "created": "Date",
+        "severity": "Severity",
+        "nodename": "Node",
+        "app": "App",
+        "address": "BMC",
+        "log": "Log",
+        "sensor": "Sensor",
+        "message": "Message",
+        "message_id": "Message id",
+        "entry_id": "Entry",
+        "repaired": "Repaired",
+        "collected": "Read",
+        "id": "Id",
+        "node_id": "Node id",
+        "endpoint_id": "BMC id"
+      },
+      "one": "Event",
+      "search": "Search an event",
+      "count_one": "{{count}} event",
+      "count_other": "{{count}} events",
+      "matching_one": "{{count}} of {{total}} event",
+      "matching_other": "{{count}} of {{total}} events",
+      "nodeEmpty": "No event read from the BMC of this node.",
+      "noMatch": "No event matches the search.",
+      "latest": "The latest {{count}} of {{total}} events."
+    }
+  },
+  "mobile": {
+    "tabs": {
+      "label": "Main destinations",
+      "home": "Alerts",
+      "nodes": "Nodes",
+      "services": "Services",
+      "requests": "Requests",
+      "more": "More"
+    },
+    "openMenu": "Open the menu",
+    "closeMenu": "Close the menu",
+    "back": "Back",
+    "close": "Close",
+    "more": "More"
+  },
+  "formScripts": {
+    "title": "Form scripts",
+    "new": "New script",
+    "intro": "The scripts the script outputs of the forms run, in the form runners of the collector, never in its server. A Manager writes them, each change a commit of the catalog; a form output names one as Script, maybe at a revision (name@revision). They run with an environment of their own and are killed past their timeout.",
+    "fields": {
+      "name": "Name",
+      "runtime": "Runtime",
+      "timeout": "Timeout",
+      "description": "Description",
+      "content": "Content",
+      "message": "Commit message",
+      "changed_date": "Changed",
+      "changed_author": "Changed by",
+      "changed_subject": "Last change"
+    },
+    "form": {
+      "new": "new script",
+      "badName": "A name is a lowercase letter, then lowercase letters, digits, _ or -, 64 at most.",
+      "badTimeout": "A timeout is a duration, as 30s, 2m or 1m30s, or empty for the limit of the collector.",
+      "timeoutPlaceholder": "the limit of the collector",
+      "notText": "The content is binary: its runtime is binary.",
+      "runtimeHint": "sh, bash and python3 run the script by the interpreter of the form runner; binary runs it itself, a static executable. The timeout is at most server.forms.script_timeout.",
+      "addMessage": "add {{name}}",
+      "updateMessage": "change {{name}}"
+    },
+    "save": "Save",
+    "saving": "Saving…",
+    "create": "Add to the catalog",
+    "delete": "Remove",
+    "deleting": "Removing…",
+    "deleteQuestion": "Remove the script {{name}} from the catalog? A script a form output runs is not removed; the history keeps it.",
+    "modified": "modified",
+    "unsaved": "The changes of the script are not saved. Leave the page?",
+    "reload": "Reload the script",
+    "upload": "Replace by a file:",
+    "editorHint": "Ctrl-S saves. The input, as json, is on stdin (data, output_id, results...), the data, the output id and the results of the outputs before it also the arguments. A json written on the file descriptor 3 is the data the output returns.",
+    "readOnlyHint": "Read only: the Managers write the scripts.",
+    "binary": {
+      "none": "No content: upload the executable.",
+      "size": "A binary of {{size}} bytes.",
+      "hint": "A binary is not shown: replace it by uploading a file.",
+      "upload": "Replace by uploading a file:"
+    },
+    "atRevision": "The script as it was at revision {{revision}}, read only.",
+    "isCurrent": "It is the current version.",
+    "backToCurrent": "Back to the current version",
+    "restore": "Restore this version",
+    "restoring": "Restoring…",
+    "restoreQuestion": "Restore {{name}} as it was at {{revision}}? A new commit; the history keeps every version.",
+    "history_one": "History, {{count}} change",
+    "history_other": "History, {{count}} changes",
+    "current": "current version",
+    "view": "View this version",
+    "viewOrRestore": "View or restore this version",
+    "usage": {
+      "title": "Run by",
+      "none": "No form output runs this script.",
+      "pinned": "at revision {{revision}}"
+    },
+    "import": {
+      "open": "Import from Path outputs",
+      "title": "Import the scripts of the Path outputs",
+      "intro": "The outputs running a script by Path, as the historical collector did: each script of an allowed directory becomes a script of the catalog, its runtime read from its first line, and the outputs name it as Script. Check first: nothing changes until it is applied.",
+      "check": "Check",
+      "checking": "Checking…",
+      "apply": "Import",
+      "applying": "Importing…",
+      "close": "Close",
+      "dryRunDone": "What the import would do:",
+      "done": "Imported.",
+      "nothing": "No output runs a script by Path.",
+      "scripts": "Scripts",
+      "outputs": "Outputs",
+      "errors": "Outputs left",
+      "existing": "already in the catalog"
+    },
+    "grants": {
+      "title": "Grants",
+      "hosts": "Hosts it may reach, one a line",
+      "networks": "Private networks they may resolve to",
+      "connectors": "Form connectors, their url and secrets",
+      "api": "A token of the submitter for the collector API",
+      "badHosts": "Not a host: {{hosts}}. A name, name:port or *.domain.",
+      "hint": "A form runner lets the script reach these hosts only, through its egress proxy (HTTPS_PROXY), 80 and 443 without a port, the hosts of the connectors and of the API added. The secrets of the connectors are in the json file $OC3_FORM_SECRETS; the token is $OC3_API_TOKEN, for $OC3_API_URL, valid while the script runs."
+    },
+    "runners": {
+      "none": "no form runner alive: the script outputs fail",
+      "runner": "{{slots}} slots, {{runtimes}}",
+      "title": "Form runners"
     }
   }
 }

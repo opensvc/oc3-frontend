@@ -50,6 +50,11 @@ export interface ListSearch {
   /** Position in `peek` of the record on display; the last one when absent. */
   peekat?: number;
   /**
+   * 1 when the side panels are spread over the whole window: a reload, a link and
+   * a new tab open them so (`slide-over-expand.ts`).
+   */
+  full?: number;
+  /**
    * Column filters, one key per filtered prop: `f.nodename=~^dev`. Flat keys rather
    * than one object, which the router would serialise as JSON.
    */
@@ -117,6 +122,8 @@ export function parseListSearch(raw: Record<string, unknown>): ListSearch {
     peektab: toNonEmptyString(raw.peektab),
     diff: toNonEmptyString(raw.diff),
     peekat: toPositiveInt(raw.peekat),
+    // The side panels spread over the window (`slide-over-expand.ts`).
+    full: raw.full === 1 || raw.full === "1" ? 1 : undefined,
   };
 }
 

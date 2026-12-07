@@ -31,6 +31,7 @@ import {
   type DesignerGroup,
 } from "./use-designer-data";
 import { useCompModules, type CompModule } from "@/features/comp-modules/comp-modules-api";
+import { useDesignerOpenPref } from "@/lib/user-prefs";
 
 type QuickFilter = "modified" | "contextual" | "private" | "unused";
 
@@ -189,19 +190,27 @@ export function Navigator({
 }
 
 /**
- * Whether a section of the list is open: collapsed by default, opened when a
- * filter starts narrowing the list and collapsed again when it stops, the user's
- * own toggles holding in between.
+ * Whether a section of the list is open: as the user left it, kept with the
+ * account (collapsed until opened once); opened while a filter narrows the list,
+ * so that what matches shows, the toggles made then holding until it stops,
+ * without changing what is kept.
  */
-function useSectionOpen(filtering: boolean): [boolean, (open: boolean) => void] {
-  const [open, setOpen] = useState(filtering);
+function useSectionOpen(key: string, filtering: boolean): [boolean, (open: boolean) => void] {
+  const pref = useDesignerOpenPref();
+  const [filterOpen, setFilterOpen] = useState(true);
   const [wasFiltering, setWasFiltering] = useState(filtering);
   if (filtering !== wasFiltering) {
     // Adjusted while rendering, as React recommends over an effect.
     setWasFiltering(filtering);
-    setOpen(filtering);
+    setFilterOpen(true);
   }
-  return [open, setOpen];
+  if (filtering) return [filterOpen, setFilterOpen];
+  return [
+    pref.isOpen(key),
+    (open) => {
+      pref.setOpen(key, open);
+    },
+  ];
 }
 
 /** Moves the focus between the items of a list with the arrow keys. */
@@ -235,7 +244,7 @@ function NavSection({
   const { t } = useTranslation();
   const designer = useDesigner();
   const select = useContext(SelectContext);
-  const [open, setOpen] = useSectionOpen(filtering);
+  const [open, setOpen] = useSectionOpen(kind, filtering);
   const [adding, setAdding] = useState(false);
   const title = t(kind === "ruleset" ? "designer.rulesets" : "designer.modulesets");
   // The section holds pending changes, whatever the filter shows of it.
@@ -454,7 +463,7 @@ function FiltersetSection({
   selected: Selection | null;
 }) {
   const { t } = useTranslation();
-  const [open, setOpen] = useSectionOpen(filtering);
+  const [open, setOpen] = useSectionOpen("filterset", filtering);
   return (
     <section>
       <div className="sticky top-0 z-10 flex items-center gap-1 bg-surface py-1">
@@ -536,7 +545,7 @@ function GroupSection({
   selected: Selection | null;
 }) {
   const { t } = useTranslation();
-  const [open, setOpen] = useSectionOpen(filtering);
+  const [open, setOpen] = useSectionOpen("group", filtering);
   return (
     <section>
       <div className="sticky top-0 z-10 flex items-center gap-1 bg-surface py-1">
@@ -623,7 +632,7 @@ function ModuleSection({
   selected: Selection | null;
 }) {
   const { t } = useTranslation();
-  const [open, setOpen] = useSectionOpen(filtering);
+  const [open, setOpen] = useSectionOpen("module", filtering);
   return (
     <section>
       <div className="sticky top-0 z-10 flex items-center gap-1 bg-surface py-1">

@@ -80,7 +80,11 @@ const COLUMNS: ListColumn<SaveRow>[] = SAVE_PROPS.map((prop) => ({
           {row.svcname}
         </CrossLink>
       );
-    if (prop === "save_size") return formatSizeBytes(row.save_size, locale) || "0";
+    // A size never reported (null) stays empty; a real 0 reads "0".
+    if (prop === "save_size")
+      return typeof row.save_size === "number"
+        ? formatSizeBytes(row.save_size, locale) || "0"
+        : null;
     if (DATE_PROPS.has(prop) && typeof value === "string") return <DateTime value={value} />;
     return value;
   },

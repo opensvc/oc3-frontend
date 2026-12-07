@@ -117,6 +117,12 @@ const TABLE_KEYS: Record<string, readonly string[]> = {
   checks_settings: ["checks", "check"],
   checks_defaults: ["check-defaults", "check-default"],
   gen_filterset_check_threshold: ["check-contextual", "check-contextual-one"],
+  // The BMC page, and the BMC section of the node panel, under the node.
+  bmc_endpoints: ["bmc", "node"],
+  node_bmc: ["bmc", "node"],
+  bmc_pollers: ["bmc"],
+  bmc_credentials: ["bmc"],
+  bmc_field_rules: ["bmc"],
 };
 
 /** Events are gathered this long before the queries are refreshed. */

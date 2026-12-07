@@ -5,7 +5,7 @@ type UserRow = components["schemas"]["UserRow"];
 
 const text = (prop: keyof UserRow) => (row: UserRow) => {
   const value = row[prop];
-  return value === undefined ? undefined : String(value);
+  return value === undefined || value === null ? undefined : String(value);
 };
 
 const field = (prop: keyof UserRow) => ({ prop, format: text(prop) });

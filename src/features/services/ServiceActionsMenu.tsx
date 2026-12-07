@@ -43,6 +43,7 @@ const SERVICE_ACTIONS: readonly ActionEntry[] = [
 export function ServiceActionsMenu({
   services,
   onDeleted,
+  suggest,
   onCompare,
   onTopology,
 }: {
@@ -52,6 +53,8 @@ export function ServiceActionsMenu({
   /** Opens the topology of the selection, see ActionsMenu. */
   onTopology?: () => void;
   onDeleted?: (ids: string[]) => void;
+  /** The action offered beside the menu on a phone, see ActionsMenu. */
+  suggest?: string;
 }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -87,6 +90,7 @@ export function ServiceActionsMenu({
   ];
   return (
     <ActionsMenu
+      suggest={suggest}
       targets={services}
       actions={SERVICE_ACTIONS}
       dataActions={dataActions}

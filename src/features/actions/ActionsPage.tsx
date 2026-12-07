@@ -72,6 +72,8 @@ const LONG_PROPS = new Set(["stdout", "stderr"]);
 function statusState(row: ActionRow): "up" | "warn" | "down" | "unknown" {
   if (isPending(row.status)) return "warn";
   if (row.status === "C") return "unknown";
+  // No return code (null) says nothing of the outcome.
+  if (row.ret === "") return "unknown";
   return row.ret === "0" ? "up" : "down";
 }
 

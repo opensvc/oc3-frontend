@@ -10,7 +10,7 @@ import { Sidebar } from "./Sidebar";
 import { useAppTop } from "./app-top";
 import { PeekPanel } from "./PeekPanel";
 import { PanelAnchor } from "./PanelAnchor";
-import { PanelSideProvider } from "./PanelSideProvider";
+import { PanelExpandUrl } from "./PanelExpandUrl";
 import { SessionExpiredBanner, SessionProbe } from "./SessionState";
 import { ShortcutsHelp } from "./ShortcutsHelp";
 import { useShortcut } from "@/lib/shortcuts";
@@ -18,10 +18,11 @@ import { ActionQueueLink } from "@/features/actions/ActionQueueLink";
 import { UserMenu } from "./UserMenu";
 import { ImpersonationBanner } from "./ImpersonationBanner";
 import { NoticeRegion } from "@/components/ui/NoticeRegion";
-import { usePanelSide } from "@/components/ui/panel-side";
 import { LiveIndicator } from "./LiveIndicator";
 import { SessionFilter } from "./SessionFilter";
-import { SidebarIcon } from "@/components/ui/icons";
+import { MenuIcon, SidebarIcon } from "@/components/ui/icons";
+import { useNarrow } from "@/lib/use-narrow";
+import { MobileTabBar } from "./MobileTabBar";
 import { useAppearance, useNavViewPref } from "@/lib/user-prefs";
 import { BookmarksBar } from "./BookmarksBar";
 import { BookmarksProvider } from "./BookmarksProvider";
@@ -58,6 +59,16 @@ export function AppShell() {
   const user = useEffectiveUser();
   const { pathname } = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(readSidebarOpen);
+  // A phone: the menu in a drawer over the page, closed by default and at each
+  // page reached, a tab bar at the foot; the column of the menu otherwise.
+  const narrow = useNarrow();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerPath, setDrawerPath] = useState(pathname);
+  if (pathname !== drawerPath) {
+    // Adjusted while rendering, as React recommends over an effect.
+    setDrawerPath(pathname);
+    setDrawerOpen(false);
+  }
   const [topEl, setTopEl] = useState<HTMLDivElement | null>(null);
   useAppTop(topEl);
 
@@ -77,7 +88,8 @@ export function AppShell() {
   // the name of a view; the arrows go on to the entries. It unfolds the menu first when it
   // is folded: the focus waits for it to leave `inert`.
   useShortcut("n", () => {
-    if (!sidebarOpen) toggleSidebar();
+    if (narrow) setDrawerOpen(true);
+    else if (!sidebarOpen) toggleSidebar();
     window.requestAnimationFrame(() => {
       const menu = document.getElementById("app-sidebar");
       const field = menu?.querySelector<HTMLInputElement>('input[type="search"]');
@@ -94,7 +106,8 @@ export function AppShell() {
   // first when it is folded, so that the switch shows.
   const navView = useNavViewPref();
   useShortcut("v", () => {
-    if (!sidebarOpen) toggleSidebar();
+    if (narrow) setDrawerOpen(true);
+    else if (!sidebarOpen) toggleSidebar();
     navView.setView(navView.view === "operator" ? "admin" : "operator");
     return true;
   });
@@ -127,7 +140,8 @@ export function AppShell() {
 
   return (
     <BookmarksProvider>
-      <PanelSideProvider>
+      <>
+        <PanelExpandUrl />
         <div className="grid min-h-dvh grid-rows-[auto_1fr_auto] bg-surface text-ink">
           <AccountAppearance />
           {/* The chat of the assistant, held for every page: a turn goes on while
@@ -136,30 +150,47 @@ export function AppShell() {
           <AssistantChatProvider identity={assistantKey} client={assistantClient}>
             {/* The top of the interface: the panels open below it (`useAppTop`). */}
             <div ref={setTopEl}>
-              <header className="flex h-11 items-center gap-4 border-b border-line bg-surface-raised px-3">
-                <button
-                  type="button"
-                  onClick={toggleSidebar}
-                  aria-expanded={sidebarOpen}
-                  aria-controls="app-sidebar"
-                  title={`${sidebarOpen ? t("nav.hideMenu") : t("nav.showMenu")}\n${t("nav.menuShortcut")}`}
-                  className="flex h-7 w-7 items-center justify-center rounded-(--radius-control) text-ink-muted hover:bg-surface-sunken hover:text-ink"
-                >
-                  <SidebarIcon open={sidebarOpen} className="h-4.5 w-4.5" />
-                  <span className="sr-only">
-                    {sidebarOpen ? t("nav.hideMenu") : t("nav.showMenu")}
-                  </span>
-                </button>
+              <header className="flex h-11 items-center gap-2 border-b border-line bg-surface-raised px-2 md:gap-4 md:px-3">
+                {narrow ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDrawerOpen(true);
+                    }}
+                    aria-expanded={drawerOpen}
+                    aria-controls="app-drawer"
+                    className="flex h-9 w-9 items-center justify-center rounded-(--radius-control) text-ink-muted hover:bg-surface-sunken hover:text-ink"
+                  >
+                    <MenuIcon className="h-5 w-5" />
+                    <span className="sr-only">{t("mobile.openMenu")}</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={toggleSidebar}
+                    aria-expanded={sidebarOpen}
+                    aria-controls="app-sidebar"
+                    title={`${sidebarOpen ? t("nav.hideMenu") : t("nav.showMenu")}\n${t("nav.menuShortcut")}`}
+                    className="flex h-7 w-7 items-center justify-center rounded-(--radius-control) text-ink-muted hover:bg-surface-sunken hover:text-ink"
+                  >
+                    <SidebarIcon open={sidebarOpen} className="h-4.5 w-4.5" />
+                    <span className="sr-only">
+                      {sidebarOpen ? t("nav.hideMenu") : t("nav.showMenu")}
+                    </span>
+                  </button>
+                )}
 
                 <Link to="/" className="flex items-center gap-2 font-semibold tracking-tight">
                   {/* Decorative: the title that follows already names the link. */}
                   <img src={opensvcLogo} alt="" width={24} height={24} className="h-6 w-6" />
-                  OpenSVC Collector
+                  {/* The logo alone on a phone; the name stays for the screen readers. */}
+                  <span className="max-md:sr-only">OpenSVC Collector</span>
                 </Link>
 
-                <div className="ml-auto flex items-center gap-3">
-                  <SessionFilter />
-                  <ActionQueueLink />
+                <div className="ml-auto flex items-center gap-2 md:gap-3">
+                  {/* In the drawer on a phone, where the bar has no room for them. */}
+                  {!narrow && <SessionFilter />}
+                  {!narrow && <ActionQueueLink />}
                   <GlobalSearch />
                   <LiveIndicator />
                   {/* The dock of the assistant, over the page on display. */}
@@ -172,8 +203,11 @@ export function AppShell() {
               <NoticeRegion />
             </div>
 
-            <div className="grid min-h-0 grid-cols-[auto_1fr]">
-              <Sidebar open={sidebarOpen} />
+            <div
+              // Without the sidebar, the page takes the only column, whatever its width.
+              className={`grid min-h-0 ${narrow ? "grid-cols-1" : "grid-cols-[auto_1fr]"}`}
+            >
+              {!narrow && <Sidebar open={sidebarOpen} />}
               <MainArea>
                 <Outlet />
                 {/* Record of an object opened from a badge, whatever the view. */}
@@ -185,11 +219,27 @@ export function AppShell() {
             </div>
             {/* The chat over the page on display, opened from the top bar or the key a. */}
             <AssistantDock />
+            {narrow && drawerOpen && (
+              <MenuDrawer
+                onClose={() => {
+                  setDrawerOpen(false);
+                }}
+              />
+            )}
+            {narrow && (
+              <MobileTabBar
+                moreOpen={drawerOpen}
+                onMore={() => {
+                  setDrawerOpen((open) => !open);
+                }}
+              />
+            )}
           </AssistantChatProvider>
-          {/* The records the user bookmarked, at the foot of every view. */}
-          <BookmarksBar />
+          {/* The records the user bookmarked, at the foot of every view; on a phone,
+              the tab bar takes the foot. */}
+          {!narrow && <BookmarksBar />}
         </div>
-      </PanelSideProvider>
+      </>
     </BookmarksProvider>
   );
 }
@@ -204,12 +254,55 @@ function AccountAppearance() {
   return null;
 }
 
-/**
- * The area of the views. With the panels on the left, its gutter on that side is
- * as wide as the anchor that brings them back, which stands there (`PanelAnchor`)
- * without covering the start of the view.
- */
+/** The area of the views. */
 function MainArea({ children }: { children: ReactNode }) {
-  const { side } = usePanelSide();
-  return <main className={`min-w-0 p-4 ${side === "left" ? "pl-12" : ""}`}>{children}</main>;
+  // On a phone, the foot clears the tab bar and the home indicator.
+  return (
+    <main className="min-w-0 p-4 max-md:p-3 max-md:pb-[calc(4.5rem+env(safe-area-inset-bottom))]">
+      {children}
+    </main>
+  );
+}
+
+/**
+ * The menu of a phone, in a drawer over the page: the session filter and the
+ * action queue, which the top bar has no room for, over the entries. A tap
+ * beside it, Escape, or a page reached closes it.
+ */
+function MenuDrawer({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <div
+      id="app-drawer"
+      role="dialog"
+      aria-modal="true"
+      aria-label={t("nav.main")}
+      className="fixed inset-0 z-50 md:hidden"
+      onKeyDown={(event) => {
+        if (event.key === "Escape") {
+          event.stopPropagation();
+          onClose();
+        }
+      }}
+    >
+      <button
+        type="button"
+        aria-label={t("mobile.closeMenu")}
+        onClick={onClose}
+        className="absolute inset-0 h-full w-full bg-ink/30"
+      />
+      <div className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-surface-raised pt-[env(safe-area-inset-top)] shadow-xl">
+        <Sidebar
+          open
+          drawer
+          header={
+            <div className="mb-3 flex flex-col items-start gap-2 border-b border-line pb-3">
+              <SessionFilter />
+              <ActionQueueLink />
+            </div>
+          }
+        />
+      </div>
+    </div>
+  );
 }

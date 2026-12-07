@@ -1,5 +1,6 @@
 import {
   BellIcon,
+  BmcIcon,
   ClockIcon,
   BookIcon,
   AlertTriangleIcon,
@@ -79,6 +80,7 @@ export type ObjectKind =
   | "chart"
   | "moduleset"
   | "compModule"
+  | "compClass"
   | "ruleset"
   | "complianceStatus"
   | "check"
@@ -88,7 +90,8 @@ export type ObjectKind =
   | "om3Grant"
   | "sysreportAccess"
   | "schedulerTask"
-  | "provisioning"
+  | "onboarding"
+  | "bmc"
   | "fieldConstraint"
   | "compAttachment"
   | "formConnector"
@@ -168,6 +171,8 @@ const KINDS: Record<ObjectKind, { Icon: typeof ServerIcon; className: string }> 
   moduleset: { Icon: GearIcon, className: "text-icon-compliance" },
   // A terminal in the compliance crimson: the scripts the modulesets name.
   compModule: { Icon: TerminalIcon, className: "text-icon-compliance" },
+  // Code in the compliance crimson: the Lua classes the modules run as objects.
+  compClass: { Icon: CodeIcon, className: "text-icon-compliance" },
   // The cube of the historical collector (`rset16`), in its compliance crimson.
   ruleset: { Icon: CubeIcon, className: "text-icon-compliance" },
   // The check mark of the historical compliance status (`compstatus`), in its crimson.
@@ -190,8 +195,11 @@ const KINDS: Record<ObjectKind, { Icon: typeof ServerIcon; className: string }> 
   sysreportAccess: { Icon: FileLockIcon, className: "text-icon-node" },
   // The tasks of the scheduler, run by the period.
   schedulerTask: { Icon: ClockIcon, className: "text-icon-dashboard" },
-  // The clusters to provision: the honeycomb with a plus, in the tint of the nodes.
-  provisioning: { Icon: HoneycombPlusIcon, className: "text-icon-node" },
+  // The clusters to onboard nodes into: the honeycomb with a plus, in the tint of the nodes.
+  onboarding: { Icon: HoneycombPlusIcon, className: "text-icon-node" },
+  // The management controller of a server: a rack unit and its management port,
+  // in the tint of the nodes.
+  bmc: { Icon: BmcIcon, className: "text-icon-node" },
   // The values allowed for node attributes: the tint of the nodes they constrain.
   fieldConstraint: { Icon: ListChecksIcon, className: "text-icon-node" },
   // A link in the tint of compliance: modulesets and rulesets tied to their targets.

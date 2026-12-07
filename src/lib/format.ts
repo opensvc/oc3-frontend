@@ -10,8 +10,9 @@ import { dateTimeFormat } from "./date-format";
  * `mem_bytes` is 4096 on a node with 4 GiB, and `disk_size` is 40960 on a 40 GiB
  * disk.
  */
-export function formatSizeMiB(value: number | undefined, locale: string): string {
-  if (value === undefined || value <= 0) return "";
+export function formatSizeMiB(value: number | null | undefined, locale: string): string {
+  // Null is a size never reported: empty, as a 0 would be a size it never was.
+  if (value === undefined || value === null || !Number.isFinite(value) || value <= 0) return "";
   // Below the gibibyte, in mebibytes: 16 MiB shown as "0 GiB" would say nothing.
   if (value < 1024) return `${value.toLocaleString(locale, { maximumFractionDigits: 0 })} MiB`;
   const gib = value / 1024;
@@ -22,8 +23,8 @@ export function formatSizeMiB(value: number | undefined, locale: string): string
  * A size in bytes, as the backups count it (`save_size`): in KiB below the
  * mebibyte, then as `formatCapacityMiB`.
  */
-export function formatSizeBytes(value: number | undefined, locale: string): string {
-  if (value === undefined || value <= 0) return "";
+export function formatSizeBytes(value: number | null | undefined, locale: string): string {
+  if (value === undefined || value === null || !Number.isFinite(value) || value <= 0) return "";
   if (value < 1024) return `${value.toLocaleString(locale)} B`;
   if (value < 1024 * 1024)
     return `${(value / 1024).toLocaleString(locale, { maximumFractionDigits: 0 })} KiB`;
@@ -36,8 +37,9 @@ export function formatSizeBytes(value: number | undefined, locale: string): stri
  * A capacity of a storage array, in mebibytes as `formatSizeMiB`, but in
  * tebibytes from one: arrays and their quotas count in hundreds of them.
  */
-export function formatCapacityMiB(value: number | undefined, locale: string): string {
-  if (value === undefined || value < 1024 * 1024) return formatSizeMiB(value, locale);
+export function formatCapacityMiB(value: number | null | undefined, locale: string): string {
+  if (value === undefined || value === null || value < 1024 * 1024)
+    return formatSizeMiB(value, locale);
   const tib = value / (1024 * 1024);
   return `${tib.toLocaleString(locale, { maximumFractionDigits: tib < 100 ? 1 : 0 })} TiB`;
 }
@@ -124,8 +126,12 @@ export function formatRelativeInstant(
   return "";
 }
 
-/** A duration in seconds, in its two largest units: "3 d 4 h", "12 min", "15 s". */
-export function formatDuration(seconds: number, locale: string): string {
+/**
+ * A duration in seconds, in its two largest units: "3 d 4 h", "12 min", "15 s".
+ * Empty when there is none (null, a duration never measured), never "0 s".
+ */
+export function formatDuration(seconds: number | null | undefined, locale: string): string {
+  if (seconds === undefined || seconds === null || !Number.isFinite(seconds)) return "";
   const units: [number, Intl.NumberFormatOptions["unit"]][] = [
     [86400, "day"],
     [3600, "hour"],
@@ -147,7 +153,12 @@ export function formatDuration(seconds: number, locale: string): string {
   return parts.join(" ");
 }
 
-/** A percent, with up to two decimals, in the locale. */
-export function formatPercent(value: number, locale: string, digits = 2): string {
+/** A percent, with up to two decimals, in the locale; empty when there is none. */
+export function formatPercent(
+  value: number | null | undefined,
+  locale: string,
+  digits = 2,
+): string {
+  if (value === undefined || value === null || !Number.isFinite(value)) return "";
   return `${new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(value)} %`;
 }

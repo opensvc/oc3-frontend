@@ -54,7 +54,8 @@
     "designer": "Concepteur",
     "statReports": "Rapports",
     "clusters": "Clusters",
-    "provisioning": "Provisioning",
+    "onboarding": "Onboarding",
+    "bmc": "BMC",
     "resources": "Ressources",
     "serviceActions": "Actions",
     "filter": "Filtrer le menu",
@@ -75,7 +76,9 @@
     "orchestrations": "Workflows",
     "orchestrationRuns": "Exécutions",
     "formConnectors": "Connecteurs de formulaires",
+    "formScripts": "Scripts de formulaires",
     "compModules": "Modules",
+    "compClasses": "Classes",
     "quotas": "Quotas disques",
     "arrays": "Baies de stockage",
     "saves": "Sauvegardes",
@@ -91,6 +94,7 @@
     "or": "ou",
     "search": "Chercher dans le collector",
     "panel": "Ouvrir le panneau de détail sur la dernière fiche affichée, ou le fermer",
+    "panelExpand": "Étendre le panneau ouvert à toute la fenêtre, ou le remettre sur le côté",
     "menu": "Aller au menu de gauche",
     "assistant": "Ouvrir l'assistant par-dessus la page, ou le réduire",
     "menuMove": "Dans le menu : passer d'une entrée à l'autre, Entrée ouvre",
@@ -214,7 +218,8 @@
       "hw_obs_warn_date": "Avertissement d'obsolescence matérielle",
       "hw_obs_alert_date": "Alerte d'obsolescence matérielle",
       "os_obs_warn_date": "Avertissement d'obsolescence de l'OS",
-      "os_obs_alert_date": "Alerte d'obsolescence de l'OS"
+      "os_obs_alert_date": "Alerte d'obsolescence de l'OS",
+      "bmc_health": "Santé matérielle"
     },
     "detail": {
       "title": "Détail du nœud",
@@ -262,8 +267,10 @@
         "checks": "Valeurs face à leurs seuils",
         "compliance": "Modules vérifiés et corrigés",
         "logs": "Journal du collector pour le nœud",
-        "topology": "Ses services, leurs nœuds, et où ils se trouvent"
-      }
+        "topology": "Ses services, leurs nœuds, et où ils se trouvent",
+        "bmc": "Événements journalisés par la BMC du nœud (IML, SEL)"
+      },
+      "bmc": "BMC"
     },
     "actions": {
       "open": "Actions",
@@ -428,8 +435,8 @@
         "drain": "Geler le nœud et arrêter toutes les instances qu'il héberge.",
         "updatepkg": "Mettre à jour l'agent OpenSVC du nœud depuis son dépôt.",
         "scanscsi": "Rechercher de nouveaux disques sur les bus SCSI.",
-        "schedule_reboot": "Le nœud redémarre à sa prochaine plage de redémarrage.",
-        "unschedule_reboot": "Le redémarrage programmé n'a pas lieu.",
+        "schedule_reboot": "Le nœud redémarre à sa prochaine plage de redémarrage. Agent v2 seulement : un nœud om3 la refuse.",
+        "unschedule_reboot": "Le redémarrage programmé n'a pas lieu. Agent v2 seulement : un nœud om3 la refuse.",
         "reboot": "Redémarrer le nœud maintenant : les instances qu'il héberge s'arrêtent.",
         "shutdown": "Éteindre le nœud : les instances qu'il héberge s'arrêtent."
       }
@@ -935,6 +942,17 @@
       "hiddenTitle": "Masquées faute de largeur : {{columns}}. Cliquer pour afficher toutes les colonnes malgré tout : plus étroites, sur plusieurs lignes ou en défilant horizontalement.",
       "hiddenMark": "(trop étroit)",
       "enable": "Ajuster les colonnes à la largeur"
+    },
+    "mobile": {
+      "sheet": "Filtres et tri",
+      "close": "Fermer",
+      "sort": "Tri",
+      "sortBy": "Trier par",
+      "noSort": "Ordre par défaut",
+      "ascending": "Croissant",
+      "descending": "Décroissant",
+      "selection": "Sélection",
+      "selectPage": "Tout sélectionner"
     }
   },
   "detail": {
@@ -961,7 +979,10 @@
     "outsidePattern": "ne correspond pas au motif",
     "outsidePatternHint": "Cette valeur ne correspond pas au motif {{pattern}} fixé pour cet attribut. Elle reste telle quelle ; la changer demande de saisir une valeur qui y correspond.",
     "patternHint": "La valeur doit correspondre en entier au motif {{pattern}}.",
-    "patternMismatch": "{{field}} : la valeur doit correspondre en entier au motif {{pattern}}."
+    "patternMismatch": "{{field}} : la valeur doit correspondre en entier au motif {{pattern}}.",
+    "hideEmpty": "Masquer les champs vides",
+    "showEmpty_one": "Afficher le {{count}} champ vide",
+    "showEmpty_other": "Afficher les {{count}} champs vides"
   },
   "services": {
     "title": "Services",
@@ -2001,14 +2022,6 @@
       "editHint": "Survolez un champ pour le modifier. L'e-mail est aussi votre identifiant : vous vous connectez désormais avec le nouveau.",
       "managedHint": "Votre nom et votre e-mail viennent de votre fournisseur d'identité : changez-les là-bas. Le collector les reprend à chaque connexion."
     },
-    "panelSide": {
-      "title": "Panneaux de détail",
-      "options": {
-        "right": "À droite",
-        "left": "À gauche"
-      },
-      "hint": "Le bord de la fenêtre contre lequel s'ouvrent les panneaux de détail. Le bouton de l'en-tête d'un panneau le change aussi."
-    },
     "language": {
       "title": "Langue",
       "system": "Système ({{language}})",
@@ -2849,7 +2862,10 @@
       "failed": "terminée en erreur (code {{code}})",
       "running": "en cours ({{status}})",
       "noLog": "Rien de journalisé.",
-      "data": "Données renvoyées"
+      "data": "Données renvoyées",
+      "stop": "Arrêter les scripts",
+      "stopping": "Arrêt…",
+      "nothingToStop": "Aucun script de cette demande ne tourne."
     },
     "empty": "Aucun formulaire ne vous est proposé.",
     "folderCount_one": "{{count}} formulaire",
@@ -3630,7 +3646,42 @@
     "sectionModified_one": "{{count}} objet modifié, non enregistré",
     "sectionModified_other": "{{count}} objets modifiés, non enregistrés",
     "publicTitle": "Public : listé seul et attachable.",
-    "privateTitle": "Privé : accessible seulement par les rulesets qui l'incluent."
+    "privateTitle": "Privé : accessible seulement par les rulesets qui l'incluent.",
+    "try": {
+      "open": "Essayer sur un nœud…",
+      "help": "Exécute l'objet de la classe sur cette valeur telle que le brouillon la tient, validée ou non, sur le nœud choisi : rien n'y est attaché ni modifié. Appliquez d'abord le formulaire au brouillon pour essayer la valeur en cours d'édition.",
+      "node": "Nœud",
+      "chooseNode": "Choisir un nœud",
+      "action": "Action",
+      "actions": {
+        "check": "Vérification",
+        "fixable": "Corrigeable"
+      },
+      "run": "Essayer",
+      "cancel": "Annuler",
+      "close": "Fermer",
+      "noValue": "La variable n'a pas encore de valeur à essayer.",
+      "phase": {
+        "queued": "en file",
+        "running": "en cours",
+        "cancelled": "annulée",
+        "stopped": "arrêtée"
+      },
+      "phaseHelp": {
+        "queued": "En attente de la prise de l'action par le nœud, une minute au plus pour un nœud om3.",
+        "running": "Le nœud exécute l'objet.",
+        "cancelled": "L'action a été annulée.",
+        "stopped": "Plus suivie : le résultat sera dans la file d'actions."
+      },
+      "verdict": {
+        "ok": "ok",
+        "nok": "nok",
+        "na": "n/a"
+      },
+      "exitCode": "Code de sortie {{code}}",
+      "timedOut": "Pas de réponse du nœud après 5 minutes : le résultat sera dans la file d'actions.",
+      "actionId": "action {{id}}"
+    }
   },
   "bookmarks": {
     "title": "Signets",
@@ -3789,7 +3840,8 @@
       "delete": "Supprimer la règle",
       "deleteQuestion": "Supprimer la règle de droits om3 de {{team}} ? Ses membres perdent ces droits au prochain renouvellement de leur jeton.",
       "deleteConfirm": "Supprimer",
-      "deleting": "Suppression…"
+      "deleting": "Suppression…",
+      "edit": "Modifier"
     }
   },
   "sysreportAccess": {
@@ -3810,7 +3862,9 @@
       "title": "Motifs sécurisés",
       "intro": "Expressions régulières (syntaxe RE2) comparées depuis le début du chemin du fichier : .*/etc/shadow désigne ce fichier sur tous les nœuds, /etc/ tout ce qui est sous /etc.",
       "empty": "Aucun motif sécurisé : tous les fichiers sont sensibles.",
-      "deleteQuestion": "Supprimer le motif sécurisé {{pattern}} ?"
+      "deleteQuestion": "Supprimer le motif sécurisé {{pattern}} ?",
+      "new": "Ajouter un motif sécurisé",
+      "one": "Motif sécurisé"
     },
     "allow": {
       "title": "Autorisations",
@@ -3818,7 +3872,9 @@
       "empty": "Aucune autorisation : seuls les managers et les responsables des nœuds voient les fichiers sensibles.",
       "pickTeam": "Choisir une équipe",
       "pickFilterset": "Choisir un filterset",
-      "deleteQuestion": "Supprimer l'autorisation de {{team}} sur {{filterset}} pour {{pattern}} ?"
+      "deleteQuestion": "Supprimer l'autorisation de {{team}} sur {{filterset}} pour {{pattern}} ?",
+      "new": "Ajouter une autorisation",
+      "one": "Autorisation"
     }
   },
   "schedulerTasks": {
@@ -3994,9 +4050,10 @@
       "noneOfKind": "Rien de ce type ouvert récemment."
     }
   },
-  "panelSide": {
-    "toLeft": "Déplacer les panneaux à gauche",
-    "toRight": "Déplacer les panneaux à droite"
+  "panelExpand": {
+    "expand": "Étendre le panneau à toute la fenêtre",
+    "collapse": "Remettre le panneau sur le côté",
+    "newTab": "Ouvrir dans un nouvel onglet"
   },
   "panelHistory": {
     "sections": {
@@ -4245,6 +4302,16 @@
     }
   },
   "actionsMenu": {
+    "timeout": {
+      "label": "Délai de prise en charge",
+      "hint": "L'action est annulée si l'agent du nœud ne la prend pas dans ce délai : un nœud éteint ne l'exécute pas à son retour.",
+      "options": {
+        "default": "2 minutes (par défaut)",
+        "5m": "5 minutes",
+        "15m": "15 minutes",
+        "1h": "1 heure"
+      }
+    },
     "dataActions": "Actions sur les données",
     "more_one": "et 1 autre",
     "more_other": "et {{count}} autres",
@@ -4264,7 +4331,15 @@
     "dataDescriptions": {
       "delete": "Supprimer définitivement les éléments sélectionnés du collecteur."
     },
-    "topology": "Afficher la topologie"
+    "topology": "Afficher la topologie",
+    "mobile": {
+      "targets_one": "",
+      "targets_other": "{{count}} objets : ",
+      "runOn_one": "{{action}}",
+      "runOn_other": "{{action}} ({{count}})",
+      "queueHint": "L'action est mise en file : l'agent de chaque nœud la prend à son prochain passage.",
+      "follow": "Suivre dans la file d'actions"
+    }
   },
   "commonality": {
     "title": "Points communs de {{what}}",
@@ -4498,7 +4573,7 @@
     },
     "secrets": {
       "title": "Secrets stockés hors des fichiers",
-      "intro": "Les secrets des connecteurs de formulaires et des canaux de notification sont chiffrés avec la clé maître du safe, mais stockés dans leurs propres enregistrements, pas comme fichiers du safe : ils sont listés ici, jamais leurs valeurs, avec la clé dont ils dépendent. Après l'activation d'une nouvelle clé maître, oc3 safe rewrap les rechiffre avec elle, comme les fichiers ; une ancienne clé peut être retirée du fichier des clés quand plus rien n'en dépend.",
+      "intro": "Les secrets des connecteurs de formulaires, des canaux de notification et des profils de credentials BMC sont chiffrés avec la clé maître du safe, mais stockés dans leurs propres enregistrements, pas comme fichiers du safe : ils sont listés ici, jamais leurs valeurs, avec la clé dont ils dépendent. Après l'activation d'une nouvelle clé maître, oc3 safe rewrap les rechiffre avec elle, comme les fichiers ; une ancienne clé peut être retirée du fichier des clés quand plus rien n'en dépend.",
       "empty": "Aucun secret stocké hors des fichiers.",
       "stale_one": "{{count}} secret dépend encore d'une ancienne clé maître : lancer oc3 safe rewrap avant de la retirer.",
       "stale_other": "{{count}} secrets dépendent encore d'une ancienne clé maître : lancer oc3 safe rewrap avant de la retirer.",
@@ -4510,7 +4585,8 @@
       },
       "kinds": {
         "form_connector": "Connecteur de formulaire",
-        "notification_channel": "Canal de notification"
+        "notification_channel": "Canal de notification",
+        "bmc_credential": "Credentials BMC"
       },
       "keyActive": "active",
       "keyOld": "ancienne clé",
@@ -5400,35 +5476,27 @@
     "noMatch": "Aucune ligne ne correspond.",
     "showInContext": "Montrer cette ligne parmi les autres"
   },
-  "provisioning": {
-    "title": "Provisioning",
+  "onboarding": {
+    "title": "Onboarding",
     "new": "Déclarer un cluster",
-    "intro": "Les clusters que le collecteur provisionne. Déclarez un cluster et ses nœuds, puis émettez un jeton d'amorçage par nœud : provisionné avec om node bootstrap, un nœud reçoit ses identifiants collecteur et la configuration de son cluster. Le premier crée le cluster, les autres sont enrôlés par un de ses membres. Le collecteur ne détient aucun secret des clusters.",
+    "intro": "Les clusters dans lesquels le collecteur intègre des nœuds. Déclarez un cluster et ses nœuds, puis émettez un jeton d'amorçage par nœud : intégré avec om node bootstrap, un nœud reçoit ses identifiants collecteur et la configuration de son cluster. Le premier crée le cluster, les autres sont enrôlés par un de ses membres. Le collecteur ne détient aucun secret des clusters.",
     "empty": "Aucun cluster déclaré pour l'instant.",
-    "defaultHeartbeats": "défaut om3",
     "noSeed": "pas encore : le premier nœud amorcé crée le cluster",
     "reportingOf_one": "{{reporting}} remonte sur {{count}} nœud",
     "reportingOf_other": "{{reporting}} remontent sur {{count}} nœuds",
     "pending_one": "1 en attente",
     "pending_other": "{{count}} en attente",
     "createTitle": "Déclarer un cluster",
-    "editTitle": "Provisioning de {{name}}",
+    "editTitle": "Onboarding de {{name}}",
     "createIntro": "Sans id, un nouveau cluster est déclaré : son premier nœud amorcé le crée. Avec l'id d'un cluster qui remonte déjà, chaque nœud amorcé le rejoint.",
     "appHint": "L'app des nœuds déclarés ici, sauf si un nœud a la sienne.",
     "existingIdHint": "Facultatif : le cluster.id d'un cluster qui remonte déjà.",
     "declare": "Déclarer",
     "declaring": "Déclaration…",
     "configuration": "Configuration",
-    "configurationHint": "Ce que le seed écrit dans la configuration du cluster. Les nœuds déjà amorcés gardent ce qu'ils ont reçu.",
+    "configurationHint": "L'app donnée aux nœuds amorcés à partir de maintenant. Les nœuds déjà amorcés gardent la leur.",
     "save": "Enregistrer",
     "saving": "Enregistrement…",
-    "hbNone": "Aucun heartbeat : les valeurs par défaut d'om3 s'appliquent.",
-    "hbType": "Type",
-    "hbKeywords": "Mots-clés, un mot-clé=valeur par ligne",
-    "hbAdd": "Ajouter un heartbeat",
-    "hbRemove": "Retirer hb#{{n}}",
-    "hbHint": "Chaque heartbeat est une section hb#<n> de la configuration du cluster : son type (unicast, multicast, disk, relay) et ses mots-clés, un mot-clé=valeur par ligne, par exemple port=10000.",
-    "hbInvalid": "Heartbeat {{line}} invalide : mot-clé=valeur attendu",
     "nodes": "Nœuds",
     "noNode": "Aucun nœud déclaré dans ce cluster pour l'instant.",
     "seedBadge": "seed",
@@ -5475,7 +5543,6 @@
     "fields": {
       "name": "Nom",
       "app": "App",
-      "heartbeats": "Heartbeats",
       "seed": "Seed",
       "nodes": "Nœuds",
       "enrollments": "Enrôlements",
@@ -5574,7 +5641,8 @@
       "delete": "Supprimer le connecteur",
       "deleteQuestion": "Supprimer le connecteur {{name}} ? Les formulaires qui le désignent ne pourront plus l'appeler.",
       "deleteConfirm": "Supprimer",
-      "deleting": "Suppression…"
+      "deleting": "Suppression…",
+      "edit": "Modifier"
     },
     "test": {
       "title": "Tester un appel",
@@ -5810,6 +5878,72 @@
       "modulesetsFollow_other": "Les {{count}} modulesets qui le nomment le nommeront {{name}} : {{modulesets}}.",
       "messagePlaceholder": "rename {{from}} to {{to}}"
     }
+  },
+  "compClasses": {
+    "title": "Classes de conformité",
+    "new": "Nouvelle classe",
+    "intro": "Les objets de conformité que les agents om3 exécutent, écrits en Lua : les classes intégrées sont livrées avec le collector, les autres s'écrivent ici. Une classe est enregistrée si elle passe ses tests, exécutés sur des hôtes simulés ; elle devient alors un commit du dépôt des modules, et om node compliance update l'apporte aux nœuds. Une classe intégrée ne se modifie pas : la copier sous un autre nom.",
+    "copy": "Copier en nouvelle classe",
+    "delete": "Supprimer",
+    "deleting": "Suppression…",
+    "deleteQuestion": "Supprimer la classe {{name}} ? La prochaine archive ne l'apporte plus : les modules qui l'exécutent échouent.",
+    "builtin": "Intégrée",
+    "custom": "Collector",
+    "yes": "Oui",
+    "no": "Non",
+    "notShipped": "Non livrée aux nœuds : {{reason}}",
+    "builtinHint": "Livrée avec le collector, en lecture seule : la copier sous un autre nom pour la modifier.",
+    "history_one": "Historique ({{count}} version)",
+    "history_other": "Historique ({{count}} versions)",
+    "reload": "Recharger la classe",
+    "test": "Lancer les tests",
+    "testing": "Tests en cours…",
+    "create": "Créer la classe",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "saveHint": "L'enregistrement lance d'abord les tests : une classe qui en échoue un n'est pas enregistrée.",
+    "fields": {
+      "name": "Nom",
+      "builtin": "Origine",
+      "origin": "Origine",
+      "fixable": "Corrige",
+      "prefix": "Préfixe des règles",
+      "aliases": "Alias",
+      "description": "Description",
+      "error": "Non livrée",
+      "changed": "Dernier changement",
+      "changed_date": "Dernier changement",
+      "changed_author": "Auteur",
+      "changed_subject": "Message",
+      "example": "Exemple de règle",
+      "source": "Source",
+      "message": "Message du commit"
+    },
+    "form": {
+      "title": "Nouvelle classe de conformité",
+      "copyTitle": "Copie de la classe {{name}}",
+      "badName": "Une lettre minuscule, puis lettres minuscules, chiffres et _ (64 au plus).",
+      "nameHint": "Les modules l'exécutent sous ce nom ; le champ class de la source le suit.",
+      "sourceHint": "Un chunk Lua qui renvoie la table de la classe : class, prefix, check, fix et tests. Les tests s'exécutent sur des hôtes simulés : fichiers, réponses des commandes, résultat attendu.",
+      "addMessage": "add the class {{name}}",
+      "updateMessage": "update the class {{name}}",
+      "copyOf": "copie de {{name}}",
+      "new": "nouvelle"
+    },
+    "report": {
+      "passed_one": "{{count}} test réussi",
+      "passed_other": "{{count}} tests réussis",
+      "failed_one": "{{count}} test sur {{total}} en échec",
+      "failed_other": "{{count}} tests sur {{total}} en échec",
+      "refused": "La classe est refusée",
+      "stale": "(la source a changé depuis)",
+      "noOutput": "Aucune sortie.",
+      "show": "Voir dans la source"
+    },
+    "unsaved": "Des modifications ne sont pas enregistrées : quitter la page ?",
+    "modified": "modifiée, non enregistrée",
+    "readOnlyHint": "Lecture seule : le droit CompManager écrit les classes.",
+    "editorHint": "Ctrl-S enregistre (tests d'abord), Ctrl-F cherche, Tab indente, Ctrl-Z annule."
   },
   "quotas": {
     "title": "Quotas disques",
@@ -6091,7 +6225,8 @@
     "present": {
       "yes": "oui",
       "no": "non"
-    }
+    },
+    "edit": "Modifier"
   },
   "reportAdmin": {
     "edit": "Modifier",
@@ -6281,6 +6416,442 @@
       "monitor": "surveillée",
       "standby": "standby",
       "encap": "encap"
+    }
+  },
+  "bmc": {
+    "title": "BMC",
+    "intro": "Les contrôleurs de gestion des serveurs (HPE iLO, Dell iDRAC…). Les pollers les interrogent en Redfish et le collecteur renseigne les propriétés matérielles de leur nœud d'après ce qu'ils remontent, selon la règle de chaque propriété. Les premiers changements d'un BMC attendent l'approbation d'un opérateur ; les suivants s'appliquent d'eux-mêmes.",
+    "disabled": "L'intégration BMC est désactivée sur ce collecteur : activez bmc.enable dans sa configuration pour l'utiliser.",
+    "noPoller": "Aucun poller déclaré : les BMC ne seront pas interrogés tant qu'aucun poller n'est déclaré et affecté.",
+    "empty": "Aucun BMC déclaré pour l'instant.",
+    "declareTitle": "Déclarer un BMC",
+    "detailTitle": "BMC",
+    "declareIntro": "L'adresse du contrôleur de gestion. Sa première collecte trouve son nœud, le seul nœud portant son numéro de série.",
+    "declare": "Déclarer",
+    "declaring": "Déclaration…",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "deleteQuestion": "Supprimer le BMC {{address}} et son inventaire ? Les propriétés du nœud restent telles quelles.",
+    "refresh": "Rafraîchir",
+    "refreshAsked": "Rafraîchissement demandé",
+    "apply": "Appliquer",
+    "applying": "Application…",
+    "never": "jamais",
+    "noNode": "aucun nœud",
+    "noneChosen": "Aucun",
+    "selectRow": "Sélectionner {{address}}",
+    "changes": "Changements sur le nœud",
+    "changesIntro": "Ce que le dernier inventaire changerait sur le nœud, selon les règles.",
+    "pendingIntro": "Ces changements attendent une approbation. Les appliquer approuve aussi les suivants de ce BMC.",
+    "inventory": "Dernier inventaire",
+    "noInventory": "Pas encore interrogé.",
+    "insecureYes": "Accepté",
+    "insecureNo": "Vérifié",
+    "insecureHint": "Accepter un certificat non signé par une autorité connue, comme les certificats auto-signés de la plupart des BMC.",
+    "addressHint": "Nom d'hôte ou adresse, avec éventuellement un schéma et un port ; https par défaut.",
+    "addressPlaceholder": "ilo-node1.example.com",
+    "tabs": {
+      "endpoints": "BMC",
+      "pollers": "Pollers",
+      "credentials": "Identifiants",
+      "rules": "Règles",
+      "discovery": "Découverte",
+      "events": "Événements"
+    },
+    "fields": {
+      "address": "Adresse",
+      "node": "Nœud",
+      "state": "État",
+      "last_collect": "Dernière collecte",
+      "poller": "Poller",
+      "credentials": "Identifiants",
+      "actions": "Actions",
+      "last_error": "Dernière erreur",
+      "insecure": "Certificat auto-signé",
+      "created": "Déclaré",
+      "collected": "Interrogé",
+      "host_name": "Nom d'hôte",
+      "serials": "Numéros de série",
+      "field": "Propriété",
+      "current": "Valeur actuelle",
+      "bmcValue": "Valeur du BMC",
+      "health": "Santé",
+      "last_health": "Santé lue",
+      "kind": "Type",
+      "component": "Composant"
+    },
+    "state": {
+      "new": "nouveau",
+      "ok": "ok",
+      "pending": "en attente",
+      "unreachable": "injoignable",
+      "auth_failed": "authentification refusée",
+      "error": "erreur",
+      "unmatched": "sans nœud",
+      "mismatch": "incohérent",
+      "ambiguous": "ambigu"
+    },
+    "stateHint": {
+      "new": "Pas encore interrogé.",
+      "ok": "Interrogé, ses changements appliqués.",
+      "pending": "Des changements attendent une approbation.",
+      "unreachable": "Le poller n'a pas pu le joindre.",
+      "auth_failed": "Le BMC a refusé les identifiants.",
+      "error": "L'interrogation a échoué.",
+      "unmatched": "Aucun nœud ne porte encore son numéro de série : il est rattaché à une prochaine collecte, une fois que l'agent du serveur l'a remonté.",
+      "mismatch": "Son numéro de série diffère de celui de son nœud.",
+      "ambiguous": "Plusieurs nœuds portent son numéro de série : choisir son nœud parmi les candidats."
+    },
+    "node": {
+      "title": "BMC",
+      "none": "Aucun BMC connu pour ce nœud.",
+      "associate": "Associer un BMC",
+      "openWeb": "Ouvrir l'interface web du BMC"
+    },
+    "bulk": {
+      "credentials": "Profil d'identifiants…",
+      "noCredentials": "Sans identifiants",
+      "poller": "Poller…",
+      "noPoller": "Sans poller",
+      "assign": "Affecter",
+      "running": "En cours…",
+      "done_one": "Fait pour le BMC.",
+      "done_other": "Fait pour les {{count}} BMC.",
+      "delete": "Supprimer",
+      "deleteQuestion_one": "Supprimer le BMC sélectionné, son inventaire et sa santé ?",
+      "deleteQuestion_other": "Supprimer les {{count}} BMC sélectionnés, leurs inventaires et leur santé ?",
+      "applyPending": "Appliquer les changements en attente",
+      "selected_one": "{{count}} sélectionné :",
+      "selected_other": "{{count}} sélectionnés :"
+    },
+    "pollers": {
+      "intro": "Les programmes oc3-bmc qui interrogent les BMC. Chacun se connecte avec son propre utilisateur du collecteur, qui l'identifie : créez d'abord un utilisateur par poller.",
+      "new": "Déclarer un poller",
+      "empty": "Aucun poller déclaré pour l'instant.",
+      "deleteQuestion": "Supprimer le poller {{name}} ? Ses BMC se retrouvent sans poller.",
+      "userPlaceholder": "Tapez pour chercher un utilisateur…",
+      "userHint": "L'utilisateur avec lequel le poller se connecte, un poller par utilisateur.",
+      "fields": {
+        "name": "Nom",
+        "site": "Site",
+        "user": "Utilisateur",
+        "version": "Version",
+        "last_seen": "Vu pour la dernière fois"
+      },
+      "editTitle": "Poller {{name}}"
+    },
+    "credentials": {
+      "intro": "Les comptes avec lesquels les pollers se connectent aux BMC. Le collecteur scelle les mots de passe et ne les montre plus jamais.",
+      "new": "Nouveau profil",
+      "empty": "Aucun profil d'identifiants pour l'instant.",
+      "deleteQuestion": "Supprimer le profil d'identifiants {{name}} ? Ses BMC se retrouvent sans identifiants.",
+      "passwordSet": "défini",
+      "passwordNone": "aucun",
+      "passwordKeep": "Laissez vide pour garder le mot de passe actuel.",
+      "fields": {
+        "name": "Nom",
+        "username": "Nom d'utilisateur",
+        "password": "Mot de passe",
+        "updated": "Modifié"
+      },
+      "editTitle": "Identifiants {{name}}"
+    },
+    "rules": {
+      "intro": "Ce qu'un BMC peut faire de chaque propriété du nœud :",
+      "ruleOf": "Règle de {{field}}",
+      "fields": {
+        "field": "Propriété",
+        "rule": "Règle",
+        "default": "Par défaut"
+      }
+    },
+    "rule": {
+      "owned": "maître",
+      "fill": "complète",
+      "off": "ignorée"
+    },
+    "ruleHint": {
+      "owned": "le BMC fait foi pour la propriété : il la met à jour dès que sa valeur diffère, et l'agent ne l'écrit plus.",
+      "fill": "le BMC ne renseigne la propriété que si le nœud n'en a pas, l'agent ou un opérateur en restant la source.",
+      "off": "le BMC ne touche jamais à la propriété."
+    },
+    "source": {
+      "agent": "agent",
+      "bmc": "BMC",
+      "user": "utilisateur",
+      "hint": {
+        "agent": "Écrit par l'agent, {{date}}",
+        "bmc": "Écrit par un BMC, {{date}}",
+        "user": "Écrit par un utilisateur, {{date}}"
+      },
+      "hintDetail": {
+        "agent": "Écrit par l'agent ({{detail}}), {{date}}",
+        "bmc": "Écrit par le BMC {{detail}}, {{date}}",
+        "user": "Écrit par {{detail}}, {{date}}"
+      }
+    },
+    "owned": {
+      "hint": "Fixé par le BMC {{address}}, qui le rétablirait à sa prochaine collecte : un Manager peut passer sa règle à « complète » ou « ignorée » pour le modifier ici."
+    },
+    "health": {
+      "OK": "OK",
+      "Warning": "Dégradé",
+      "Critical": "Critique",
+      "unknown": "non lue"
+    },
+    "kind": {
+      "system": "système",
+      "processor": "processeur",
+      "memory": "mémoire",
+      "storage": "stockage",
+      "storage_controller": "contrôleur de stockage",
+      "drive": "disque",
+      "chassis": "châssis",
+      "power_supply": "alimentation",
+      "fan": "ventilateur",
+      "temperature": "température"
+    },
+    "healthTitle": "Santé des composants",
+    "healthNotRead": "La santé des composants n'est pas encore lue.",
+    "healthReadAt": "Pire santé des composants, lue {{date}}",
+    "healthAllOk_one": "Le composant est OK.",
+    "healthAllOk_other": "Les {{count}} composants sont OK.",
+    "healthShowAll_one": "Le composant ({{count}})",
+    "healthShowAll_other": "Tous les composants ({{count}})",
+    "declareOne": "Un BMC",
+    "declareSeveral": "Plusieurs",
+    "several": {
+      "intro": "Les adresses des BMC, une ou plusieurs par ligne, séparées par des espaces, des virgules ou des points-virgules. Leurs nœuds sont trouvés par leur numéro de série à leur première collecte. Les identifiants, le poller et le réglage du certificat ci-dessous s'appliquent à tous.",
+      "list": "BMC",
+      "hint": "Les lignes vides et celles commençant par # sont ignorées, une adresse répétée est déclarée une fois.",
+      "placeholder": "ilo-pa1-db01.mgmt.example.com\n10.10.0.21, 10.10.0.22",
+      "declare_one": "Déclarer {{count}} BMC",
+      "declare_other": "Déclarer {{count}} BMC",
+      "done_one": "{{count}} BMC déclaré",
+      "done_other": "{{count}} BMC déclarés"
+    },
+    "rematch": "Rattacher à nouveau",
+    "rematchHint": "Détacher le BMC de son nœud, et le retrouver par son numéro de série à une collecte immédiate.",
+    "candidates": {
+      "title": "Nœuds candidats",
+      "intro": "Les nœuds portant un numéro de série du BMC. Son nœud est choisi par son identifiant : les noms de nœuds ne sont pas uniques.",
+      "introAmbiguous": "Plusieurs nœuds portent un numéro de série du BMC : choisir son nœud, par son identifiant, les noms de nœuds n'étant pas uniques.",
+      "introMismatch": "Le BMC remonte un numéro de série que son nœud ne porte pas : les nœuds qui le portent.",
+      "none": "Aucun nœud que vous voyez ne porte un numéro de série du BMC.",
+      "node": "Nœud",
+      "app": "App",
+      "serial": "Numéro de série",
+      "model": "Modèle",
+      "choose": "Choisir"
+    },
+    "unattached_one": "{{count}} BMC n'a pas de nœud : aucun nœud ne porte son numéro de série, ou plusieurs.",
+    "unattached_other": "{{count}} BMC n'ont pas de nœud : aucun nœud ne porte leur numéro de série, ou plusieurs.",
+    "unattachedShow": "Les afficher",
+    "discovery": {
+      "intro": "Des plages d'adresses qu'un poller sonde à la recherche de BMC HPE et Dell, par leur racine Redfish, sans identifiants : ceux trouvés et pas encore déclarés le sont avec les identifiants, le poller et le réglage du certificat de la découverte, et leurs nœuds trouvés par leur numéro de série. {{max}} adresses au plus par découverte.",
+      "new": "Nouvelle découverte",
+      "empty": "Aucune découverte.",
+      "noPoller": "aucun poller",
+      "runAsked": "exécution demandée",
+      "run": "Lancer",
+      "create": "Créer et lancer",
+      "result": "{{probed}} sondées, {{found}} trouvés, {{declared}} déclarés",
+      "deleteQuestion": "Supprimer la découverte de {{addresses}} ? Les BMC qu'elle a déclarés sont gardés.",
+      "addressesHint": "Adresses, réseaux CIDR et intervalles, séparés par des virgules : {{max}} adresses au plus.",
+      "every": {
+        "0": "À la demande",
+        "86400": "Chaque jour",
+        "604800": "Chaque semaine"
+      },
+      "everyHours_one": "Chaque heure",
+      "everyHours_other": "Toutes les {{count}} heures",
+      "fields": {
+        "addresses": "Adresses",
+        "poller": "Poller",
+        "credentials": "Identifiants",
+        "every": "Exécutions",
+        "last_run": "Dernière exécution",
+        "result": "Résultat",
+        "scheme": "Schéma",
+        "port": "Port"
+      },
+      "editTitle": "Découverte de {{name}}"
+    },
+    "createNode": {
+      "title": "Créer son nœud",
+      "intro": "Aucun nœud ne porte le numéro de série de ce BMC : le serveur n'a pas d'agent, ou il ne l'a pas encore remonté. Créer le nœud d'un serveur sans agent : un nouveau nœud du nom et de l'app donnés, quels que soient les autres nœuds de ce nom ; ses propriétés viennent du BMC une fois approuvées.",
+      "open": "Créer le nœud",
+      "nodename": "Nom",
+      "app": "App",
+      "create": "Créer"
+    },
+    "list": {
+      "address": "Adresse",
+      "nodename": "Nœud",
+      "app": "App",
+      "state": "État",
+      "health": "Santé",
+      "last_collect": "Dernière collecte",
+      "last_health": "Santé lue",
+      "poller_name": "Poller",
+      "credential_name": "Identifiants",
+      "insecure": "Certificat auto-signé",
+      "approved": "Approuvé",
+      "last_error": "Dernière erreur",
+      "refresh_requested": "Rafraîchissement demandé",
+      "created_by": "Déclaré par",
+      "created": "Déclaré",
+      "updated": "Modifié",
+      "id": "Id",
+      "node_id": "Id du nœud"
+    },
+    "events": {
+      "intro": "Les entrées des journaux d'événements des serveurs : l'Integrated Management Log (IML) des iLO HPE, le System Event Log (SEL) des iDRAC Dell. Les pollers les lisent à l'intervalle des événements ; elles sont gardées 365 jours par défaut.",
+      "title": "Événements",
+      "repaired": "réparé",
+      "recent": "Derniers événements",
+      "all": "Tous les événements",
+      "none": "Aucun événement lu.",
+      "recentCaption_one": "Le dernier événement",
+      "recentCaption_other": "Les {{count}} derniers événements",
+      "logs": {
+        "iml": "IML",
+        "sel": "SEL"
+      },
+      "fields": {
+        "created": "Date",
+        "severity": "Sévérité",
+        "nodename": "Nœud",
+        "app": "App",
+        "address": "BMC",
+        "log": "Journal",
+        "sensor": "Capteur",
+        "message": "Message",
+        "message_id": "Id du message",
+        "entry_id": "Entrée",
+        "repaired": "Réparé",
+        "collected": "Lu",
+        "id": "Id",
+        "node_id": "Id du nœud",
+        "endpoint_id": "Id de la BMC"
+      },
+      "one": "Événement",
+      "search": "Chercher un événement",
+      "count_one": "{{count}} événement",
+      "count_other": "{{count}} événements",
+      "matching_one": "{{count}} sur {{total}} événement",
+      "matching_other": "{{count}} sur {{total}} événements",
+      "nodeEmpty": "Aucun événement lu de la BMC de ce nœud.",
+      "noMatch": "Aucun événement ne correspond à la recherche.",
+      "latest": "Les {{count}} derniers de {{total}} événements."
+    }
+  },
+  "mobile": {
+    "tabs": {
+      "label": "Destinations principales",
+      "home": "Alertes",
+      "nodes": "Nœuds",
+      "services": "Services",
+      "requests": "Demandes",
+      "more": "Plus"
+    },
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu",
+    "back": "Retour",
+    "close": "Fermer",
+    "more": "Plus"
+  },
+  "formScripts": {
+    "title": "Scripts de formulaires",
+    "new": "Nouveau script",
+    "intro": "Les scripts que lancent les outputs script des formulaires, dans les form runners du collector, jamais dans son serveur. Un Manager les écrit, chaque modification est un commit du catalogue ; un output de formulaire en désigne un par Script, éventuellement à une révision (nom@révision). Ils tournent avec un environnement propre et sont tués au-delà de leur timeout.",
+    "fields": {
+      "name": "Nom",
+      "runtime": "Runtime",
+      "timeout": "Timeout",
+      "description": "Description",
+      "content": "Contenu",
+      "message": "Message du commit",
+      "changed_date": "Modifié",
+      "changed_author": "Modifié par",
+      "changed_subject": "Dernière modification"
+    },
+    "form": {
+      "new": "nouveau script",
+      "badName": "Un nom commence par une lettre minuscule, puis des lettres minuscules, chiffres, _ ou -, 64 au plus.",
+      "badTimeout": "Un timeout est une durée, comme 30s, 2m ou 1m30s, ou vide pour la limite du collector.",
+      "timeoutPlaceholder": "la limite du collector",
+      "notText": "Le contenu est binaire : son runtime est binary.",
+      "runtimeHint": "sh, bash et python3 lancent le script par l’interpréteur du form runner ; binary le lance lui-même, un exécutable statique. Le timeout vaut au plus server.forms.script_timeout.",
+      "addMessage": "ajout de {{name}}",
+      "updateMessage": "modification de {{name}}"
+    },
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "create": "Ajouter au catalogue",
+    "delete": "Supprimer",
+    "deleting": "Suppression…",
+    "deleteQuestion": "Supprimer le script {{name}} du catalogue ? Un script lancé par un output de formulaire n’est pas supprimé ; l’historique le garde.",
+    "modified": "modifié",
+    "unsaved": "Les modifications du script ne sont pas enregistrées. Quitter la page ?",
+    "reload": "Recharger le script",
+    "upload": "Remplacer par un fichier :",
+    "editorHint": "Ctrl-S enregistre. L'entrée, en json, est sur stdin (data, output_id, results...) ; les données, l'id de la sortie et les résultats des sorties précédentes sont aussi les arguments. Un json écrit sur le descripteur 3 est la donnée que renvoie la sortie.",
+    "readOnlyHint": "Lecture seule : les Managers écrivent les scripts.",
+    "binary": {
+      "none": "Pas de contenu : envoyer l’exécutable.",
+      "size": "Un binaire de {{size}} octets.",
+      "hint": "Un binaire n’est pas affiché : le remplacer en envoyant un fichier.",
+      "upload": "Remplacer en envoyant un fichier :"
+    },
+    "atRevision": "Le script tel qu’il était à la révision {{revision}}, en lecture seule.",
+    "isCurrent": "C’est la version actuelle.",
+    "backToCurrent": "Revenir à la version actuelle",
+    "restore": "Restaurer cette version",
+    "restoring": "Restauration…",
+    "restoreQuestion": "Restaurer {{name}} tel qu’il était à {{revision}} ? Un nouveau commit ; l’historique garde chaque version.",
+    "history_one": "Historique, {{count}} modification",
+    "history_other": "Historique, {{count}} modifications",
+    "current": "version actuelle",
+    "view": "Voir cette version",
+    "viewOrRestore": "Voir ou restaurer cette version",
+    "usage": {
+      "title": "Lancé par",
+      "none": "Aucun output de formulaire ne lance ce script.",
+      "pinned": "à la révision {{revision}}"
+    },
+    "import": {
+      "open": "Importer depuis les outputs Path",
+      "title": "Importer les scripts des outputs Path",
+      "intro": "Les outputs qui lancent un script par Path, comme l’ancien collector : chaque script d’un répertoire autorisé devient un script du catalogue, son runtime lu sur sa première ligne, et les outputs le désignent par Script. Vérifier d’abord : rien ne change avant l’application.",
+      "check": "Vérifier",
+      "checking": "Vérification…",
+      "apply": "Importer",
+      "applying": "Import…",
+      "close": "Fermer",
+      "dryRunDone": "Ce que ferait l’import :",
+      "done": "Importé.",
+      "nothing": "Aucun output ne lance de script par Path.",
+      "scripts": "Scripts",
+      "outputs": "Outputs",
+      "errors": "Outputs laissés",
+      "existing": "déjà dans le catalogue"
+    },
+    "grants": {
+      "title": "Droits",
+      "hosts": "Hôtes joignables, un par ligne",
+      "networks": "Réseaux privés où ils peuvent se résoudre",
+      "connectors": "Connecteurs de formulaires, leur url et leurs secrets",
+      "api": "Un jeton du demandeur pour l'API du collector",
+      "badHosts": "Pas un hôte : {{hosts}}. Un nom, nom:port ou *.domaine.",
+      "hint": "Un form runner ne laisse le script joindre que ces hôtes, par son proxy de sortie (HTTPS_PROXY), 80 et 443 sans port, plus les hôtes des connecteurs et de l'API. Les secrets des connecteurs sont dans le fichier json $OC3_FORM_SECRETS ; le jeton est $OC3_API_TOKEN, pour $OC3_API_URL, valable le temps de l'exécution."
+    },
+    "runners": {
+      "none": "aucun form runner en vie : les sorties script échouent",
+      "runner": "{{slots}} emplacements, {{runtimes}}",
+      "title": "Form runners"
     }
   }
 }

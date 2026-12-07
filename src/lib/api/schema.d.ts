@@ -1521,6 +1521,419 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/bmc/credentials": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * @description The credentials profiles of BMC, by name, without their password.
+     *     Manager. 404 when the BMC integration is disabled (bmc.enable).
+     */
+    get: operations["GetBmcCredentials"];
+    put?: never;
+    /**
+     * @description Create a credentials profile: its password is sealed with the safe master
+     *     key (safe.keys_file required). Manager. 404 when the BMC integration is disabled (bmc.enable).
+     */
+    post: operations["PostBmcCredentials"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/bmc/credentials/{credential_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** @description Change a credentials profile; the password absent is kept. Manager. 404 when the BMC integration is disabled (bmc.enable). */
+    post: operations["PostBmcCredential"];
+    /**
+     * @description Delete a credentials profile: its BMC are left without credentials.
+     *     Manager. 404 when the BMC integration is disabled (bmc.enable).
+     */
+    delete: operations["DeleteBmcCredential"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/bmc/discoveries": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description The discoveries of BMC, by id: a range of addresses a poller probes. Manager. 404 when the BMC integration is disabled (bmc.enable). */
+    get: operations["GetBmcDiscoveries"];
+    put?: never;
+    /**
+     * @description Declare a discovery, run at once: the HPE and Dell BMC found in the range are
+     *     declared with the credentials, the certificate setting and the poller of the
+     *     discovery, then matched to their node by serial. Manager. 404 when the BMC integration is disabled (bmc.enable).
+     */
+    post: operations["PostBmcDiscoveries"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/bmc/discoveries/{discovery_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** @description Change a discovery. Manager. 404 when the BMC integration is disabled (bmc.enable). */
+    post: operations["PostBmcDiscovery"];
+    /** @description Delete a discovery, not the BMC it declared. Manager. 404 when the BMC integration is disabled (bmc.enable). */
+    delete: operations["DeleteBmcDiscovery"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/bmc/discoveries/{discovery_id}/run": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** @description Ask the poller of a discovery to run it at its next poll. Manager. 404 when the BMC integration is disabled (bmc.enable). */
+    post: operations["PostBmcDiscoveryRun"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/bmc/poller/discoveries/{discovery_id}/result": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * @description The outcome of a discovery the collector gave the poller: the BMC found are
+     *     declared, those of an address declared already left as they are. The
+     *     poller of the discovery only. 404 when the BMC integration is disabled (bmc.enable).
+     */
+    post: operations["PostBmcPollerDiscoveryResult"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/bmc/endpoints/{endpoint_id}/node": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * @description Create the node of a BMC no node bears the serial of (unmatched), a
+     *     server without agent: a new node, of the name and app given, whatever
+     *     the other nodes of that name; the BMC is attached to it and read at
+     *     once, its first changes waiting for an approval. Manager, or NodeManager
+     *     responsible for the app. 404 when the BMC integration is disabled (bmc.enable).
+     */
+    post: operations["PostBmcEndpointNode"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/bmc/events": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * @description The entries of the logs of events of the servers, the IML of the HPE
+     *     iLO and the SEL of the Dell iDRAC, a list as the others (props,
+     *     filters, sort, pages, stats), the newest first unless sorted
+     *     otherwise: all for a Manager, those of the nodes the user is
+     *     responsible for otherwise. Kept scheduler.task.trim.table.bmc_events.retention
+     *     days, 365 by default. 404 when the BMC integration is disabled (bmc.enable).
+     */
+    get: operations["GetBmcEvents"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/bmc/endpoints": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * @description The BMC, by address, with their node, credentials profile, poller and the
+     *     state of their last collect: all for a Manager, those of the nodes the user
+     *     is responsible for otherwise. 404 when the BMC integration is disabled (bmc.enable).
+     */
+    get: operations["GetBmcEndpoints"];
+    put?: never;
+    /**
+     * @description Declare a BMC by its address. Manager, or NodeManager responsible for the
+     *     node given. Without node, the first collect finds it by serial or host name
+     *     (a Manager only). 404 when the BMC integration is disabled (bmc.enable).
+     */
+    post: operations["PostBmcEndpoints"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/bmc/endpoints/{endpoint_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * @description A BMC, with its last inventory and the changes it makes to its node by the
+     *     rules: pending until an operator applies the first ones. 404 when the BMC integration is disabled (bmc.enable).
+     */
+    get: operations["GetBmcEndpoint"];
+    put?: never;
+    /**
+     * @description Change a BMC. Manager, or NodeManager responsible for its node and for the
+     *     node given. A change of node waits for an approval again. 404 when the BMC integration is disabled (bmc.enable).
+     */
+    post: operations["PostBmcEndpoint"];
+    /**
+     * @description Delete a BMC and its inventory, the node properties left as they are.
+     *     Manager, or NodeManager responsible for its node. 404 when the BMC integration is disabled (bmc.enable).
+     */
+    delete: operations["DeleteBmcEndpoint"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/bmc/endpoints/{endpoint_id}/apply": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * @description Apply the changes the last inventory makes to the node, and the next ones
+     *     without approval. Manager, or NodeManager responsible for its node. 404 when the BMC integration is disabled (bmc.enable).
+     */
+    post: operations["PostBmcEndpointApply"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/bmc/endpoints/{endpoint_id}/refresh": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * @description Ask the poller of the BMC to read it at its next poll, within a minute.
+     *     Manager, or NodeManager responsible for its node. 404 when the BMC integration is disabled (bmc.enable).
+     */
+    post: operations["PostBmcEndpointRefresh"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/bmc/poller/heartbeat": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * @description A poller tells it runs, and gets its identity: the caller must be the user
+     *     of a poller. 404 when the BMC integration is disabled (bmc.enable).
+     */
+    post: operations["PostBmcPollerHeartbeat"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/bmc/poller/tasks": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * @description The BMC the poller of the caller has to read now (never read, read more
+     *     than the interval ago, refresh asked), with their credentials in clear.
+     *     404 when the BMC integration is disabled (bmc.enable).
+     */
+    get: operations["GetBmcPollerTasks"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/bmc/poller/tasks/{endpoint_id}/result": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * @description The outcome of the read of a BMC assigned to the poller of the caller: its
+     *     inventory, or why it failed. The collector finds the node, checks the
+     *     serial, and applies the changes of the rules once approved. 404 when the BMC integration is disabled (bmc.enable).
+     */
+    post: operations["PostBmcPollerTaskResult"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/bmc/pollers": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * @description The pollers, oc3-bmc instances, by name, with their last sign of life.
+     *     Manager. 404 when the BMC integration is disabled (bmc.enable).
+     */
+    get: operations["GetBmcPollers"];
+    put?: never;
+    /**
+     * @description Declare a poller: its name, its site, and the user it signs in as, one
+     *     poller per user. Manager. 404 when the BMC integration is disabled (bmc.enable).
+     */
+    post: operations["PostBmcPollers"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/bmc/pollers/{poller_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** @description Change a poller. Manager. 404 when the BMC integration is disabled (bmc.enable). */
+    post: operations["PostBmcPoller"];
+    /** @description Delete a poller: its BMC are left unassigned. Manager. 404 when the BMC integration is disabled (bmc.enable). */
+    delete: operations["DeleteBmcPoller"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/bmc/rules": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * @description The node properties a BMC may set, with their rule (owned: set when it
+     *     differs; fill: set when the node has none; off: never) and their default.
+     *     Any user. 404 when the BMC integration is disabled (bmc.enable).
+     */
+    get: operations["GetBmcRules"];
+    /**
+     * @description Set the rules of the properties: a property absent, or given its default
+     *     rule, has its default. Manager. 404 when the BMC integration is disabled (bmc.enable).
+     */
+    put: operations["PutBmcRules"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/bmc/status": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * @description Whether the BMC integration is enabled (bmc.enable), the interval of the
+     *     collects, and the count of the pollers. Any user.
+     */
+    get: operations["GetBmcStatus"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/charts": {
     parameters: {
       query?: never;
@@ -2059,8 +2472,8 @@ export interface paths {
     get: operations["GetClusters"];
     put?: never;
     /**
-     * @description Declare a cluster the collector provisions: its name, the app of its
-     *     nodes and its heartbeats. Without cluster_id a new cluster is declared,
+     * @description Declare a cluster the collector onboards nodes into: its name and the
+     *     app of its nodes. Without cluster_id a new cluster is declared,
      *     its id generated, its first bootstrapped node creating it; with the id
      *     of a cluster reporting already, its nodes are the seed and every node
      *     bootstrapped joins it. Declare its nodes with POST /nodes (cluster_id),
@@ -2329,6 +2742,115 @@ export interface paths {
      */
     post: operations["PostComplianceModulesImport"];
     delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/compliance/classes": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * @description The classes of the compliance objects the om3 agents run: the builtin ones,
+     *     shipped with the collector, and those of the collector, written in its class
+     *     editor and kept in the modules repository under com.opensvc/classes/. A class
+     *     of the collector the archive leaves out (a builtin class took its name, say)
+     *     tells why in error.
+     */
+    get: operations["GetComplianceClasses"];
+    put?: never;
+    /**
+     * @description Create a class of the collector, in a commit authored by the user. The class
+     *     loads, its name and aliases are none of a builtin class or of another class
+     *     of the collector, and its tests pass on mock hosts, or it is refused (400).
+     *     Requires the CompManager privilege. Logged.
+     */
+    post: operations["PostComplianceClasses"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/compliance/classes_test": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * @description Check a class as it would be saved and run its tests on mock hosts, nothing
+     *     written: the report says why it does not load, or the result of each test.
+     *     Requires the CompManager privilege.
+     */
+    post: operations["PostComplianceClassesTest"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/compliance/try": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * @description Try a rule on a node: queue the check, or the fixable test, of the object of
+     *     the class of a variable on that node, the rule as given (a draft of the
+     *     designer, maybe not committed), no moduleset attached and nothing reported to
+     *     the compliance logs. The rule is validated by its class first, on a mock
+     *     host: an invalid rule is refused at once with the message of the class.
+     *     The node runs `om node compliance try` and posts its output and exit code
+     *     (0 ok, 1 nok, 2 n/a) to the action queue entry returned, which GET
+     *     /actions/{id} reads. Requires the CompExec privilege and the responsibility
+     *     for the node, as a compliance check does; om3 nodes only.
+     */
+    post: operations["PostComplianceTry"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/compliance/classes/{name}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * @description A class with its source: a builtin class, or a class of the collector with
+     *     its history.
+     */
+    get: operations["GetComplianceClass"];
+    /**
+     * @description Replace the source of a class of the collector, in a commit authored by the
+     *     user, checked and tested as a creation. base is the revision the change was
+     *     made from: the class changed since is a 412. A builtin class is not changed:
+     *     copy it under another name. Requires the CompManager privilege. Logged.
+     */
+    put: operations["PutComplianceClass"];
+    post?: never;
+    /**
+     * @description Remove a class of the collector, in a commit authored by the user: the next
+     *     archive no longer brings it, and the modules running it fail. base is the
+     *     revision the change was made from. Requires the CompManager privilege.
+     *     Logged.
+     */
+    delete: operations["DeleteComplianceClass"];
     options?: never;
     head?: never;
     patch?: never;
@@ -4126,6 +4648,128 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/form_scripts": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description The catalog of the form scripts. For the Managers and the FormsManagers. */
+    get: operations["GetFormScripts"];
+    put?: never;
+    /** @description Add a script to the catalog. Requires the Manager privilege. Logged. */
+    post: operations["PostFormScripts"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/form_scripts/{name}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description A script of the catalog with its content and history, now or at a revision. */
+    get: operations["GetFormScript"];
+    /** @description Replace the manifest and the content of a script, from its revision base. Requires the Manager privilege. Logged. */
+    put: operations["PutFormScript"];
+    post?: never;
+    /** @description Remove a script no form output runs, last changed at base. Requires the Manager privilege. Logged. */
+    delete: operations["DeleteFormScript"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/form_scripts/{name}/restore": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** @description Restore a script as it was at a revision, in a new commit. Requires the Manager privilege. Logged. */
+    post: operations["PostFormScriptRestore"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/form_scripts/{name}/usage": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description The outputs of the forms running the script. */
+    get: operations["GetFormScriptUsage"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/form_scripts_runners": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description The form runners alive, which run the form scripts. */
+    get: operations["GetFormScriptsRunners"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/form_output_results/{results_id}/cancel": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** @description Stop the scripts a submission runs. */
+    post: operations["PostFormOutputResultsCancel"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/form_scripts_import": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** @description Move the scripts the outputs run by Path into the catalog. Requires the Manager privilege. Logged. */
+    post: operations["PostFormScriptsImport"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/form_connectors": {
     parameters: {
       query?: never;
@@ -5529,6 +6173,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/nodes/{node_id}/bmc": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * @description The BMC of a node, with their last inventory and their changes. As the
+     *     node. 404 when the BMC integration is disabled (bmc.enable).
+     */
+    get: operations["GetNodeBmc"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/nodes/{node_id}/candidate_tags": {
     parameters: {
       query?: never;
@@ -5710,6 +6374,26 @@ export interface paths {
     };
     /** @description List disks of a specific node */
     get: operations["GetNodeDisks"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/nodes/{node_id}/field_sources": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * @description Who wrote last the properties of a node a BMC may set: agent, bmc (detail:
+     *     the address of the BMC) or user (detail: the user), and when. As the node.
+     */
+    get: operations["GetNodeFieldSources"];
     put?: never;
     post?: never;
     delete?: never;
@@ -9565,14 +10249,14 @@ export interface paths {
       cookie?: never;
     };
     /**
-     * @description The declaration of a cluster: what the collector provisions its nodes
-     *     with (name, app, heartbeats) and the node elected to create it, the
-     *     seed. Manager or NodeManager.
+     * @description The declaration of a cluster: what the collector onboards its nodes
+     *     with (name, app) and the node elected to create it, the seed.
+     *     Manager or NodeManager.
      */
     get: operations["GetClusterDeclaration"];
     /**
-     * @description Change the app and the heartbeats of a declared cluster. The nodes
-     *     already bootstrapped keep the configuration they were given.
+     * @description Change the app of a declared cluster. The nodes already bootstrapped
+     *     keep the app they were given.
      *     Manager or NodeManager.
      */
     put: operations["PutClusterDeclaration"];
@@ -9746,6 +10430,14 @@ export interface components {
       rid?: string;
       /** @description Target service (svc_id or svcname) */
       svc_id?: string;
+      /**
+       * @description For the reboot or the shutdown of a node only: how long its agent
+       *     has to take the action, a duration as 90s or 5m, from 10s to 24h.
+       *     Past it the action is cancelled, never handed out: a node that is
+       *     off does not reboot or shut down when it comes back. Defaults to
+       *     server.actions.power_timeout, 2m.
+       */
+      timeout?: string;
       /** @description Target node by name, in place of node_id, for an encapsulated node */
       vmname?: string;
     };
@@ -10345,6 +11037,374 @@ export interface components {
     BatchResult: {
       data: components["schemas"]["BatchOutcome"][];
     };
+    BmcChange: {
+      field: string;
+      from: string;
+      to: string;
+    };
+    BmcCredential: {
+      /** Format: date-time */
+      created: string;
+      has_password: boolean;
+      id: number;
+      name: string;
+      /** Format: date-time */
+      updated: string;
+      updated_by: string;
+      username: string;
+    };
+    BmcCredentialInput: {
+      name: string;
+      /** @description Absent on a change, the password is kept. */
+      password?: string;
+      username: string;
+    };
+    BmcCredentialList: {
+      data: components["schemas"]["BmcCredential"][];
+    };
+    BmcEndpoint: {
+      id: number;
+      address: string;
+      node_id: string;
+      nodename: string;
+      credential_id?: number | null;
+      credential_name: string;
+      poller_id?: number | null;
+      poller_name: string;
+      insecure: boolean;
+      /** @enum {string} */
+      state:
+        | "new"
+        | "ok"
+        | "pending"
+        | "unreachable"
+        | "auth_failed"
+        | "error"
+        | "unmatched"
+        | "ambiguous"
+        | "mismatch";
+      last_error: string;
+      /** Format: date-time */
+      last_collect?: string | null;
+      /** Format: date-time */
+      refresh_requested?: string | null;
+      approved: boolean;
+      /**
+       * @description The worst health of the components of the server, "" when not read.
+       * @enum {string}
+       */
+      health: "" | "OK" | "Warning" | "Critical";
+      /**
+       * Format: date-time
+       * @description The last read of the health of the components.
+       */
+      last_health?: string | null;
+      created_by: string;
+      /** Format: date-time */
+      created: string;
+      /** Format: date-time */
+      updated: string;
+    };
+    BmcEndpointListResponse: {
+      data:
+        | components["schemas"]["BmcEndpointRow"][]
+        | {
+            [key: string]: {
+              [key: string]: number;
+            };
+          };
+      meta?: components["schemas"]["ListMeta"];
+    };
+    BmcEndpointRow: {
+      id?: number;
+      address?: string;
+      node_id?: string;
+      nodename?: string;
+      app?: string;
+      credential_id?: number | null;
+      credential_name?: string;
+      poller_id?: number | null;
+      poller_name?: string;
+      insecure?: boolean;
+      state?: string;
+      last_error?: string;
+      last_collect?: string | null;
+      refresh_requested?: string | null;
+      approved?: boolean;
+      health?: string;
+      last_health?: string | null;
+      created_by?: string;
+      created?: string;
+      updated?: string;
+    };
+    BmcEndpointDetail: {
+      endpoint: components["schemas"]["BmcEndpoint"];
+      inventory?: components["schemas"]["BmcInventory"];
+      /** Format: date-time */
+      collected?: string | null;
+      /** @description The changes the last inventory makes to the node by the rules, now. */
+      changes: components["schemas"]["BmcChange"][];
+      health?: components["schemas"]["BmcHealth"];
+      /**
+       * @description For a BMC of no node (unmatched, ambiguous) or of another server
+       *     (mismatch), the nodes bearing a serial it reports, among those the
+       *     caller sees: the BMC is matched to the node chosen by POST
+       *     /bmc/endpoints/{endpoint_id} with its node_id.
+       */
+      candidates?: components["schemas"]["BmcCandidate"][];
+    };
+    BmcNodeInput: {
+      nodename: string;
+      app: string;
+    };
+    BmcCandidate: {
+      node_id: string;
+      nodename: string;
+      app: string;
+      serial: string;
+      model: string;
+    };
+    BmcHealth: {
+      /** @description The worst health of the components, OK, Warning or Critical. */
+      rollup: string;
+      components: components["schemas"]["BmcHealthComponent"][];
+    };
+    BmcHealthComponent: {
+      /** @description system, processor, memory, storage, storage_controller, drive, chassis, power_supply, fan or temperature. */
+      kind: string;
+      name: string;
+      /** @description The Redfish resource of the component, its identity. */
+      path: string;
+      /** @description OK, Warning or Critical. */
+      health: string;
+      /** @description The Redfish state, Enabled for example. */
+      state: string;
+    };
+    BmcEndpointDetailList: {
+      data: components["schemas"]["BmcEndpointDetail"][];
+    };
+    BmcEndpointInput: {
+      /** @description Host name or address of the BMC, optionally with a scheme (https by default) and a port. */
+      address: string;
+      credential_id?: number | null;
+      /** @description Accept a certificate not signed by a known authority, as the self-signed ones of the BMC. Default true. */
+      insecure?: boolean;
+      node_id?: string;
+      poller_id?: number | null;
+    };
+    BmcHeartbeat: {
+      version?: string;
+    };
+    BmcInventory: {
+      fields: {
+        [key: string]: string;
+      };
+      host_name: string;
+      serials: string[];
+    };
+    BmcPoller: {
+      /** Format: date-time */
+      created: string;
+      id: number;
+      /** Format: date-time */
+      last_seen?: string | null;
+      name: string;
+      site: string;
+      /** Format: date-time */
+      updated: string;
+      user_email: string;
+      user_id: number;
+      version: string;
+    };
+    BmcPollerInput: {
+      name: string;
+      site?: string;
+      user_id: number;
+    };
+    BmcPollerList: {
+      data: components["schemas"]["BmcPoller"][];
+    };
+    BmcRule: {
+      default: components["schemas"]["BmcRuleName"];
+      field: string;
+      rule: components["schemas"]["BmcRuleName"];
+    };
+    BmcRuleList: {
+      data: components["schemas"]["BmcRule"][];
+    };
+    /**
+     * @description owned: set when it differs; fill: set when the node has none; off: never.
+     * @enum {string}
+     */
+    BmcRuleName: "owned" | "fill" | "off";
+    BmcRulesInput: {
+      /** @description The rule of each property, owned, fill or off. */
+      rules: {
+        [key: string]: string;
+      };
+    };
+    BmcStatus: {
+      enabled: boolean;
+      /** @description The interval between two collects of a BMC, in seconds. */
+      interval_s: number;
+      /** @description The interval between two reads of the health of the components of a BMC, in seconds (bmc.health_interval); 0 when disabled. */
+      health_interval_s: number;
+      /** @description The interval between two reads of the logs of events of a BMC (IML, SEL), in seconds (bmc.events_interval); 0 when disabled. */
+      events_interval_s: number;
+      pollers: number;
+      /** @description The BMC of no node (unmatched, ambiguous) the caller sees. */
+      unattached: number;
+    };
+    BmcDiscovery: {
+      id: number;
+      /** @description Addresses, CIDR networks and intervals, separated by commas. */
+      addresses: string;
+      /** @enum {string} */
+      scheme: "https" | "http";
+      port: number;
+      poller_id?: number | null;
+      poller_name: string;
+      credential_id?: number | null;
+      credential_name: string;
+      insecure: boolean;
+      /** @description The interval between two runs, in seconds; 0 for a run on request only. */
+      every_s: number;
+      /** Format: date-time */
+      run_requested?: string | null;
+      /** Format: date-time */
+      last_run?: string | null;
+      last_error: string;
+      /** @description The addresses probed at the last run. */
+      probed: number;
+      /** @description The HPE and Dell BMC found at the last run. */
+      found: number;
+      /** @description The BMC found and not declared before, declared at the last run. */
+      declared: number;
+      created_by: string;
+      /** Format: date-time */
+      created: string;
+      /** Format: date-time */
+      updated: string;
+    };
+    BmcDiscoveryList: {
+      data: components["schemas"]["BmcDiscovery"][];
+      /** @description The addresses a discovery probes at most (bmc.discovery.max_addresses). */
+      max_addresses: number;
+    };
+    BmcDiscoveryInput: {
+      addresses: string;
+      /** @enum {string} */
+      scheme?: "https" | "http";
+      port?: number;
+      poller_id?: number | null;
+      credential_id?: number | null;
+      insecure?: boolean;
+      every_s?: number;
+    };
+    BmcDiscoveryTask: {
+      id: number;
+      addresses: string;
+      scheme: string;
+      port: number;
+      insecure: boolean;
+    };
+    BmcEventInput: {
+      /** @description iml or sel. */
+      log: string;
+      entry_id: string;
+      /** Format: date-time */
+      created: string;
+      /** @description OK, Warning or Critical. */
+      severity: string;
+      message_id?: string;
+      message?: string;
+      /** @description The type of the sensor of a SEL entry, the class of an IML one. */
+      sensor?: string;
+      /** @description An IML entry marked repaired. */
+      repaired?: boolean;
+    };
+    BmcEventListResponse: {
+      data:
+        | components["schemas"]["BmcEventRow"][]
+        | {
+            [key: string]: {
+              [key: string]: number;
+            };
+          };
+      meta?: components["schemas"]["ListMeta"];
+    };
+    BmcEventRow: {
+      id?: number;
+      endpoint_id?: number;
+      address?: string;
+      node_id?: string;
+      nodename?: string;
+      app?: string;
+      log?: string;
+      entry_id?: string;
+      created?: string;
+      severity?: string;
+      message_id?: string;
+      message?: string;
+      sensor?: string;
+      repaired?: boolean;
+      collected?: string;
+    };
+    BmcFound: {
+      address: string;
+      vendor: string;
+      product: string;
+    };
+    BmcDiscoveryResult: {
+      probed: number;
+      found: components["schemas"]["BmcFound"][];
+      error?: string;
+    };
+    BmcTask: {
+      endpoint_id: number;
+      address: string;
+      insecure: boolean;
+      username: string;
+      password: string;
+      /** @description Read the inventory, due at the collect interval, or asked for. */
+      inventory: boolean;
+      /** @description Read the health of the components, due at the health interval. */
+      health: boolean;
+      /** @description Read the entries of the logs of events (IML, SEL), due at the events interval. */
+      events?: boolean;
+      /** @description For each log of events kept, the date of its newest entry kept, the entries since to read. */
+      events_since?: {
+        [key: string]: string;
+      };
+      /**
+       * Format: date-time
+       * @description The entries to read of a log never read, since this date.
+       */
+      events_from?: string;
+    };
+    BmcTaskList: {
+      data: components["schemas"]["BmcTask"][];
+      interval_s: number;
+      health_interval_s: number;
+      events_interval_s: number;
+      /** @description The discoveries to run now. */
+      discoveries: components["schemas"]["BmcDiscoveryTask"][];
+      /** @description The addresses a discovery probes at most. */
+      discovery_max: number;
+    };
+    BmcTaskResult: {
+      inventory?: components["schemas"]["BmcInventory"];
+      health?: components["schemas"]["BmcHealth"];
+      /** @description The entries of the logs of events read. */
+      events?: components["schemas"]["BmcEventInput"][];
+      /** @description Why the logs of events were not read, the rest of the result sent. */
+      events_error?: string;
+      error?: {
+        /** @description unreachable, auth_failed or error. */
+        kind: string;
+        message: string;
+      };
+    };
     ChartListResponse: {
       data:
         | components["schemas"]["ChartRow"][]
@@ -10826,6 +11886,89 @@ export interface components {
       base: string;
       /** @description The message of the commit */
       message?: string;
+    };
+    ComplianceClass: {
+      name: string;
+      /** @description Shipped with the collector, not to be changed */
+      builtin: boolean;
+      aliases: string[];
+      /** @description The prefix of the environment variables holding its rules */
+      prefix: string;
+      description: string;
+      /** @description The class fixes what its check finds */
+      fixable: boolean;
+      changed?: components["schemas"]["ComplianceModuleCommit"];
+      /** @description Why the archive leaves out this class of the collector */
+      error?: string;
+    };
+    ComplianceClassList: {
+      data: components["schemas"]["ComplianceClass"][];
+    };
+    ComplianceClassDetail: components["schemas"]["ComplianceClass"] & {
+      source: string;
+      /** @description The last commit of a class of the collector, the base of a change; empty for a builtin class */
+      revision: string;
+      /** @description A rule, as the class shows it */
+      example?: unknown;
+      /** @description The form of the rules, as the class describes it */
+      form?: unknown;
+      history: components["schemas"]["ComplianceModuleCommit"][];
+    };
+    ComplianceClassCreate: {
+      name: string;
+      source: string;
+      /** @description The message of the commit */
+      message?: string;
+    };
+    ComplianceClassWrite: {
+      source: string;
+      /** @description The last commit of the class as read */
+      base: string;
+      /** @description The message of the commit */
+      message?: string;
+    };
+    ComplianceTry: {
+      /** @description The node, by id or name. */
+      node_id: string;
+      /** @description The class of the variable. */
+      class: string;
+      /** @description The value of the variable, as stored, a json text or a raw string. */
+      value: string;
+      /**
+       * @default check
+       * @enum {string}
+       */
+      action?: "check" | "fixable";
+    };
+    ComplianceTryQueued: {
+      /**
+       * Format: int64
+       * @description The id of the action queue entry.
+       */
+      id: number;
+      command: string;
+      node_id: string;
+      info: string;
+    };
+    ComplianceClassTest: {
+      name: string;
+      source: string;
+    };
+    ComplianceClassTestResult: {
+      name: string;
+      ok: boolean;
+      /** @description The exit code of the test, 0 OK, 1 NOK, 2 NA */
+      got: number;
+      output: string;
+      failures?: string[];
+    };
+    ComplianceClassTestReport: {
+      /** @description The class loads and passes its tests, one at least */
+      ok: boolean;
+      /** @description Why the class does not load or is refused */
+      error?: string;
+      class?: components["schemas"]["ComplianceClass"];
+      tests: components["schemas"]["ComplianceClassTestResult"][];
     };
     ComplianceModuleCommit: {
       /** @description "Name <email>" */
@@ -11471,6 +12614,141 @@ export interface components {
       data?: {
         [key: string]: unknown;
       };
+    };
+    /** @description A script of the catalog of the form scripts. */
+    FormScript: {
+      /** @description The hosts the script may connect to through the egress proxy of the form runner, name, name:port or *.domain; 80 and 443 without a port. */
+      hosts?: string[];
+      /** @description The private networks, in CIDR notation, the hosts may resolve to. */
+      networks?: string[];
+      /** @description The form connectors whose url and secrets the script gets, in the file $OC3_FORM_SECRETS, their hosts allowed. */
+      connectors?: string[];
+      /** @description The script gets a token of the submitter for the collector API, $OC3_API_TOKEN, valid while it runs, and $OC3_API_URL. */
+      api?: boolean;
+      changed?: components["schemas"]["ComplianceModuleCommit"];
+      description?: string;
+      name: string;
+      /** @enum {string} */
+      runtime: "sh" | "bash" | "python3" | "binary";
+      /** @description How long it may run, a duration as 30s or 2m; server.forms.script_timeout when empty, and at most that. */
+      timeout?: string;
+    };
+    FormScriptList: {
+      data: components["schemas"]["FormScript"][];
+    };
+    /** @description A script with its content, as it is at commit. */
+    FormScriptDetail: {
+      /** @description The hosts the script may connect to through the egress proxy of the form runner, name, name:port or *.domain; 80 and 443 without a port. */
+      hosts?: string[];
+      /** @description The private networks, in CIDR notation, the hosts may resolve to. */
+      networks?: string[];
+      /** @description The form connectors whose url and secrets the script gets, in the file $OC3_FORM_SECRETS, their hosts allowed. */
+      connectors?: string[];
+      /** @description The script gets a token of the submitter for the collector API, $OC3_API_TOKEN, valid while it runs, and $OC3_API_URL. */
+      api?: boolean;
+      changed?: components["schemas"]["ComplianceModuleCommit"];
+      /** @description The commit read, the head of the catalog or the revision asked. */
+      commit: string;
+      content: string;
+      description?: string;
+      /**
+       * @description text, or base64 for a content that is not text.
+       * @enum {string}
+       */
+      encoding: "text" | "base64";
+      history: components["schemas"]["ComplianceModuleCommit"][];
+      name: string;
+      /** @description The last commit that changed the script, up to commit; the base of a change. */
+      revision: string;
+      /** @enum {string} */
+      runtime: "sh" | "bash" | "python3" | "binary";
+      timeout?: string;
+    };
+    FormScriptsCancel: {
+      /** @description How many running scripts were told to stop. */
+      cancelled: number;
+    };
+    FormScriptsRunner: {
+      /** Format: date-time */
+      at?: string;
+      id: string;
+      runtimes: string[];
+      slots: number;
+      version?: string;
+    };
+    FormScriptsRunners: {
+      runners: components["schemas"]["FormScriptsRunner"][];
+    };
+    /** @description A script to add (name) or to change (base). */
+    FormScriptWrite: {
+      /** @description The hosts the script may connect to through the egress proxy of the form runner, name, name:port or *.domain; 80 and 443 without a port. */
+      hosts?: string[];
+      /** @description The private networks, in CIDR notation, the hosts may resolve to. */
+      networks?: string[];
+      /** @description The form connectors whose url and secrets the script gets, in the file $OC3_FORM_SECRETS, their hosts allowed. */
+      connectors?: string[];
+      /** @description The script gets a token of the submitter for the collector API, $OC3_API_TOKEN, valid while it runs, and $OC3_API_URL. */
+      api?: boolean;
+      /** @description The revision a change was made from. */
+      base?: string;
+      content: string;
+      description?: string;
+      /** @enum {string} */
+      encoding?: "text" | "base64";
+      /** @description The message of the commit. */
+      message?: string;
+      /** @description The name of a script added, a lowercase letter then lowercase letters, digits, _ or -. */
+      name?: string;
+      /** @enum {string} */
+      runtime: "sh" | "bash" | "python3" | "binary";
+      timeout?: string;
+    };
+    FormScriptRestore: {
+      base: string;
+      message?: string;
+      revision: string;
+    };
+    /** @description An output of a form running the script. */
+    FormScriptUsage: {
+      /** Format: int64 */
+      form_id: number;
+      form_name: string;
+      output_id: string;
+      /** @description The revision the output sets, none for the head. */
+      revision?: string;
+    };
+    FormScriptUsageList: {
+      data: components["schemas"]["FormScriptUsage"][];
+    };
+    FormScriptsImport: {
+      dry_run?: boolean;
+    };
+    FormScriptsImportReport: {
+      dry_run: boolean;
+      /** @description The outputs left, and why. */
+      errors: {
+        error: string;
+        /** Format: int64 */
+        form_id: number;
+        form_name: string;
+        output_id: string;
+      }[];
+      /** @description The outputs changed to name their script. */
+      outputs: {
+        /** Format: int64 */
+        form_id: number;
+        form_name: string;
+        output_id: string;
+        script: string;
+      }[];
+      /** @description The scripts added to the catalog, or that would be. */
+      scripts: {
+        /** @description The catalog had the script, same content. */
+        existing?: boolean;
+        path: string;
+        runtime: string;
+        script: string;
+      }[];
     };
     FormConnector: {
       auth: components["schemas"]["FormConnectorAuth"];
@@ -12181,6 +13459,8 @@ export interface components {
      *     carries only the requested subset.
      */
     NodeRow: {
+      /** @description The worst health of the components of the node as its BMC report it, Critical, Warning or OK; empty without BMC, or before a read. */
+      bmc_health?: string;
       action_type?: string;
       app?: string;
       asset_env?: string;
@@ -13220,7 +14500,7 @@ export interface components {
       /** @description Whether the server has the key; the secrets do not open without it. */
       key_known: boolean;
       /** @enum {string} */
-      kind: "form_connector" | "notification_channel";
+      kind: "form_connector" | "notification_channel" | "bmc_credential";
       name: string;
       updated: string;
     };
@@ -14221,7 +15501,6 @@ export interface components {
       /** Format: date-time */
       created: string;
       created_by: string;
-      heartbeats: components["schemas"]["ClusterHeartbeat"][];
       seed_node_id?: string | null;
       seed_nodename?: string | null;
       /** Format: date-time */
@@ -14233,7 +15512,6 @@ export interface components {
       /** @description The id of a cluster reporting already. Omitted, a new id. */
       cluster_id?: string;
       cluster_name: string;
-      heartbeats?: components["schemas"]["ClusterHeartbeat"][];
     };
     ClusterDeclarationList: {
       data: components["schemas"]["ClusterDeclarationSummary"][];
@@ -14273,7 +15551,6 @@ export interface components {
     };
     ClusterDeclarationUpdate: {
       app?: string;
-      heartbeats?: components["schemas"]["ClusterHeartbeat"][];
     };
     ClusterEnrollment: {
       claimed_by?: string | null;
@@ -14311,15 +15588,6 @@ export interface components {
     };
     /** @enum {string} */
     ClusterEnrollmentState: "pending" | "claimed" | "done" | "failed" | "expired";
-    /**
-     * @description A hb#<n> section of the om3 cluster configuration, n its rank from 1:
-     *     its keywords and their values. type is required.
-     */
-    ClusterHeartbeat: {
-      type: string;
-    } & {
-      [key: string]: string;
-    };
     NodeBootstrap: {
       app: string;
       cluster: components["schemas"]["NodeBootstrapCluster"];
@@ -14329,7 +15597,6 @@ export interface components {
       uuid: string;
     };
     NodeBootstrapCluster: {
-      heartbeats: components["schemas"]["ClusterHeartbeat"][];
       id: string;
       name: string;
       /** @enum {string} */
@@ -14349,6 +15616,29 @@ export interface components {
     NodeBootstrapTokenRequest: {
       /** @description The lifetime of the token, 60 by default, 1440 at most. */
       ttl_minutes?: number;
+    };
+    NodeFieldSource: {
+      detail: string;
+      field: string;
+      /** @enum {string} */
+      source: "agent" | "bmc" | "user";
+      /** Format: date-time */
+      updated: string;
+    };
+    NodeFieldSourceList: {
+      data: components["schemas"]["NodeFieldSource"][];
+      /** @description The properties a BMC of the node owns: their rule is owned and an
+       *     approved BMC reports them, so it sets them back at its next
+       *     collect. A user can not change them; a Manager can change their rule.
+       *      */
+      owned: components["schemas"]["NodeFieldOwner"][];
+    };
+    NodeFieldOwner: {
+      field: string;
+      /** @description the address of the BMC */
+      address: string;
+      /** @description the value the BMC reports */
+      value: string;
     };
   };
   responses: {
@@ -14475,6 +15765,13 @@ export interface components {
   parameters: {
     /** @description the name of the resource or of the skill */
     inPathAIName: string;
+    /** @description ID of the BMC credentials profile */
+    inPathBmcCredentialId: number;
+    /** @description ID of the BMC */
+    inPathBmcDiscoveryId: number;
+    inPathBmcEndpointId: number;
+    /** @description ID of the BMC poller */
+    inPathBmcPollerId: number;
     /** @description The name of the moduleset or ruleset. */
     inPathComplianceAgentName: string;
     /** @description ID of the moduleset */
@@ -19033,6 +20330,869 @@ export interface operations {
       500: components["responses"]["500"];
     };
   };
+  GetBmcCredentials: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BmcCredentialList"];
+        };
+      };
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  PostBmcCredentials: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BmcCredentialInput"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BmcCredential"];
+        };
+      };
+      400: components["responses"]["400"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      409: components["responses"]["409"];
+      500: components["responses"]["500"];
+    };
+  };
+  PostBmcCredential: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the BMC credentials profile */
+        credential_id: components["parameters"]["inPathBmcCredentialId"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BmcCredentialInput"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BmcCredential"];
+        };
+      };
+      400: components["responses"]["400"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      409: components["responses"]["409"];
+      500: components["responses"]["500"];
+    };
+  };
+  DeleteBmcCredential: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the BMC credentials profile */
+        credential_id: components["parameters"]["inPathBmcCredentialId"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: components["responses"]["204"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  GetBmcDiscoveries: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BmcDiscoveryList"];
+        };
+      };
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  PostBmcDiscoveries: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BmcDiscoveryInput"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BmcDiscovery"];
+        };
+      };
+      400: components["responses"]["400"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  PostBmcDiscovery: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the BMC discovery */
+        discovery_id: components["parameters"]["inPathBmcDiscoveryId"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BmcDiscoveryInput"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BmcDiscovery"];
+        };
+      };
+      400: components["responses"]["400"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  DeleteBmcDiscovery: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the BMC discovery */
+        discovery_id: components["parameters"]["inPathBmcDiscoveryId"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: components["responses"]["204"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  PostBmcDiscoveryRun: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the BMC discovery */
+        discovery_id: components["parameters"]["inPathBmcDiscoveryId"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BmcDiscovery"];
+        };
+      };
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  PostBmcPollerDiscoveryResult: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the BMC discovery */
+        discovery_id: components["parameters"]["inPathBmcDiscoveryId"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BmcDiscoveryResult"];
+      };
+    };
+    responses: {
+      204: components["responses"]["204"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  PostBmcEndpointNode: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the BMC */
+        endpoint_id: components["parameters"]["inPathBmcEndpointId"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BmcNodeInput"];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BmcEndpoint"];
+        };
+      };
+      400: components["responses"]["400"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      409: components["responses"]["409"];
+      500: components["responses"]["500"];
+    };
+  };
+  GetBmcEvents: {
+    parameters: {
+      query?: {
+        /** @description A list of properties to include in each data dictionnary. */
+        props?: components["parameters"]["inQueryProps"];
+        /** @description The maximum number of entries to return. 0 means no limit. */
+        limit?: components["parameters"]["inQueryLimit"];
+        /** @description Skip the first entries of the data cursor. */
+        offset?: components["parameters"]["inQueryOffset"];
+        /**
+         * @description Include metadata in the response. Enabled by default. Use false or 0 to omit
+         *     the meta field. The metadata of a list carries its total number of rows
+         *     without pagination (total), as well as the rows returned (count), the offset
+         *     and the limit.
+         */
+        meta?: components["parameters"]["inQueryMeta"];
+        /**
+         * @description With "1" or "true", the response counts the distinct values of each
+         *     selected property instead of listing the rows: `data` maps each property
+         *     to an object of value → number of rows ("empty" for a null or blank
+         *     value), over the whole selection (access control, filters and session
+         *     filterset applied, `offset` ignored). `limit`, when given, caps the
+         *     number of values returned per property, the most frequent first; without
+         *     it every value is returned. `meta.total` is the number of rows,
+         *     `meta.distinct` the number of distinct values of each property, and
+         *     `meta.other` the number of rows whose value was left out by the limit.
+         *     A count taking longer than 5 seconds is refused with a 400, asking to
+         *     narrow the selection.
+         */
+        stats?: components["parameters"]["inQueryStats"];
+        /** @description Comma-separated list of properties to sort by. Prefix a property with - for descending order (e.g. orderby=nodename,-app). */
+        orderby?: components["parameters"]["inQueryOrderby"];
+        /** @description Comma-separated list of properties to group the result by (e.g. groupby=app,svcname). */
+        groupby?: components["parameters"]["inQueryGroupby"];
+        /**
+         * @description Column filter, repeatable; several filters combine with AND. Each value is
+         *     `prop:expr`, `prop` being a property of the list (joined ones included, as
+         *     for orderby) and `expr` one of:
+         *       - text: case-insensitive match anywhere in the value;
+         *       - `~regex`: regular expression (RE2 syntax), case-insensitive;
+         *       - `in:a,b,c`: one of the listed values;
+         *       - `eq:v`, `ne:v`: equal, not equal;
+         *       - `gt:v`, `gte:v`, `lt:v`, `lte:v`: comparisons, for numbers and dates;
+         *         a date may be relative to now, `-` then a duration in weeks, days,
+         *         hours, minutes and seconds: `lt:-15m` keeps the dates older than 15
+         *         minutes, `gte:-1d12h` those of the last day and a half;
+         *       - `empty`: no value;
+         *       - `!expr`: the inverse of any of the above, that is the rows `expr` leaves
+         *         out, those without a value included: `!dev`, `!~^dev`, `!in:a,b`,
+         *         `!empty` (any value).
+         *     An unknown property, a property without a column, or an invalid regular
+         *     expression is answered with 400.
+         */
+        filter?: components["parameters"]["inQueryFilter"];
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BmcEventListResponse"];
+        };
+      };
+      401: components["responses"]["401"];
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  GetBmcEndpoints: {
+    parameters: {
+      query?: {
+        /** @description A list of properties to include in each data dictionnary. */
+        props?: components["parameters"]["inQueryProps"];
+        /** @description The maximum number of entries to return. 0 means no limit. */
+        limit?: components["parameters"]["inQueryLimit"];
+        /** @description Skip the first entries of the data cursor. */
+        offset?: components["parameters"]["inQueryOffset"];
+        /**
+         * @description Include metadata in the response. Enabled by default. Use false or 0 to omit
+         *     the meta field. The metadata of a list carries its total number of rows
+         *     without pagination (total), as well as the rows returned (count), the offset
+         *     and the limit.
+         */
+        meta?: components["parameters"]["inQueryMeta"];
+        /**
+         * @description With "1" or "true", the response counts the distinct values of each
+         *     selected property instead of listing the rows: `data` maps each property
+         *     to an object of value → number of rows ("empty" for a null or blank
+         *     value), over the whole selection (access control, filters and session
+         *     filterset applied, `offset` ignored). `limit`, when given, caps the
+         *     number of values returned per property, the most frequent first; without
+         *     it every value is returned. `meta.total` is the number of rows,
+         *     `meta.distinct` the number of distinct values of each property, and
+         *     `meta.other` the number of rows whose value was left out by the limit.
+         *     A count taking longer than 5 seconds is refused with a 400, asking to
+         *     narrow the selection.
+         */
+        stats?: components["parameters"]["inQueryStats"];
+        /** @description Comma-separated list of properties to sort by. Prefix a property with - for descending order (e.g. orderby=nodename,-app). */
+        orderby?: components["parameters"]["inQueryOrderby"];
+        /** @description Comma-separated list of properties to group the result by (e.g. groupby=app,svcname). */
+        groupby?: components["parameters"]["inQueryGroupby"];
+        /**
+         * @description Column filter, repeatable; several filters combine with AND. Each value is
+         *     `prop:expr`, `prop` being a property of the list (joined ones included, as
+         *     for orderby) and `expr` one of:
+         *       - text: case-insensitive match anywhere in the value;
+         *       - `~regex`: regular expression (RE2 syntax), case-insensitive;
+         *       - `in:a,b,c`: one of the listed values;
+         *       - `eq:v`, `ne:v`: equal, not equal;
+         *       - `gt:v`, `gte:v`, `lt:v`, `lte:v`: comparisons, for numbers and dates;
+         *         a date may be relative to now, `-` then a duration in weeks, days,
+         *         hours, minutes and seconds: `lt:-15m` keeps the dates older than 15
+         *         minutes, `gte:-1d12h` those of the last day and a half;
+         *       - `empty`: no value;
+         *       - `!expr`: the inverse of any of the above, that is the rows `expr` leaves
+         *         out, those without a value included: `!dev`, `!~^dev`, `!in:a,b`,
+         *         `!empty` (any value).
+         *     An unknown property, a property without a column, or an invalid regular
+         *     expression is answered with 400.
+         */
+        filter?: components["parameters"]["inQueryFilter"];
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BmcEndpointListResponse"];
+        };
+      };
+      401: components["responses"]["401"];
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  PostBmcEndpoints: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BmcEndpointInput"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BmcEndpoint"];
+        };
+      };
+      400: components["responses"]["400"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      409: components["responses"]["409"];
+      500: components["responses"]["500"];
+    };
+  };
+  GetBmcEndpoint: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the BMC */
+        endpoint_id: components["parameters"]["inPathBmcEndpointId"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BmcEndpointDetail"];
+        };
+      };
+      401: components["responses"]["401"];
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  PostBmcEndpoint: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the BMC */
+        endpoint_id: components["parameters"]["inPathBmcEndpointId"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BmcEndpointInput"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BmcEndpoint"];
+        };
+      };
+      400: components["responses"]["400"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      409: components["responses"]["409"];
+      500: components["responses"]["500"];
+    };
+  };
+  DeleteBmcEndpoint: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the BMC */
+        endpoint_id: components["parameters"]["inPathBmcEndpointId"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: components["responses"]["204"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  PostBmcEndpointApply: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the BMC */
+        endpoint_id: components["parameters"]["inPathBmcEndpointId"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BmcEndpointDetail"];
+        };
+      };
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      409: components["responses"]["409"];
+      500: components["responses"]["500"];
+    };
+  };
+  PostBmcEndpointRefresh: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the BMC */
+        endpoint_id: components["parameters"]["inPathBmcEndpointId"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BmcEndpoint"];
+        };
+      };
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  PostBmcPollerHeartbeat: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BmcHeartbeat"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BmcPoller"];
+        };
+      };
+      400: components["responses"]["400"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  GetBmcPollerTasks: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BmcTaskList"];
+        };
+      };
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  PostBmcPollerTaskResult: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the BMC */
+        endpoint_id: components["parameters"]["inPathBmcEndpointId"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BmcTaskResult"];
+      };
+    };
+    responses: {
+      204: components["responses"]["204"];
+      400: components["responses"]["400"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  GetBmcPollers: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BmcPollerList"];
+        };
+      };
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  PostBmcPollers: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BmcPollerInput"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BmcPoller"];
+        };
+      };
+      400: components["responses"]["400"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      409: components["responses"]["409"];
+      500: components["responses"]["500"];
+    };
+  };
+  PostBmcPoller: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the BMC poller */
+        poller_id: components["parameters"]["inPathBmcPollerId"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BmcPollerInput"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BmcPoller"];
+        };
+      };
+      400: components["responses"]["400"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      409: components["responses"]["409"];
+      500: components["responses"]["500"];
+    };
+  };
+  DeleteBmcPoller: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the BMC poller */
+        poller_id: components["parameters"]["inPathBmcPollerId"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: components["responses"]["204"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  GetBmcRules: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BmcRuleList"];
+        };
+      };
+      401: components["responses"]["401"];
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  PutBmcRules: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BmcRulesInput"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BmcRuleList"];
+        };
+      };
+      400: components["responses"]["400"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  GetBmcStatus: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BmcStatus"];
+        };
+      };
+      401: components["responses"]["401"];
+      500: components["responses"]["500"];
+    };
+  };
   GetCharts: {
     parameters: {
       query?: {
@@ -20982,6 +23142,219 @@ export interface operations {
       409: components["responses"]["409"];
       /** @description The archive is larger than 20 MiB. */
       413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      500: components["responses"]["500"];
+    };
+  };
+  GetComplianceClasses: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ComplianceClassList"];
+        };
+      };
+      401: components["responses"]["401"];
+      500: components["responses"]["500"];
+    };
+  };
+  PostComplianceClasses: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ComplianceClassCreate"];
+      };
+    };
+    responses: {
+      /** @description The class as created. */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ComplianceClassDetail"];
+        };
+      };
+      400: components["responses"]["400"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      409: components["responses"]["409"];
+      500: components["responses"]["500"];
+    };
+  };
+  PostComplianceClassesTest: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ComplianceClassTest"];
+      };
+    };
+    responses: {
+      /** @description The report. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ComplianceClassTestReport"];
+        };
+      };
+      400: components["responses"]["400"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      500: components["responses"]["500"];
+    };
+  };
+  PostComplianceTry: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ComplianceTry"];
+      };
+    };
+    responses: {
+      /** @description The action queued. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ComplianceTryQueued"];
+        };
+      };
+      400: components["responses"]["400"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  GetComplianceClass: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        name: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ComplianceClassDetail"];
+        };
+      };
+      401: components["responses"]["401"];
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  PutComplianceClass: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        name: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ComplianceClassWrite"];
+      };
+    };
+    responses: {
+      /** @description The class as changed. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ComplianceClassDetail"];
+        };
+      };
+      400: components["responses"]["400"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      409: components["responses"]["409"];
+      /** @description The class changed since the revision given, base. */
+      412: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      500: components["responses"]["500"];
+    };
+  };
+  DeleteComplianceClass: {
+    parameters: {
+      query: {
+        /** @description The last commit of the class as read */
+        base: string;
+        /** @description The message of the commit */
+        message?: string;
+      };
+      header?: never;
+      path: {
+        name: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Removed. */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      409: components["responses"]["409"];
+      /** @description The class changed since the revision given, base. */
+      412: {
         headers: {
           [name: string]: unknown;
         };
@@ -27057,6 +29430,306 @@ export interface operations {
       500: components["responses"]["500"];
     };
   };
+  GetFormScripts: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FormScriptList"];
+        };
+      };
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      500: components["responses"]["500"];
+    };
+  };
+  PostFormScripts: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FormScriptWrite"];
+      };
+    };
+    responses: {
+      /** @description The script as added. */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FormScriptDetail"];
+        };
+      };
+      400: components["responses"]["400"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      409: components["responses"]["409"];
+      500: components["responses"]["500"];
+    };
+  };
+  GetFormScript: {
+    parameters: {
+      query?: {
+        /** @description A commit of the catalog, the script as it was then. */
+        revision?: string;
+      };
+      header?: never;
+      path: {
+        name: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FormScriptDetail"];
+        };
+      };
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  PutFormScript: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        name: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FormScriptWrite"];
+      };
+    };
+    responses: {
+      /** @description The script as changed. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FormScriptDetail"];
+        };
+      };
+      400: components["responses"]["400"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      /** @description The script changed since the revision given, base. */
+      412: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      500: components["responses"]["500"];
+    };
+  };
+  DeleteFormScript: {
+    parameters: {
+      query: {
+        base: string;
+      };
+      header?: never;
+      path: {
+        name: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Removed. */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      400: components["responses"]["400"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      409: components["responses"]["409"];
+      /** @description The script changed since the revision given, base. */
+      412: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      500: components["responses"]["500"];
+    };
+  };
+  PostFormScriptRestore: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        name: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FormScriptRestore"];
+      };
+    };
+    responses: {
+      /** @description The script as restored. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FormScriptDetail"];
+        };
+      };
+      400: components["responses"]["400"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      /** @description The script changed since the revision given, base. */
+      412: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      500: components["responses"]["500"];
+    };
+  };
+  GetFormScriptUsage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        name: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FormScriptUsageList"];
+        };
+      };
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      500: components["responses"]["500"];
+    };
+  };
+  GetFormScriptsRunners: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FormScriptsRunners"];
+        };
+      };
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      500: components["responses"]["500"];
+    };
+  };
+  PostFormOutputResultsCancel: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        results_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The scripts told to stop. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FormScriptsCancel"];
+        };
+      };
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  PostFormScriptsImport: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FormScriptsImport"];
+      };
+    };
+    responses: {
+      /** @description The report. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FormScriptsImportReport"];
+        };
+      };
+      400: components["responses"]["400"];
+      401: components["responses"]["401"];
+      403: components["responses"]["403"];
+      500: components["responses"]["500"];
+    };
+  };
   GetFormConnectors: {
     parameters: {
       query?: never;
@@ -31648,6 +34321,32 @@ export interface operations {
       500: components["responses"]["500"];
     };
   };
+  GetNodeBmc: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the node */
+        node_id: components["parameters"]["inPathNodeId"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BmcEndpointDetailList"];
+        };
+      };
+      401: components["responses"]["401"];
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
   GetNodeCandidateTags: {
     parameters: {
       query?: {
@@ -32261,6 +34960,32 @@ export interface operations {
           "application/json": components["schemas"]["DiskListResponse"];
         };
       };
+      404: components["responses"]["404"];
+      500: components["responses"]["500"];
+    };
+  };
+  GetNodeFieldSources: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the node */
+        node_id: components["parameters"]["inPathNodeId"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["NodeFieldSourceList"];
+        };
+      };
+      401: components["responses"]["401"];
       404: components["responses"]["404"];
       500: components["responses"]["500"];
     };

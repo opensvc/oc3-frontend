@@ -74,6 +74,15 @@ server {
 
     # Any other path is a route of the application: serve index.html, never
     # cached, so that a new release is picked up at the next load.
+    # The manifest of the installed collector, of a type the mime types of the
+    # image may not know.
+    location = /manifest.webmanifest {
+        types { }
+        default_type application/manifest+json;
+        include /etc/nginx/snippets/security-headers.conf;
+        add_header Cache-Control "no-cache" always;
+    }
+
     location / {
         try_files $uri /index.html;
         include /etc/nginx/snippets/security-headers.conf;

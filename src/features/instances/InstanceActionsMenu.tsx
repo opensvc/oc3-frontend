@@ -54,6 +54,7 @@ const INSTANCE_ACTIONS: readonly ActionEntry[] = [
 export function InstanceActionsMenu({
   instances,
   onDeleted,
+  suggest,
   onCompare,
 }: {
   instances: ActionTarget[];
@@ -61,6 +62,8 @@ export function InstanceActionsMenu({
   onCompare?: () => void;
   /** Ids of the instances deleted, as given in `instances`, containers included. */
   onDeleted?: (ids: string[]) => void;
+  /** The action offered beside the menu on a phone, see ActionsMenu. */
+  suggest?: string;
 }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -131,6 +134,7 @@ export function InstanceActionsMenu({
   ];
   return (
     <ActionsMenu
+      suggest={suggest}
       targets={targets}
       actions={INSTANCE_ACTIONS}
       dataActions={dataActions}

@@ -16,6 +16,9 @@ import { NodeNetworks } from "./NodeNetworks";
 import { NodePackages } from "./NodePackages";
 import { NodeStorage } from "./NodeStorage";
 import { NodeLogs } from "./NodeLogs";
+import { ObjectIcon } from "@/components/opensvc/ObjectIcon";
+import { NodeBmcEvents } from "@/features/bmc/NodeBmcEvents";
+import { useBmcEnabled, useNodeBmcEvents } from "@/features/bmc/bmc-api";
 import { NodeServices } from "./NodeServices";
 import { NodeStats } from "./NodeStats";
 import { BookIcon, GearIcon, LineChartIcon, TopologyIcon } from "@/components/ui/icons";
@@ -240,6 +243,19 @@ export const NODE_RELATED_TABS: RelatedTab[] = [
     },
     render: (nodeId, locale) => <NodeLogs nodeId={nodeId} locale={locale} />,
   },
+  {
+    key: "bmc",
+    hideCount: true,
+    labelKey: "nodes.related.bmc",
+    descriptionKey: "nodes.related.descriptions.bmc",
+    icon: <ObjectIcon kind="bmc" />,
+    // The entries of the logs of events of its BMC (IML, SEL), all of them.
+    useSummary: (nodeId) => {
+      const page = useNodeBmcEvents(nodeId, useBmcEnabled()).data;
+      return { count: page === undefined ? undefined : (page.total ?? page.rows.length) };
+    },
+    render: (nodeId, locale) => <NodeBmcEvents nodeId={nodeId} locale={locale} />,
+  },
 ];
 
 /**
@@ -273,6 +289,6 @@ export const NODE_TAB_GROUPS: RelatedTabGroup[] = [
   {
     key: "logs",
     labelKey: "nodes.related.logs",
-    tabs: ["logs"],
+    tabs: ["logs", "bmc"],
   },
 ];

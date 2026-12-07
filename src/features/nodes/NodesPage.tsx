@@ -36,6 +36,8 @@ import { useViewPrefs, withSavedSearch } from "@/lib/user-prefs";
 import { CreateNodePanel } from "./CreateNodePanel";
 import { NODE_PROPS } from "./node-props";
 import { NodeDetailPanel } from "./NodeDetailPanel";
+import { bmcHealthClass } from "@/features/bmc/bmc-api";
+import i18n from "@/i18n";
 import { useHasPrivilege } from "@/lib/api/effective-privileges";
 
 type NodeRow = components["schemas"]["NodeRow"];
@@ -142,6 +144,7 @@ const FAMILY: Record<string, ColumnFamily> = {
   power_cabinet1: "power",
   power_cabinet2: "power",
   power_supply_nb: "power",
+  bmc_health: "state",
   power_protect: "power",
   power_protect_breaker: "power",
   power_breaker1: "power",
@@ -181,6 +184,12 @@ const FAMILY: Record<string, ColumnFamily> = {
  */
 const UNIQUE_PROPS = new Set<string>(["node_id", "nodename", "serial"]);
 
+/** The values of the hardware health, the worst first. */
+const BMC_HEALTH_OPTIONS = ["Critical", "Warning", "OK"].map((value) => ({
+  value,
+  labelKey: `bmc.health.${value}`,
+}));
+
 const COLUMNS: ListColumn<NodeRow>[] = NODE_PROPS.map((prop) => ({
   prop,
   labelKey: `nodes.fields.${prop}`,
@@ -189,7 +198,9 @@ const COLUMNS: ListColumn<NodeRow>[] = NODE_PROPS.map((prop) => ({
   filter:
     prop === "node_frozen"
       ? { kind: "enum" as const, options: frozenFilterOptions("T", "F") }
-      : undefined,
+      : prop === "bmc_health"
+        ? { kind: "enum" as const, options: BMC_HEALTH_OPTIONS }
+        : undefined,
   render: (row: NodeRow, locale: string) => {
     const value = row[prop];
     // The memory column is in mebibytes despite its name, see lib/format.
@@ -225,6 +236,16 @@ const COLUMNS: ListColumn<NodeRow>[] = NODE_PROPS.map((prop) => ({
           outdated={isOutdated(row.last_comm, Date.now())}
         />
       );
+    // The worst health of the components as the BMC report it, coloured as on the
+    // BMC page; nothing for a node without BMC.
+    if (prop === "bmc_health")
+      return typeof value === "string" && value !== "" ? (
+        <span
+          className={`inline-block rounded-full px-2 whitespace-nowrap ${bmcHealthClass(value)}`}
+        >
+          {i18n.t(`bmc.health.${value}`, { defaultValue: value })}
+        </span>
+      ) : undefined;
     if (DATE_PROPS.has(prop) && typeof value === "string") return <DateTime value={value} />;
     return value;
   },

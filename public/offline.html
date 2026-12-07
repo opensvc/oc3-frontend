@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1c252b" media="(prefers-color-scheme: dark)" />
+    <title>OpenSVC Collector</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --surface: #f6f7f5;
+        --raised: #ffffff;
+        --ink: #1a2229;
+        --muted: #5b6770;
+        --line: #d9dedb;
+        --accent: #0f5b66;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --surface: #151c21;
+          --raised: #1c252b;
+          --ink: #e3e8e6;
+          --muted: #95a1a8;
+          --line: #2b363d;
+          --accent: #5fb3bd;
+        }
+      }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--surface);
+        color: var(--ink);
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+        padding: 16px;
+        box-sizing: border-box;
+      }
+      main {
+        max-width: 24rem;
+        text-align: center;
+      }
+      img {
+        width: 64px;
+        height: 64px;
+      }
+      h1 {
+        font-size: 1.25rem;
+        margin: 12px 0 4px;
+      }
+      p {
+        color: var(--muted);
+        margin: 0 0 20px;
+      }
+      button {
+        min-height: 44px;
+        padding: 0 20px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--raised);
+        color: var(--accent);
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/icon-192.png" alt="" />
+      <h1 id="title">The collector cannot be reached</h1>
+      <p id="text">
+        The network or the collector is down. The page comes back by itself once the network
+        returns.
+      </p>
+      <button id="retry" type="button">Retry</button>
+    </main>
+    <script src="/offline.js"></script>
+  </body>
+</html>

@@ -85,7 +85,15 @@ export function ActionDetailPanel({
               "actions.fields.status",
               <span className="inline-flex items-center gap-2">
                 <StatusBadge
-                  state={isPending(row.status) ? "warn" : row.ret === "0" ? "up" : "down"}
+                  state={
+                    isPending(row.status)
+                      ? "warn"
+                      : row.ret === ""
+                        ? "unknown"
+                        : row.ret === "0"
+                          ? "up"
+                          : "down"
+                  }
                   label={row.status}
                 />
                 {isPending(row.status) ? t("actions.pending") : t("actions.done")}
